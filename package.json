@@ -52,7 +52,6 @@
     "@vitest/coverage-v8": "^4.0.0",
     "@vitest/ui": "^4.0.0",
     "angular-eslint": "^22.5.0",
-    "browser-sync": "^3.0.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.0.0",
     "jest": "^30.5.0",

@@ -2,7 +2,9 @@
   "name": "@vacancy-tracker/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "prepare": "husky"
+  },
   "private": true,
   "dependencies": {
     "@angular/common": "~22.2.0",
@@ -54,10 +56,12 @@
     "angular-eslint": "^22.5.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.0.0",
+    "husky": "^9.1.7",
     "jest": "^30.5.0",
     "jest-environment-node": "^30.5.0",
     "jest-util": "~30.3.0",
     "jsdom": "^27.1.0",
+    "lint-staged": "^17.6.3",
     "nx": "24.1.0",
     "prettier": "~3.6.2",
     "ts-jest": "^29.4.7",

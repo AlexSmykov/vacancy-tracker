@@ -12,7 +12,7 @@ const eslintConfig = [
         'error',
         {
           type: 'attribute',
-          prefix: 'app',
+          prefix: 'vt',
           style: 'camelCase',
         },
       ],
@@ -20,7 +20,7 @@ const eslintConfig = [
         'error',
         {
           type: 'element',
-          prefix: 'app',
+          prefix: 'vt',
           style: 'kebab-case',
         },
       ],
@@ -28,7 +28,6 @@ const eslintConfig = [
   },
   {
     files: ['**/*.html'],
-    // Override or add rules here
     rules: {},
   },
 ];

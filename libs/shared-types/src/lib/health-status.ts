@@ -1,3 +1,3 @@
 export type HealthStatus = {
-  status: string;
+  status: 'ok' | 'error';
 };

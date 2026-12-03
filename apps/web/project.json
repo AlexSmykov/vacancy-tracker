@@ -2,7 +2,7 @@
   "name": "web",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "prefix": "app",
+  "prefix": "vt",
   "sourceRoot": "apps/web/src",
   "tags": [],
   "targets": {
@@ -64,6 +64,10 @@
         "development": {
           "buildTarget": "web:build:development"
         }
+      },
+      "options": {
+        "proxyConfig": "apps/web/proxy.conf.json",
+        "port": 4203
       }
     },
     "extract-i18n": {

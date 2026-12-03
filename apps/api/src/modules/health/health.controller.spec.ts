@@ -12,7 +12,7 @@ describe('HealthController', () => {
     controller = module.get<HealthController>(HealthController);
   });
 
-  it('should be defined', () => {
+  it('returns correct status', () => {
     expect(controller.getStatus()).toEqual({ status: 'ok' });
   });
 });

@@ -1,0 +1,21 @@
+image: node:24-slim
+
+variables:
+  HUSKY: '0'
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+stages:
+  - check
+
+check:
+  stage: check
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npx nx run-many -t lint test build
+    - npm audit --omit=dev

@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "start:all": "nx run-many -t serve",
+    "start:api": "nx serve api",
+    "start:web": "nx serve web",
+    "start:db": "docker compose up -d",
+    "db-down": "docker compose down",
+    "check": "nx run-many -t lint test build"
   },
   "private": true,
   "dependencies": {

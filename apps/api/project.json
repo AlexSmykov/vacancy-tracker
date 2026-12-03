@@ -5,6 +5,12 @@
   "projectType": "application",
   "tags": [],
   "targets": {
+    "database": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose up -d --wait"
+      }
+    },
     "prune-lockfile": {
       "dependsOn": ["build"],
       "cache": true,
@@ -34,7 +40,7 @@
       "continuous": true,
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",
-      "dependsOn": ["build"],
+      "dependsOn": ["build", "database"],
       "readyWhen": {
         "signal": true
       },

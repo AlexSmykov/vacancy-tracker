@@ -1,0 +1,9 @@
+model RejectReason {
+  id   String @id @default(uuid()) @db.Uuid
+  name String
+  code String @unique
+
+  applications Application[]
+
+  @@map("reject_reasons")
+}

@@ -1,0 +1,9 @@
+enum ApplicationStatus {
+  FOUND
+  APPLIED
+  INTERVIEW
+  OFFER
+  REJECTED
+
+  @@map("application_status")
+}

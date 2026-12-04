@@ -1,0 +1,26 @@
+model Application {
+  id             String            @id @default(uuid()) @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  companyId      String            @map("company_id") @db.Uuid
+  vacancyLink    String            @map("vacancy_link")
+  resumeLink     String?           @map("resume_link")
+  position       String
+  status         ApplicationStatus @default(FOUND)
+  note           String?
+  rejectComment  String?           @map("reject_comment")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sourceId       String            @map("source_id") @db.Uuid
+  rejectReasonId String?           @map("reject_reason_id") @db.Uuid
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  source          Source           @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  rejectReason    RejectReason?    @relation(fields: [rejectReasonId], references: [id], onDelete: Restrict)
+  applicationTags ApplicationTag[]
+  statusHistories StatusHistory[]
+
+  @@unique([userId, vacancyLink])
+  @@index([companyId])
+  @@map("applications")
+}

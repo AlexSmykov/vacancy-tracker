@@ -1,0 +1,39 @@
+import { Body, Controller, Headers, Post, Res } from '@nestjs/common';
+import { AuthResponseDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import type { Response } from 'express';
+import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
+import { AuthService } from './auth.service';
+import { AuthResult } from './auth.type';
+
+const REFRESH_COOKIE_NAME = 'refresh_token';
+const REFRESH_COOKIE_PATH = '/api/auth';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Post('register')
+  async register(
+    @Body() dto: RegisterRequestDto,
+    @Headers('user-agent') userAgent: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthResponseDto> {
+    const result = await this.authService.register(dto, userAgent ?? null);
+
+    return this.sendSession(result, response);
+  }
+
+  private sendSession(result: AuthResult, response: Response): AuthResponseDto {
+    const { refreshToken, ...session } = result;
+
+    response.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: REFRESH_COOKIE_PATH,
+      maxAge: REFRESH_TOKEN_LIFETIME_MS,
+    });
+
+    return session;
+  }
+}

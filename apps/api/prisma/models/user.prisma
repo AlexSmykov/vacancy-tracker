@@ -8,9 +8,10 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  companies    Company[]
-  applications Application[]
-  tags         Tag[]
+  refreshTokens RefreshToken[]
+  companies     Company[]
+  applications  Application[]
+  tags          Tag[]
 
   @@map("users")
 }

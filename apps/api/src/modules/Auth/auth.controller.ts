@@ -1,10 +1,10 @@
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import {
   AuthResponseDto,
   LoginRequestDto,
   RegisterRequestDto,
 } from '@vacancy-tracker/shared-types';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
@@ -22,9 +22,7 @@ export class AuthController {
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    const result = await this.authService.register(dto, userAgent ?? null);
-
-    return this.sendSession(result, response);
+    return this.sendSession(await this.authService.register(dto, userAgent ?? null), response);
   }
 
   @Post('login')
@@ -34,9 +32,25 @@ export class AuthController {
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    const result = await this.authService.login(dto, userAgent ?? null);
+    return this.sendSession(await this.authService.login(dto, userAgent ?? null), response);
+  }
 
-    return this.sendSession(result, response);
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Req() request: Request,
+    @Headers('user-agent') userAgent: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthResponseDto> {
+    const refreshToken = request.cookies[REFRESH_COOKIE_NAME];
+
+    return this.sendSession(
+      await this.authService.refresh(
+        typeof refreshToken === 'string' ? refreshToken : null,
+        userAgent ?? null,
+      ),
+      response,
+    );
   }
 
   private sendSession(result: AuthResult, response: Response): AuthResponseDto {

@@ -57,6 +57,31 @@ export class AuthService {
     return this.createTokens(user, userAgent);
   }
 
+  async refresh(refreshToken: string | null, userAgent: string | null) {
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token is missing');
+    }
+
+    const storedToken = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: this.hashRefreshToken(refreshToken) },
+      include: { user: true },
+    });
+
+    if (!storedToken) {
+      throw new UnauthorizedException('Refresh token is invalid');
+    }
+
+    const { count } = await this.prisma.refreshToken.deleteMany({
+      where: { id: storedToken.id },
+    });
+
+    if (count === 0 || storedToken.expiresAt <= new Date()) {
+      throw new UnauthorizedException('Refresh token is invalid');
+    }
+
+    return this.createTokens(storedToken.user, userAgent);
+  }
+
   private async createTokens(user: User, userAgent: string | null): Promise<AuthResult> {
     const accessToken = await this.jwtService.signAsync({ sub: user.id, email: user.email });
     const refreshToken = randomBytes(32).toString('base64url');

@@ -1,0 +1,17 @@
+<vt-form [form]="form">
+  <vt-form-header>Sign in</vt-form-header>
+  <vt-text-field label="Email" type="email" autocomplete="email" [field]="form.email" />
+
+  <vt-text-field
+    label="Password"
+    type="password"
+    autocomplete="current-password"
+    [field]="form.password"
+  />
+
+  <button vtFormActions matButton="filled" type="submit" [disabled]="form().submitting()">
+    Sign in
+  </button>
+
+  <p vtFormFooter>No account yet? <a [routerLink]="registerLink">Create one</a></p>
+</vt-form>

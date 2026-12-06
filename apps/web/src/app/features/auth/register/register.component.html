@@ -1,0 +1,26 @@
+<vt-form [form]="form">
+  <vt-form-header>Create account</vt-form-header>
+  <vt-text-field label="First name" autocomplete="given-name" [field]="form.firstName" />
+  <vt-text-field label="Last name" autocomplete="family-name" [field]="form.lastName" />
+  <vt-text-field label="Email" type="email" autocomplete="email" [field]="form.email" />
+
+  <vt-text-field
+    label="Password"
+    type="password"
+    autocomplete="new-password"
+    [field]="form.password"
+  />
+
+  <vt-text-field
+    label="Repeat password"
+    type="password"
+    autocomplete="new-password"
+    [field]="form.passwordConfirmation"
+  />
+
+  <button vtFormActions matButton="filled" type="submit" [disabled]="form().submitting()">
+    Create account
+  </button>
+
+  <p vtFormFooter>Already have an account? <a [routerLink]="loginLink">Sign in</a></p>
+</vt-form>

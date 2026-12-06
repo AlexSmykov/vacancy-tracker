@@ -1,0 +1,14 @@
+<mat-toolbar class="toolbar">
+  <a class="brand" [routerLink]="homeLink">Vacancy Tracker</a>
+  <span class="spacer"></span>
+
+  @if (user(); as currentUser) {
+    <span class="user">{{ currentUser.email }}</span>
+  }
+
+  <button matButton type="button" [disabled]="isSigningOut()" (click)="signOut()">Sign out</button>
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>

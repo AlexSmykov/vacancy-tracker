@@ -1,0 +1,15 @@
+<form class="form" [formRoot]="form()">
+  <ng-content select="vt-form-header" />
+
+  <div class="fields">
+    <ng-content />
+  </div>
+
+  <div class="actions">
+    <ng-content select="[vtFormActions]" />
+  </div>
+
+  <div class="footer">
+    <ng-content select="[vtFormFooter]" />
+  </div>
+</form>

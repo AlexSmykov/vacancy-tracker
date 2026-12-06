@@ -11,6 +11,12 @@ import { AuthResult } from './auth.type';
 
 const REFRESH_COOKIE_NAME = 'refresh_token';
 const REFRESH_COOKIE_PATH = '/api/auth';
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict',
+  path: REFRESH_COOKIE_PATH,
+} as const;
 
 @Controller('auth')
 export class AuthController {
@@ -42,28 +48,42 @@ export class AuthController {
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    const refreshToken = request.cookies[REFRESH_COOKIE_NAME];
-
     return this.sendSession(
-      await this.authService.refresh(
-        typeof refreshToken === 'string' ? refreshToken : null,
-        userAgent ?? null,
-      ),
+      await this.authService.refresh(this.extractRefreshToken(request), userAgent ?? null),
       response,
     );
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    this.clearSession(response);
+    return await this.authService.logout(this.extractRefreshToken(request));
+  }
+
+  private extractRefreshToken(request: Request): string | null {
+    const refreshToken = request.cookies[REFRESH_COOKIE_NAME];
+
+    return typeof refreshToken === 'string' ? refreshToken : null;
   }
 
   private sendSession(result: AuthResult, response: Response): AuthResponseDto {
     const { refreshToken, ...session } = result;
 
     response.cookie(REFRESH_COOKIE_NAME, refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: REFRESH_COOKIE_PATH,
+      ...COOKIE_OPTIONS,
       maxAge: REFRESH_TOKEN_LIFETIME_MS,
     });
 
     return session;
+  }
+
+  private clearSession(response: Response): void {
+    response.clearCookie(REFRESH_COOKIE_NAME, COOKIE_OPTIONS);
+
+    return;
   }
 }

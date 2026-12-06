@@ -57,7 +57,7 @@ export class AuthService {
     return this.createTokens(user, userAgent);
   }
 
-  async refresh(refreshToken: string | null, userAgent: string | null) {
+  async refresh(refreshToken: string | null, userAgent: string | null): Promise<AuthResult> {
     if (!refreshToken) {
       throw new UnauthorizedException('Refresh token is missing');
     }
@@ -80,6 +80,18 @@ export class AuthService {
     }
 
     return this.createTokens(storedToken.user, userAgent);
+  }
+
+  async logout(refreshToken: string | null): Promise<void> {
+    if (!refreshToken) {
+      return;
+    }
+
+    await this.prisma.refreshToken.deleteMany({
+      where: { tokenHash: this.hashRefreshToken(refreshToken) },
+    });
+
+    return;
   }
 
   private async createTokens(user: User, userAgent: string | null): Promise<AuthResult> {

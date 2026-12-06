@@ -1,12 +1,12 @@
-import { ConflictException, Controller } from '@nestjs/common';
-import { RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import { ConflictException, Controller, UnauthorizedException } from '@nestjs/common';
+import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { createHash, randomBytes } from 'node:crypto';
 import { User } from '../../generated/prisma/client';
 import { AuthResult } from './auth.type';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { JwtService } from '@nestjs/jwt';
-import { hash } from 'argon2';
+import { hash, verify } from 'argon2';
 import { isUniqueError } from '../../prisma/prisma.utils';
 
 @Controller('auth')
@@ -38,6 +38,23 @@ export class AuthService {
 
       throw error;
     }
+  }
+
+  async login(dto: LoginRequestDto, userAgent: string | null): Promise<AuthResult> {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email.trim().toLowerCase() },
+    });
+
+    if (!user || !(await verify(user.passwordHash, dto.password))) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+
+    return this.createTokens(user, userAgent);
   }
 
   private async createTokens(user: User, userAgent: string | null): Promise<AuthResult> {

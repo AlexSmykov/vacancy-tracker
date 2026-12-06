@@ -1,5 +1,9 @@
-import { Body, Controller, Headers, Post, Res } from '@nestjs/common';
-import { AuthResponseDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import {
+  AuthResponseDto,
+  LoginRequestDto,
+  RegisterRequestDto,
+} from '@vacancy-tracker/shared-types';
 import type { Response } from 'express';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
@@ -19,6 +23,18 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
     const result = await this.authService.register(dto, userAgent ?? null);
+
+    return this.sendSession(result, response);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @Body() dto: LoginRequestDto,
+    @Headers('user-agent') userAgent: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthResponseDto> {
+    const result = await this.authService.login(dto, userAgent ?? null);
 
     return this.sendSession(result, response);
   }

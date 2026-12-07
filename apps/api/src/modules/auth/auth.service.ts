@@ -22,10 +22,10 @@ export class AuthService {
     try {
       const user = await this.prisma.user.create({
         data: {
-          email: dto.email.trim().toLowerCase(),
+          email: dto.email,
           passwordHash,
-          firstName: dto.firstName.trim(),
-          lastName: dto.lastName.trim(),
+          firstName: dto.firstName,
+          lastName: dto.lastName,
           lastLoginAt: new Date(),
         },
       });
@@ -42,7 +42,7 @@ export class AuthService {
 
   async login(dto: LoginRequestDto, userAgent: string | null): Promise<AuthResult> {
     const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.trim().toLowerCase() },
+      where: { email: dto.email },
     });
 
     if (!user || !(await verify(user.passwordHash, dto.password))) {

@@ -1,14 +1,11 @@
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
-import {
-  AuthResponseDto,
-  LoginRequestDto,
-  RegisterRequestDto,
-} from '@vacancy-tracker/shared-types';
+import { AuthResponseDto } from '@vacancy-tracker/shared-types';
 import type { Request, Response } from 'express';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
 import { Public } from './auth.decorator';
+import { LoginDto, RegisterDto } from './auth.dto';
 
 const REFRESH_COOKIE_NAME = 'refresh_token';
 const REFRESH_COOKIE_PATH = '/api/auth';
@@ -26,7 +23,7 @@ export class AuthController {
   @Public()
   @Post('register')
   async register(
-    @Body() dto: RegisterRequestDto,
+    @Body() dto: RegisterDto,
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
@@ -37,7 +34,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body() dto: LoginRequestDto,
+    @Body() dto: LoginDto,
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {

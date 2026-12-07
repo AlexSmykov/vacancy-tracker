@@ -1,4 +1,5 @@
 import { AuthResponseDto } from '@vacancy-tracker/shared-types';
+import type { Request } from 'express';
 
 export type AccessTokenPayload = {
   sub: string;
@@ -7,4 +8,8 @@ export type AccessTokenPayload = {
 
 export type AuthResult = AuthResponseDto & {
   refreshToken: string;
+};
+
+export type AuthenticatedRequest = Request & {
+  user?: AccessTokenPayload;
 };

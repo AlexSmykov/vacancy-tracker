@@ -1,15 +1,15 @@
-import { ConflictException, Controller, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { createHash, randomBytes } from 'node:crypto';
 import { User } from '../../generated/prisma/client';
-import { AuthResult } from './auth.type';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { JwtService } from '@nestjs/jwt';
 import { hash, verify } from 'argon2';
 import { isUniqueError } from '../../prisma/prisma.utils';
+import { AuthResult } from './auth.type';
 
-@Controller('auth')
+@Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,

@@ -8,6 +8,7 @@ import type { Request, Response } from 'express';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
+import { Public } from './auth.decorator';
 
 const REFRESH_COOKIE_NAME = 'refresh_token';
 const REFRESH_COOKIE_PATH = '/api/auth';
@@ -22,6 +23,7 @@ const COOKIE_OPTIONS = {
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('register')
   async register(
     @Body() dto: RegisterRequestDto,
@@ -31,6 +33,7 @@ export class AuthController {
     return this.sendSession(await this.authService.register(dto, userAgent ?? null), response);
   }
 
+  @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -41,6 +44,7 @@ export class AuthController {
     return this.sendSession(await this.authService.login(dto, userAgent ?? null), response);
   }
 
+  @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(
@@ -54,6 +58,7 @@ export class AuthController {
     );
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(

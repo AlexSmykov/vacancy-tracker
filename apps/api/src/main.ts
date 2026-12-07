@@ -6,13 +6,12 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
-import cookieParser from 'cookie-parser';
+import { GLOBAL_PREFIX, setupApp } from './app/app.setup';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-  app.use(cookieParser());
+
+  setupApp(app);
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
@@ -27,7 +26,7 @@ async function bootstrap() {
       // @nx/js isn't installed
     }
   }
-  Logger.log(`🚀 Application is running on: http://localhost:${port}/${globalPrefix}`);
+  Logger.log(`🚀 Application is running on: http://localhost:${port}/${GLOBAL_PREFIX}`);
 }
 
 bootstrap();

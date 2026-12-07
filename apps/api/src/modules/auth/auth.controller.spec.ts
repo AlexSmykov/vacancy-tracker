@@ -1,0 +1,210 @@
+import { HttpStatus, INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../../app/app.module';
+import { AuthService } from './auth.service';
+import { AuthResult } from './auth.type';
+import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
+import { PrismaService } from '../../prisma/prisma.service';
+import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
+
+const REFRESH_TOKEN = 'refresh-token';
+const AUTH_URL = `/${GLOBAL_PREFIX}/auth`;
+
+const session: AuthResult = {
+  accessToken: 'access-token',
+  refreshToken: REFRESH_TOKEN,
+  user: { id: 'id', email: 'awd@awd.awd', firstName: 'firstName', lastName: 'lastName' },
+};
+
+describe('AuthController', () => {
+  let app: INestApplication;
+
+  const authService = {
+    register: jest.fn(),
+    login: jest.fn(),
+    refresh: jest.fn(),
+    logout: jest.fn(),
+  };
+
+  beforeAll(async () => {
+    const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(AuthService)
+      .useValue(authService)
+      .compile();
+
+    app = module.createNestApplication();
+    setupApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
+
+  describe('POST /api/auth/register', () => {
+    it('returns the session without the refresh token', async () => {
+      authService.register.mockResolvedValue(session);
+
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/register`)
+        .send({
+          firstName: 'firstName',
+          lastName: 'lastName',
+          email: 'awd@awd.awd',
+          password: 'password',
+        })
+        .expect(HttpStatus.CREATED);
+
+      expect(response.body).toEqual({ accessToken: session.accessToken, user: session.user });
+    });
+
+    it('throw 400 error on empty body', async () => {
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/register`)
+        .send({})
+        .expect(HttpStatus.BAD_REQUEST);
+
+      expect(response.body).toMatchObject({ error: 'Bad Request' });
+      expect(authService.register).not.toHaveBeenCalled();
+    });
+
+    it('cleans the input before passing it to the service', async () => {
+      authService.register.mockResolvedValue(session);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/register`)
+        .set('User-Agent', 'jest')
+        .send({
+          firstName: '  firstName ',
+          lastName: ' lastName  ',
+          email: '  AWD@Awd.awd ',
+          password: ' password ',
+          role: 'admin',
+        })
+        .expect(HttpStatus.CREATED);
+
+      expect(authService.register).toHaveBeenCalledWith(
+        {
+          firstName: 'firstName',
+          lastName: 'lastName',
+          email: 'awd@awd.awd',
+          password: ' password ',
+        },
+        'jest',
+      );
+    });
+
+    it('with correct cookie flags', async () => {
+      authService.register.mockResolvedValue(session);
+
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/register`)
+        .send({
+          firstName: 'firstName',
+          lastName: 'lastName',
+          email: 'awd@awd.awd',
+          password: 'password',
+        })
+        .expect(HttpStatus.CREATED);
+
+      const cookie = response.headers['set-cookie'][0];
+
+      expect(cookie).toContain(`refresh_token=${REFRESH_TOKEN}`);
+      expect(cookie).toContain('Path=/api/auth');
+      expect(cookie).toContain('HttpOnly');
+      expect(cookie).toContain('SameSite=Strict');
+      expect(cookie).toContain(`Max-Age=${REFRESH_TOKEN_LIFETIME_MS / 1000}`);
+    });
+  });
+
+  describe('POST /api/auth/login', () => {
+    it('returns the session with status 200', async () => {
+      authService.login.mockResolvedValue(session);
+
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .set('User-Agent', 'jest')
+        .send({ email: 'awd@awd.awd', password: 'password' })
+        .expect(HttpStatus.OK);
+
+      expect(response.body).toEqual({ accessToken: session.accessToken, user: session.user });
+      expect(authService.login).toHaveBeenCalledWith(
+        { email: 'awd@awd.awd', password: 'password' },
+        'jest',
+      );
+    });
+
+    it('returns 400 when the password is missing', async () => {
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send({ email: 'awd@awd.awd' })
+        .expect(HttpStatus.BAD_REQUEST);
+
+      expect(authService.login).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /api/auth/logout', () => {
+    it('passes the token from the cookie to the service', async () => {
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/logout`)
+        .set('Cookie', `refresh_token=${REFRESH_TOKEN}`)
+        .expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.logout).toHaveBeenCalledWith(REFRESH_TOKEN);
+    });
+
+    it('clears the cookie', async () => {
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/logout`)
+        .set('Cookie', `refresh_token=${REFRESH_TOKEN}`)
+        .expect(HttpStatus.NO_CONTENT);
+
+      const cookie = response.headers['set-cookie'][0];
+
+      expect(cookie).toContain('refresh_token=;');
+      expect(cookie).toContain('Path=/api/auth');
+      expect(cookie).toContain('Expires=Thu, 01 Jan 1970');
+    });
+
+    it('succeeds without a cookie', async () => {
+      await request(app.getHttpServer()).post(`${AUTH_URL}/logout`).expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.logout).toHaveBeenCalledWith(null);
+    });
+  });
+
+  describe('POST /api/auth/refresh', () => {
+    it('extracts refresh token from cookies', async () => {
+      authService.refresh.mockResolvedValue(session);
+
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/refresh`)
+        .set('Cookie', `refresh_token=${REFRESH_TOKEN}`)
+        .set('User-Agent', 'jest')
+        .send({})
+        .expect(HttpStatus.OK);
+
+      expect(response.body).toEqual({ accessToken: session.accessToken, user: session.user });
+      expect(authService.refresh).toHaveBeenCalledWith(REFRESH_TOKEN, 'jest');
+    });
+
+    it('passes null when there is no cookie', async () => {
+      authService.refresh.mockResolvedValue(session);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/refresh`)
+        .set('User-Agent', 'jest')
+        .expect(HttpStatus.OK);
+
+      expect(authService.refresh).toHaveBeenCalledWith(null, 'jest');
+    });
+  });
+});

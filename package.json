@@ -13,7 +13,10 @@
     "db:format-scheme": "prisma format",
     "db:migrate:dev": "prisma migrate dev && prisma generate",
     "db:fill-initial-data": "npx prisma db seed",
-    "db:psql": "docker exec -it vt-postgres sh -c \"psql -U $POSTGRES_USER -d $POSTGRES_DB\""
+    "db:psql": "docker exec -it vt-postgres sh -c \"psql -U $POSTGRES_USER -d $POSTGRES_DB\"",
+    "test:all": "nx run-many -t test --watch",
+    "test:api": "nx test api --watch",
+    "test:web": "nx test web --watch"
   },
   "private": true,
   "dependencies": {
@@ -72,6 +75,7 @@
     "@types/jest": "~30.0.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "@typescript-eslint/utils": "^8.58.0",
     "@vitest/coverage-v8": "^4.0.0",
     "@vitest/ui": "^4.0.0",
@@ -87,6 +91,7 @@
     "nx": "24.1.0",
     "prettier": "~3.6.2",
     "prisma": "^7.10.1",
+    "supertest": "^7.3.2",
     "ts-jest": "^29.4.7",
     "ts-node": "10.9.1",
     "tslib": "^2.3.0",

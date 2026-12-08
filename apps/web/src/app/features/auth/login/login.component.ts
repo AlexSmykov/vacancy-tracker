@@ -7,16 +7,22 @@ import { catchError, firstValueFrom, of } from 'rxjs';
 import { getAppRouteLink } from '../../../app.link';
 import { AuthService } from '../../../core/services/auth.service';
 import { applyEmailRules } from '../../../core/utils/form-rules.utils';
-import { FormHeaderComponent } from '../../../shared/components/form-header/form-header.component';
-import { FormComponent } from '../../../shared/components/form/form.component';
-import { TextFieldComponent } from '../../../shared/components/text-field/text-field.component';
+import { FormHeaderComponent } from '../../../shared/components/forms/header/form-header.component';
+import { FormComponent } from '../../../shared/components/forms/form/form.component';
+import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
 import { AUTH_ROUTE_PATHS, getAuthRouteLink } from '../auth.link';
 
 @Component({
   selector: 'vt-login',
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
-  imports: [RouterLink, MatButtonModule, FormComponent, FormHeaderComponent, TextFieldComponent],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    FormComponent,
+    FormHeaderComponent,
+    FormTextFieldComponent,
+  ],
 })
 export default class LoginComponent {
   readonly #authService = inject(AuthService);

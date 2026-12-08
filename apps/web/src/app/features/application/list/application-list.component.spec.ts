@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatPaginatorHarness } from '@angular/material/paginator/testing';
 import { MatSortHarness } from '@angular/material/sort/testing';
 import { MatTableHarness } from '@angular/material/table/testing';
+import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ApplicationDto, SOURCES } from '@vacancy-tracker/core';
 import ApplicationListComponent from './application-list.component';
@@ -51,7 +52,10 @@ describe('ApplicationListComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ApplicationListComponent],
-      providers: [provideMockStore({ initialState: { [applicationListFeature.name]: state } })],
+      providers: [
+        provideRouter([]),
+        provideMockStore({ initialState: { [applicationListFeature.name]: state } }),
+      ],
     }).compileComponents();
 
     store = TestBed.inject(MockStore);
@@ -70,12 +74,21 @@ describe('ApplicationListComponent', () => {
 
   it('shows an application in a row', async () => {
     const table = await loader.getHarness(MatTableHarness);
-    const link = getElement().querySelector<HTMLAnchorElement>('td a');
+    const [formLink, vacancyLink] = Array.from(
+      getElement().querySelectorAll<HTMLAnchorElement>('td a'),
+    );
 
     expect(await table.getCellTextByIndex()).toEqual([
-      ['Frontend Developer', 'Acme', 'Applied', 'LinkedIn', 'Dec 1, 2026'],
+      ['Frontend Developer', 'Acme', 'Applied', 'LinkedIn', 'Dec 1, 2026', 'Open'],
     ]);
-    expect(link?.href).toBe('https://example.com/vacancy');
+    expect(formLink.getAttribute('href')).toBe('/application/application-1');
+    expect(vacancyLink.href).toBe('https://example.com/vacancy');
+  });
+
+  it('links to the form of a new application', () => {
+    const link = getElement().querySelector<HTMLAnchorElement>('.header a');
+
+    expect(link?.getAttribute('href')).toBe('/application/new');
   });
 
   it('says that the list is empty', async () => {

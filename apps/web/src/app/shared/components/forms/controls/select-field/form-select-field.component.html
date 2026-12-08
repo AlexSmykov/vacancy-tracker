@@ -1,6 +1,11 @@
 <mat-form-field class="field" appearance="outline">
   <mat-label>{{ label() }}</mat-label>
-  <input matInput [type]="type()" [formField]="field()" [attr.autocomplete]="autocomplete()" />
+
+  <mat-select [formField]="field()">
+    @for (option of options(); track option.value) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    }
+  </mat-select>
 
   @if (errorMessage(); as message) {
     <mat-error>{{ message }}</mat-error>

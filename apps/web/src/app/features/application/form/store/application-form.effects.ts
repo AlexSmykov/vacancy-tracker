@@ -1,6 +1,7 @@
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { inject } from '@angular/core';
 import { ApplicationApiService } from '../../../../core/api/application/application-api.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { catchError, exhaustMap, filter, map, of, switchMap, tap } from 'rxjs';
 import { ApplicationFormActions, ApplicationFormApiActions } from './application-form.actions';
 import { toApplicationRequestDto } from '../application-form.utils';
@@ -83,6 +84,15 @@ export const navigateAfterApplicationDeleted = createEffect(
     actions$.pipe(
       ofType(ApplicationFormApiActions.deleted),
       tap(() => void router.navigate(getApplicationRouteLink(APPLICATION_ROUTE_PATHS.list))),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const notifyAfterApplicationUpdated = createEffect(
+  (actions$ = inject(Actions), notificationService = inject(NotificationService)) =>
+    actions$.pipe(
+      ofType(ApplicationFormApiActions.updated),
+      tap(() => notificationService.showSuccess('Application saved')),
     ),
   { functional: true, dispatch: false },
 );

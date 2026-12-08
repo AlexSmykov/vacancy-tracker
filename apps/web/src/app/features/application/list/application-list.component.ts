@@ -1,12 +1,19 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ApplicationDto, START_PAGE } from '@vacancy-tracker/core';
 import { APPLICATION_STATUS_LABELS, PAGE_SIZE_OPTIONS, SOURCE_LABELS } from '../application.consts';
+import {
+  APPLICATION_ROUTE_PATHS,
+  getApplicationFormRouteLink,
+  getApplicationRouteLink,
+} from '../application.link';
 import { applicationListFeature } from './store/application-list.reducer';
 import { ApplicationListPageActions } from './store/application-list.actions';
 
@@ -14,12 +21,21 @@ import { ApplicationListPageActions } from './store/application-list.actions';
   selector: 'vt-application-list',
   templateUrl: './application-list.component.html',
   styleUrl: './application-list.component.scss',
-  imports: [DatePipe, MatPaginatorModule, MatProgressBarModule, MatSortModule, MatTableModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatPaginatorModule,
+    MatProgressBarModule,
+    MatSortModule,
+    MatTableModule,
+  ],
 })
 export default class ApplicationListComponent {
   readonly #store = inject(Store);
 
-  readonly columns = ['position', 'company', 'status', 'source', 'createdAt'];
+  readonly columns = ['position', 'company', 'status', 'source', 'createdAt', 'vacancy'];
+  readonly newLink = getApplicationRouteLink(APPLICATION_ROUTE_PATHS.new);
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   readonly startPage = START_PAGE;
 
@@ -30,6 +46,10 @@ export default class ApplicationListComponent {
 
   constructor() {
     this.#store.dispatch(ApplicationListPageActions.opened());
+  }
+
+  getFormLink(application: ApplicationDto): string[] {
+    return getApplicationFormRouteLink(application.id);
   }
 
   getStatusLabel(application: ApplicationDto): string {

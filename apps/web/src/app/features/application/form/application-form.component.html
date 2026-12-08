@@ -1,0 +1,36 @@
+@if (loading()) {
+  <mat-progress-bar class="progress" mode="indeterminate" />
+}
+
+@if (isMissing()) {
+  <p class="missing">Application not found. <a [routerLink]="listLink">Back to the list</a></p>
+} @else {
+  <vt-form [form]="form">
+    <vt-form-header>{{ applicationId() ? 'Edit application' : 'New application' }}</vt-form-header>
+    <vt-form-text-field label="Position" [field]="form.position" />
+    <vt-company-field [field]="form.company" />
+    <vt-form-text-field label="Vacancy link" type="url" [field]="form.vacancyLink" />
+    <vt-form-select-field label="Source" [field]="form.sourceCode" [options]="sourceOptions" />
+    <vt-form-text-field label="Resume link" type="url" [field]="form.resumeLink" />
+    <vt-form-text-field label="Note" [multiline]="true" [field]="form.note" />
+
+    <button vtFormActions matButton="filled" type="submit" [disabled]="loading()">
+      {{ applicationId() ? 'Save' : 'Create' }}
+    </button>
+
+    @if (applicationId()) {
+      <button
+        vtFormActions
+        class="delete"
+        matButton
+        type="button"
+        [disabled]="loading()"
+        (click)="confirmDelete()"
+      >
+        Delete
+      </button>
+    }
+
+    <p vtFormFooter><a [routerLink]="listLink">Back to the list</a></p>
+  </vt-form>
+}

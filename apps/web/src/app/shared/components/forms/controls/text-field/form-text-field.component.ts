@@ -4,16 +4,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 @Component({
-  selector: 'vt-text-field',
-  templateUrl: './text-field.component.html',
-  styleUrl: './text-field.component.scss',
+  selector: 'vt-form-text-field',
+  templateUrl: './form-text-field.component.html',
+  styleUrl: './form-text-field.component.scss',
   imports: [FormField, MatFormFieldModule, MatInputModule],
 })
-export class TextFieldComponent {
+export class FormTextFieldComponent {
   readonly field = input.required<FieldTree<string>>();
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'email' | 'password'>('text');
+  readonly type = input<'text' | 'email' | 'password' | 'url'>('text');
   readonly autocomplete = input<string>();
+  readonly multiline = input(false);
 
   readonly errorMessage = computed(() => this.field()().errors()[0]?.message ?? null);
 }

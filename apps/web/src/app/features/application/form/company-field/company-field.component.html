@@ -1,0 +1,34 @@
+<mat-form-field class="field" appearance="outline">
+  <mat-label>Company</mat-label>
+
+  <input
+    #input
+    matInput
+    type="text"
+    [value]="query()"
+    [required]="field()().required()"
+    [disabled]="creating()"
+    [errorStateMatcher]="errorStateMatcher"
+    [matAutocomplete]="autocomplete"
+    (input)="changeQuery(input.value)"
+    (blur)="markAsTouched()"
+  />
+
+  <mat-autocomplete
+    #autocomplete="matAutocomplete"
+    [displayWith]="getOptionText"
+    (optionSelected)="selectOption($event)"
+  >
+    @for (company of companies(); track company.id) {
+      <mat-option [value]="company">{{ company.name }}</mat-option>
+    }
+
+    @if (newCompanyName(); as name) {
+      <mat-option [value]="null">Create “{{ name }}”</mat-option>
+    }
+  </mat-autocomplete>
+
+  @if (errorMessage(); as message) {
+    <mat-error>{{ message }}</mat-error>
+  }
+</mat-form-field>

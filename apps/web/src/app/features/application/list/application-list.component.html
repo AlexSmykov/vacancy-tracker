@@ -1,4 +1,7 @@
-<h1 class="title">Applications</h1>
+<div class="header">
+  <h1 class="title">Applications</h1>
+  <a matButton="filled" [routerLink]="newLink">New application</a>
+</div>
 
 <div class="table-container">
   @if (loading()) {
@@ -17,9 +20,7 @@
     <ng-container matColumnDef="position">
       <th *matHeaderCellDef mat-header-cell mat-sort-header="position">Position</th>
       <td *matCellDef="let application" mat-cell>
-        <a target="_blank" rel="noopener noreferrer" [href]="application.vacancyLink">{{
-          application.position
-        }}</a>
+        <a [routerLink]="getFormLink(application)">{{ application.position }}</a>
       </td>
     </ng-container>
 
@@ -42,6 +43,13 @@
       <th *matHeaderCellDef mat-header-cell mat-sort-header="createdAt">Added</th>
       <td *matCellDef="let application" mat-cell>
         {{ application.createdAt | date: 'mediumDate' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="vacancy">
+      <th *matHeaderCellDef mat-header-cell>Vacancy</th>
+      <td *matCellDef="let application" mat-cell>
+        <a target="_blank" rel="noopener noreferrer" [href]="application.vacancyLink">Open</a>
       </td>
     </ng-container>
 

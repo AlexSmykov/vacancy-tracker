@@ -1,16 +1,16 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, required } from '@angular/forms/signals';
-import { TextFieldComponent } from './text-field.component';
+import { FormTextFieldComponent } from './form-text-field.component';
 
 @Component({
-  template: `<vt-text-field
+  template: `<vt-form-text-field
     label="Email"
     type="email"
     autocomplete="email"
     [field]="form.email"
   />`,
-  imports: [TextFieldComponent],
+  imports: [FormTextFieldComponent],
 })
 class HostComponent {
   readonly value = signal({ email: '' });
@@ -20,7 +20,7 @@ class HostComponent {
   });
 }
 
-describe('TextFieldComponent', () => {
+describe('FormTextFieldComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   function getElement(): HTMLElement {
@@ -41,6 +41,20 @@ describe('TextFieldComponent', () => {
     expect(getElement().querySelector('mat-label')?.textContent).toBe('Email');
     expect(getInput().type).toBe('email');
     expect(getInput().getAttribute('autocomplete')).toBe('email');
+  });
+
+  it('renders a textarea for a multiline field', async () => {
+    const textFixture = TestBed.createComponent(FormTextFieldComponent);
+
+    textFixture.componentRef.setInput('field', fixture.componentInstance.form.email);
+    textFixture.componentRef.setInput('label', 'Note');
+    textFixture.componentRef.setInput('multiline', true);
+    await textFixture.whenStable();
+
+    const element = textFixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('textarea')).not.toBeNull();
+    expect(element.querySelector('input')).toBeNull();
   });
 
   it('writes the typed value to the form model', async () => {

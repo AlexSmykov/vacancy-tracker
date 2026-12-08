@@ -1,4 +1,5 @@
-import { ApplicationStatus, Source } from '@vacancy-tracker/core';
+import { ApplicationStatus, Source, SOURCES } from '@vacancy-tracker/core';
+import { FormSelectOption } from '../../shared/components/forms/controls/select-field/form-select-field.type';
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50];
 
@@ -20,3 +21,8 @@ export const SOURCE_LABELS: Record<Source, string> = {
   referral: 'Referral',
   other: 'Other',
 };
+
+export const SOURCE_OPTIONS: FormSelectOption<Source>[] = Object.values(SOURCES).map((value) => ({
+  value,
+  label: SOURCE_LABELS[value],
+}));

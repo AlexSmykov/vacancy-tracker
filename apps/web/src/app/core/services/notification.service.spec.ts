@@ -27,6 +27,16 @@ describe('NotificationService', () => {
     });
   });
 
+  it('opens a success message that closes by itself', () => {
+    service.showSuccess('Application saved');
+
+    expect(snackBar.open).toHaveBeenCalledWith('Application saved', undefined, {
+      horizontalPosition: 'end',
+      verticalPosition: 'top',
+      duration: 4000,
+    });
+  });
+
   it('removes the notification after navigation', async () => {
     await TestBed.inject(Router).navigateByUrl('/');
 

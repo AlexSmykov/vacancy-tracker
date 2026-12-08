@@ -12,9 +12,9 @@ import {
   applyPersonNameRules,
   applySameValueRules,
 } from '../../../core/utils/form-rules.utils';
-import { FormHeaderComponent } from '../../../shared/components/form-header/form-header.component';
-import { FormComponent } from '../../../shared/components/form/form.component';
-import { TextFieldComponent } from '../../../shared/components/text-field/text-field.component';
+import { FormHeaderComponent } from '../../../shared/components/forms/header/form-header.component';
+import { FormComponent } from '../../../shared/components/forms/form/form.component';
+import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
 import { AUTH_ROUTE_PATHS, getAuthRouteLink } from '../auth.link';
 
 type RegisterFormValue = RegisterRequestDto & {
@@ -25,7 +25,13 @@ type RegisterFormValue = RegisterRequestDto & {
   selector: 'vt-register',
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
-  imports: [RouterLink, MatButtonModule, FormComponent, FormHeaderComponent, TextFieldComponent],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    FormComponent,
+    FormHeaderComponent,
+    FormTextFieldComponent,
+  ],
 })
 export default class RegisterComponent {
   readonly #authService = inject(AuthService);

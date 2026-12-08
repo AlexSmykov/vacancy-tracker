@@ -11,6 +11,7 @@ import {
   loadApplicationForm,
   navigateAfterApplicationCreated,
   navigateAfterApplicationDeleted,
+  notifyAfterApplicationUpdated,
   updateApplicationForm,
 } from './form/store/application-form.effects';
 
@@ -23,7 +24,7 @@ const applicationRoutes: Route[] = [
   },
   {
     path: APPLICATION_ROUTE_PATHS.new,
-    title: 'Applications · Vacancy Tracker',
+    title: 'New application · Vacancy Tracker',
     providers: [
       provideState(applicationFormFeature),
       provideEffects({
@@ -35,6 +36,7 @@ const applicationRoutes: Route[] = [
   },
   {
     path: `:${APPLICATION_ROUTE_ID}`,
+    title: 'Application · Vacancy Tracker',
     providers: [
       provideState(applicationFormFeature),
       provideEffects({
@@ -42,6 +44,7 @@ const applicationRoutes: Route[] = [
         updateApplicationForm,
         deleteApplicationForm,
         applicationDeleted: navigateAfterApplicationDeleted,
+        applicationUpdated: notifyAfterApplicationUpdated,
       }),
     ],
     loadComponent: () => import('./form/application-form.component'),

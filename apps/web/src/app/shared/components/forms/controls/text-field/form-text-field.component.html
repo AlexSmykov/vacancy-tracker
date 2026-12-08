@@ -1,0 +1,13 @@
+<mat-form-field class="field" appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+
+  @if (multiline()) {
+    <textarea matInput rows="4" [formField]="field()"></textarea>
+  } @else {
+    <input matInput [type]="type()" [formField]="field()" [attr.autocomplete]="autocomplete()" />
+  }
+
+  @if (errorMessage(); as message) {
+    <mat-error>{{ message }}</mat-error>
+  }
+</mat-form-field>

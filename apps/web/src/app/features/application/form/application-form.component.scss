@@ -1,0 +1,22 @@
+:host {
+  position: relative;
+  display: block;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.progress {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  left: 0;
+}
+
+.delete {
+  margin-top: 8px;
+  color: var(--mat-sys-error);
+}
+
+.missing {
+  margin: 0;
+}

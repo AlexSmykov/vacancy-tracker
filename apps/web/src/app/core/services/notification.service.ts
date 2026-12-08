@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 
 const CLOSE_LABEL = 'Close';
 const ERROR_PANEL_CLASS = 'error-notification';
+const SUCCESS_DURATION_MS = 4000;
 
 @Service({ autoProvided: true })
 export class NotificationService {
@@ -18,6 +19,14 @@ export class NotificationService {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.#snackBar.dismiss());
+  }
+
+  showSuccess(message: string): void {
+    this.#snackBar.open(message, undefined, {
+      horizontalPosition: 'end',
+      verticalPosition: 'top',
+      duration: SUCCESS_DURATION_MS,
+    });
   }
 
   showError(message: string): void {

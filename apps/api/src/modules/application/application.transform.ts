@@ -1,4 +1,4 @@
-import { ApplicationDto } from '@vacancy-tracker/core';
+import { ApplicationDto, ApplicationRequestDto } from '@vacancy-tracker/core';
 import { ApplicationWithRefs } from './application.type';
 
 export function toApplicationDto(application: ApplicationWithRefs): ApplicationDto {
@@ -9,9 +9,24 @@ export function toApplicationDto(application: ApplicationWithRefs): ApplicationD
     vacancyLink: application.vacancyLink,
     resumeLink: application.resumeLink,
     note: application.note,
-    company: { id: application.company.id, name: application.company.name },
-    source: { id: application.source.id, name: application.source.name },
+    company: {
+      id: application.company.id,
+      name: application.company.name,
+      logoUrl: application.company.logoUrl,
+    },
+    sourceCode: application.source.code as ApplicationDto['sourceCode'],
     createdAt: application.createdAt.toISOString(),
     updatedAt: application.updatedAt.toISOString(),
+  };
+}
+
+export function toApplicationData(userId: string, dto: ApplicationRequestDto) {
+  return {
+    position: dto.position,
+    vacancyLink: dto.vacancyLink,
+    resumeLink: dto.resumeLink,
+    note: dto.note,
+    company: { connect: { id: dto.companyId, userId } },
+    source: { connect: { code: dto.sourceCode } },
   };
 }

@@ -1,8 +1,15 @@
+import { CompanyDto } from './company.type';
+import { Source } from './source.type';
+
 export type ApplicationStatus = 'FOUND' | 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED';
 
-export type ApplicationRefDto = {
-  id: string;
-  name: string;
+export type ApplicationRequestDto = {
+  position: string;
+  vacancyLink: string;
+  resumeLink: string | null;
+  note: string | null;
+  companyId: string;
+  sourceCode: Source;
 };
 
 export type ApplicationDto = {
@@ -12,8 +19,8 @@ export type ApplicationDto = {
   vacancyLink: string;
   resumeLink: string | null;
   note: string | null;
-  company: ApplicationRefDto;
-  source: ApplicationRefDto;
+  company: CompanyDto;
+  sourceCode: Source;
   createdAt: string;
   updatedAt: string;
 };

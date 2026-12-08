@@ -2,6 +2,7 @@ import {
   DEFAULT_PAGE_SIZE,
   Filter,
   FILTER_TYPE,
+  FilterType,
   MAX_PAGE_SIZE,
   Pagination,
   Search,
@@ -48,7 +49,7 @@ export class FilterDto {
   field!: string;
 
   @IsEnum(FILTER_TYPE)
-  type!: FILTER_TYPE;
+  type!: FilterType;
 
   @IsOptional()
   @IsString()

@@ -7,11 +7,13 @@ const prisma = new PrismaClient({
 });
 
 const sources = [
-  { code: 'hh', name: 'hh.ru' },
+  { code: 'headHunter', name: 'hh.ru' },
   { code: 'linkedin', name: 'LinkedIn' },
   { code: 'telegram', name: 'Telegram' },
   { code: 'referral', name: 'Рекомендация' },
-  { code: 'company_site', name: 'Сайт компании' },
+  { code: 'hireHi', name: 'HireHi' },
+  { code: 'jobTogether', name: 'JobTogether' },
+  { code: 'companySite', name: 'Сайт компании' },
   { code: 'other', name: 'Другое' },
 ];
 

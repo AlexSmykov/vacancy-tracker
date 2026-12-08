@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { createHash, randomBytes } from 'node:crypto';
@@ -6,7 +6,7 @@ import { User } from '../../generated/prisma/client';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { JwtService } from '@nestjs/jwt';
 import { hash, verify } from 'argon2';
-import { isUniqueError } from '../../prisma/prisma.utils';
+import { toHttpError } from '../../prisma/prisma.utils';
 import { AuthResult } from './auth.type';
 
 @Injectable()
@@ -32,11 +32,7 @@ export class AuthService {
 
       return await this.createTokens(user, userAgent);
     } catch (error) {
-      if (isUniqueError(error)) {
-        throw new ConflictException('User with this email already exists');
-      }
-
-      throw error;
+      throw toHttpError(error, { unique: 'User with this email already exists' });
     }
   }
 

@@ -4,9 +4,10 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { APP_PIPE } from '@nestjs/core';
 import { ApplicationModule } from '../modules/application/application.module';
+import { CompanyModule } from '../modules/company/company.module';
 
 @Module({
-  imports: [PrismaModule, HealthModule, AuthModule, ApplicationModule],
+  imports: [PrismaModule, HealthModule, AuthModule, ApplicationModule, CompanyModule],
   controllers: [],
   providers: [
     {

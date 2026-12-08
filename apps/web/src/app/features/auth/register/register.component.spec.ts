@@ -6,7 +6,7 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { AuthResponseDto } from '@vacancy-tracker/shared-types';
+import { AuthResponseDto } from '@vacancy-tracker/core';
 import RegisterComponent from './register.component';
 
 const session: AuthResponseDto = {

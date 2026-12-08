@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from './auth.service';
 import { JwtModule } from '@nestjs/jwt';
-import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
 import { Prisma, RefreshToken, User } from '../../generated/prisma/client';

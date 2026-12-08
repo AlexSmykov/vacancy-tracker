@@ -1,4 +1,4 @@
-import { ApplicationDto } from '@vacancy-tracker/shared-types';
+import { ApplicationDto } from '@vacancy-tracker/core';
 import { ApplicationWithRefs } from './application.type';
 
 export function toApplicationDto(application: ApplicationWithRefs): ApplicationDto {

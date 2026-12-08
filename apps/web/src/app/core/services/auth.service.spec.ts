@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AuthResponseDto } from '@vacancy-tracker/shared-types';
+import { AuthResponseDto } from '@vacancy-tracker/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 

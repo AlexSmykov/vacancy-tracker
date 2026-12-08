@@ -15,8 +15,7 @@
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
-      "@vacancy-tracker/shared-types": ["./libs/shared-types/src/index.ts"],
-      "@vacancy-tracker/shared-consts": ["./libs/shared-consts/src/index.ts"]
+      "@vacancy-tracker/core": ["./libs/core/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

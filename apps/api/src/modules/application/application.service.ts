@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PageQueryDto } from '../../core/pagination/pagination.dto';
-import { ApplicationDto, PageDto } from '@vacancy-tracker/shared-types';
+import { ApplicationDto, PageDto, START_PAGE } from '@vacancy-tracker/core';
 import { toApplicationDto } from './application.transform';
-import { START_PAGE } from '@vacancy-tracker/shared-consts';
 
 @Injectable()
 export class ApplicationService {

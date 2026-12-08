@@ -1,5 +1,5 @@
 import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
-import { AuthResponseDto } from '@vacancy-tracker/shared-types';
+import { AuthResponseDto } from '@vacancy-tracker/core';
 import type { Request, Response } from 'express';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';

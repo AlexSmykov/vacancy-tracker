@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { createHash, randomBytes } from 'node:crypto';
 import { User } from '../../generated/prisma/client';

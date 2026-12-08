@@ -1,6 +1,10 @@
-import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import {
+  LoginRequestDto,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  RegisterRequestDto,
+} from '@vacancy-tracker/core';
 import { Length } from 'class-validator';
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@vacancy-tracker/shared-consts';
 import { Email, PersonName, Trim } from '../../core/validation/validation.decorator';
 
 export class RegisterDto implements RegisterRequestDto {

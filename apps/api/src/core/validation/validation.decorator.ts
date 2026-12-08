@@ -1,5 +1,5 @@
 import { applyDecorators } from '@nestjs/common';
-import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from '@vacancy-tracker/shared-consts';
+import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from '@vacancy-tracker/core';
 import { Transform, TransformFnParams, Type } from 'class-transformer';
 import { IsEmail, IsInt, Length, ValidationArguments } from 'class-validator';
 import { toLabel } from './validation.utils';

@@ -1,5 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { HealthStatusType } from '@vacancy-tracker/shared-types';
+import { HealthStatusType } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Public } from '../auth/auth.decorator';
 

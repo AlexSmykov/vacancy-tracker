@@ -1,6 +1,10 @@
-import { PageRequestDto } from '@vacancy-tracker/shared-types';
+import {
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+  PageRequestDto,
+  START_PAGE,
+} from '@vacancy-tracker/core';
 import { Max, Min } from 'class-validator';
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, START_PAGE } from '@vacancy-tracker/shared-consts';
 import { Integer } from '../validation/validation.decorator';
 
 export class PageQueryDto implements Required<PageRequestDto> {

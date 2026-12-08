@@ -1,4 +1,4 @@
-import { AuthResponseDto } from '@vacancy-tracker/shared-types';
+import { AuthResponseDto } from '@vacancy-tracker/core';
 import type { Request } from 'express';
 
 export type AccessTokenPayload = {

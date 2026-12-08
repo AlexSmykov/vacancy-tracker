@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApplicationDto, PageDto } from '@vacancy-tracker/shared-types';
+import { ApplicationDto, PageDto } from '@vacancy-tracker/core';
 import { ApplicationService } from './application.service';
 import { PageQueryDto } from '../../core/pagination/pagination.dto';
 import { CurrentUser } from '../auth/auth.decorator';

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
-import { RegisterRequestDto } from '@vacancy-tracker/shared-types';
+import { RegisterRequestDto } from '@vacancy-tracker/core';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { getAppRouteLink } from '../../../app.link';
 import { AuthService } from '../../../core/services/auth.service';

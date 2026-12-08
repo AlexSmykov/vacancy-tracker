@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
-import { HealthStatusType } from '@vacancy-tracker/shared-types';
+import { HealthStatusType } from '@vacancy-tracker/core';
 import { HealthApiService } from './health-api.service';
 
 describe('HealthApiService', () => {

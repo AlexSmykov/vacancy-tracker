@@ -42,15 +42,15 @@ describe('auth guards', () => {
     it('lets a signed-in user through', () => {
       isAuthenticated = true;
 
-      expect(runAuthGuard('/applications')).toBe(true);
+      expect(runAuthGuard('/application/list')).toBe(true);
     });
 
     it('sends a guest to the login page and remembers the requested url', () => {
-      const result = runAuthGuard('/applications?page=2');
+      const result = runAuthGuard('/application/list?page=2');
 
       expect(result).toBeInstanceOf(UrlTree);
       expect(router.serializeUrl(result as UrlTree)).toBe(
-        '/auth/login?returnUrl=%2Fapplications%3Fpage%3D2',
+        '/auth/login?returnUrl=%2Fapplication%2Flist%3Fpage%3D2',
       );
     });
 

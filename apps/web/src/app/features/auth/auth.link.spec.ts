@@ -1,19 +1,17 @@
-import { getAppRouteLink } from '../../app.link';
-import { AUTH_PATH, getAuthRouteLink } from './auth.link';
+import { APP_ROUTE_PATHS, getAppRouteLink } from '../../app.link';
+import { AUTH_ROUTE_PATHS, getAuthRouteLink } from './auth.link';
 
 describe('route links', () => {
-  it('builds the home link without segments', () => {
-    expect(getAppRouteLink()).toBe('/');
+  it('builds the home link without a route', () => {
+    expect(getAppRouteLink()).toEqual(['/']);
   });
 
-  it('joins segments and stops at the first missing one', () => {
-    expect(getAppRouteLink('applications', '42')).toBe('/applications/42');
-    expect(getAppRouteLink('applications', undefined, 'history')).toBe('/applications');
+  it('builds app links from the root', () => {
+    expect(getAppRouteLink(APP_ROUTE_PATHS.application)).toEqual(['/', 'application']);
   });
 
   it('builds auth links from the root', () => {
-    expect(getAuthRouteLink()).toBe('/auth');
-    expect(getAuthRouteLink(AUTH_PATH.login)).toBe('/auth/login');
-    expect(getAuthRouteLink(AUTH_PATH.register)).toBe('/auth/register');
+    expect(getAuthRouteLink(AUTH_ROUTE_PATHS.login)).toEqual(['/', 'auth', 'login']);
+    expect(getAuthRouteLink(AUTH_ROUTE_PATHS.register)).toEqual(['/', 'auth', 'register']);
   });
 });

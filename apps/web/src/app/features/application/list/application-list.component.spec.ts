@@ -1,0 +1,142 @@
+import { HarnessLoader } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatPaginatorHarness } from '@angular/material/paginator/testing';
+import { MatSortHarness } from '@angular/material/sort/testing';
+import { MatTableHarness } from '@angular/material/table/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ApplicationDto, SOURCES } from '@vacancy-tracker/core';
+import ApplicationListComponent from './application-list.component';
+import { ApplicationListPageActions } from './store/application-list.actions';
+import { applicationListFeature, ApplicationListState } from './store/application-list.reducer';
+
+const application: ApplicationDto = {
+  id: 'application-1',
+  position: 'Frontend Developer',
+  status: 'APPLIED',
+  vacancyLink: 'https://example.com/vacancy',
+  resumeLink: null,
+  note: null,
+  company: { id: 'company-1', name: 'Acme', logoUrl: null },
+  sourceCode: SOURCES.linkedin,
+  createdAt: '2026-12-01T10:00:00.000Z',
+  updatedAt: '2026-12-01T10:00:00.000Z',
+};
+
+const state: ApplicationListState = {
+  items: [application],
+  total: 45,
+  search: {
+    pagination: { page: 1, pageSize: 20 },
+    sorting: { sortBy: 'createdAt', sortOrder: 'desc' },
+    filters: [],
+  },
+  loading: false,
+};
+
+describe('ApplicationListComponent', () => {
+  let fixture: ComponentFixture<ApplicationListComponent>;
+  let loader: HarnessLoader;
+  let store: MockStore;
+
+  function getElement(): HTMLElement {
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  async function setState(changes: Partial<ApplicationListState>): Promise<void> {
+    store.setState({ [applicationListFeature.name]: { ...state, ...changes } });
+    await fixture.whenStable();
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ApplicationListComponent],
+      providers: [provideMockStore({ initialState: { [applicationListFeature.name]: state } })],
+    }).compileComponents();
+
+    store = TestBed.inject(MockStore);
+    vi.spyOn(store, 'dispatch');
+
+    fixture = TestBed.createComponent(ApplicationListComponent);
+    loader = TestbedHarnessEnvironment.loader(fixture);
+
+    await fixture.whenStable();
+  });
+
+  it('asks for the list when the page opens', () => {
+    expect(store.dispatch).toHaveBeenCalledTimes(1);
+    expect(store.dispatch).toHaveBeenCalledWith(ApplicationListPageActions.opened());
+  });
+
+  it('shows an application in a row', async () => {
+    const table = await loader.getHarness(MatTableHarness);
+    const link = getElement().querySelector<HTMLAnchorElement>('td a');
+
+    expect(await table.getCellTextByIndex()).toEqual([
+      ['Frontend Developer', 'Acme', 'Applied', 'LinkedIn', 'Dec 1, 2026'],
+    ]);
+    expect(link?.href).toBe('https://example.com/vacancy');
+  });
+
+  it('says that the list is empty', async () => {
+    await setState({ items: [], total: 0 });
+
+    expect(getElement().querySelector('.empty')?.textContent?.trim()).toBe('No applications yet');
+  });
+
+  it('shows the progress bar instead of the empty text while loading', async () => {
+    await setState({ items: [], total: 0, loading: true });
+
+    expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
+    expect(getElement().querySelector('.empty')?.textContent?.trim()).toBe('');
+  });
+
+  it('shows the page and the sorting from the store', async () => {
+    await setState({
+      search: {
+        pagination: { page: 2, pageSize: 20 },
+        sorting: { sortBy: 'company.name', sortOrder: 'asc' },
+        filters: [],
+      },
+    });
+
+    const paginator = await loader.getHarness(MatPaginatorHarness);
+    const sort = await loader.getHarness(MatSortHarness);
+    const activeHeader = await sort.getActiveHeader();
+
+    expect(await paginator.getRangeLabel()).toBe('21 – 40 of 45');
+    expect(await activeHeader?.getLabel()).toBe('Company');
+    expect(await activeHeader?.getSortDirection()).toBe('asc');
+  });
+
+  it('reports the next page', async () => {
+    const paginator = await loader.getHarness(MatPaginatorHarness);
+
+    await paginator.goToNextPage();
+
+    expect(store.dispatch).toHaveBeenLastCalledWith(
+      ApplicationListPageActions.paginationChanged({ pagination: { page: 2, pageSize: 20 } }),
+    );
+  });
+
+  it('reports the new page size', () => {
+    fixture.componentInstance.changePagination({ pageIndex: 0, pageSize: 50, length: 45 });
+
+    expect(store.dispatch).toHaveBeenLastCalledWith(
+      ApplicationListPageActions.paginationChanged({ pagination: { page: 1, pageSize: 50 } }),
+    );
+  });
+
+  it('reports the new sorting', async () => {
+    const sort = await loader.getHarness(MatSortHarness);
+    const [header] = await sort.getSortHeaders({ label: 'Company' });
+
+    await header.click();
+
+    expect(store.dispatch).toHaveBeenLastCalledWith(
+      ApplicationListPageActions.sortingChanged({
+        sorting: { sortBy: 'company.name', sortOrder: 'asc' },
+      }),
+    );
+  });
+});

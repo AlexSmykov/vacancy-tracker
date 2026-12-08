@@ -1,5 +1,6 @@
 <mat-toolbar class="toolbar">
   <a class="brand" [routerLink]="homeLink">Vacancy Tracker</a>
+  <a matButton routerLinkActive="active" [routerLink]="applicationLink">Applications</a>
   <span class="spacer"></span>
 
   @if (user(); as currentUser) {

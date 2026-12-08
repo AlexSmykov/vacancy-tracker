@@ -31,7 +31,7 @@ describe('MainLayoutComponent', () => {
     authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
 
-    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const result = firstValueFrom(
       authService.login({ email: 'user@example.com', password: 'secret-password' }),
@@ -50,14 +50,14 @@ describe('MainLayoutComponent', () => {
 
   it('shows the email of the signed-in user', () => {
     expect(getElement().querySelector('.user')?.textContent).toBe('user@example.com');
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('opens the login page when the session ends', async () => {
     authService.clearSession();
     await fixture.whenStable();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/login');
+    expect(router.navigate).toHaveBeenCalledWith(['/', 'auth', 'login']);
   });
 
   it('signs out and opens the login page', async () => {
@@ -67,6 +67,6 @@ describe('MainLayoutComponent', () => {
     await fixture.whenStable();
 
     expect(authService.isAuthenticated()).toBe(false);
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/login');
+    expect(router.navigate).toHaveBeenCalledWith(['/', 'auth', 'login']);
   });
 });

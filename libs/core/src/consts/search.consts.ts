@@ -1,4 +1,4 @@
-import { SortOrder } from '../types/search.type';
+import { SortOrder } from '../types';
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 10000;

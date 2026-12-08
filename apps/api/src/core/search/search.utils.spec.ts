@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { Filter, FILTER_TYPE, Search } from '@vacancy-tracker/core';
+import { FILTER_TYPE, Search, SearchFilter } from '@vacancy-tracker/core';
 import { Prisma } from '../../generated/prisma/client';
 import { searchPage } from './search.utils';
 
@@ -23,7 +23,7 @@ describe('searchPage', () => {
   const table = model as unknown as Prisma.ApplicationDelegate;
 
   const run = (search: Search) => searchPage(table, search, FIELDS, { where: WHERE });
-  const runWithFilters = (...filters: Filter[]) => run(createSearch({ filters }));
+  const runWithFilters = (...filters: SearchFilter[]) => run(createSearch({ filters }));
   const getWhere = () => model.findMany.mock.calls[0][0].where;
   const getOrderBy = () => model.findMany.mock.calls[0][0].orderBy;
 
@@ -94,7 +94,7 @@ describe('searchPage', () => {
   });
 
   it('rejects a filter by a field outside the list', async () => {
-    const filter: Filter = { field: 'user.email', type: FILTER_TYPE.Like, value: 'a' };
+    const filter: SearchFilter = { field: 'user.email', type: FILTER_TYPE.Like, value: 'a' };
 
     await expect(runWithFilters(filter)).rejects.toBeInstanceOf(BadRequestException);
     expect(model.findMany).not.toHaveBeenCalled();

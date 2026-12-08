@@ -1,11 +1,11 @@
 import {
   DEFAULT_PAGE_SIZE,
-  Filter,
   FILTER_TYPE,
   FilterType,
   MAX_PAGE_SIZE,
   Pagination,
   Search,
+  SearchFilter,
   SORT_ORDERS,
   Sorting,
   SortOrder,
@@ -76,5 +76,5 @@ export class SearchDto implements Search {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => FilterDto)
-  filters: Filter[] = [];
+  filters: SearchFilter[] = [];
 }

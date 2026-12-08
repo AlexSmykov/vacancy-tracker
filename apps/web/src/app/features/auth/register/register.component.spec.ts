@@ -53,7 +53,7 @@ describe('RegisterComponent', () => {
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
 
-    vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     await fixture.whenStable();
   });
@@ -126,7 +126,7 @@ describe('RegisterComponent', () => {
     request.flush(session);
     await waitForSubmitEnd();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(router.navigate).toHaveBeenCalledWith(['/']);
   });
 
   it('stays on the page when the email is already taken', async () => {
@@ -139,6 +139,6 @@ describe('RegisterComponent', () => {
     );
     await waitForSubmitEnd();
 
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });

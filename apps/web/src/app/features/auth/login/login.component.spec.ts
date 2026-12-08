@@ -49,6 +49,7 @@ describe('LoginComponent', () => {
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
 
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     await fixture.whenStable();
@@ -88,18 +89,20 @@ describe('LoginComponent', () => {
     request.flush(session);
     await waitForSubmitEnd();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(router.navigate).toHaveBeenCalledWith(['/']);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('returns to the requested page after sign in', async () => {
-    fixture.componentRef.setInput('returnUrl', '/applications?page=2');
+    fixture.componentRef.setInput('returnUrl', '/application/list?page=2');
     component.form().value.set(credentials);
     submitForm();
 
     (await waitForLoginRequest()).flush(session);
     await waitForSubmitEnd();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/applications?page=2');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/application/list?page=2');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('stays on the page when the credentials are rejected', async () => {
@@ -112,6 +115,7 @@ describe('LoginComponent', () => {
     );
     await waitForSubmitEnd();
 
+    expect(router.navigate).not.toHaveBeenCalled();
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 });

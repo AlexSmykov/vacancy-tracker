@@ -10,7 +10,7 @@ import { applyEmailRules } from '../../../core/utils/form-rules.utils';
 import { FormHeaderComponent } from '../../../shared/components/form-header/form-header.component';
 import { FormComponent } from '../../../shared/components/form/form.component';
 import { TextFieldComponent } from '../../../shared/components/text-field/text-field.component';
-import { AUTH_PATH, getAuthRouteLink } from '../auth.link';
+import { AUTH_ROUTE_PATHS, getAuthRouteLink } from '../auth.link';
 
 @Component({
   selector: 'vt-login',
@@ -24,7 +24,7 @@ export default class LoginComponent {
 
   readonly returnUrl = input<string>();
 
-  readonly registerLink = getAuthRouteLink(AUTH_PATH.register);
+  readonly registerLink = getAuthRouteLink(AUTH_ROUTE_PATHS.register);
 
   readonly #credentials = signal<LoginRequestDto>({ email: '', password: '' });
 
@@ -43,7 +43,13 @@ export default class LoginComponent {
     );
 
     if (session) {
-      await this.#router.navigateByUrl(this.returnUrl() ?? getAppRouteLink());
+      const returnUrl = this.returnUrl();
+
+      if (returnUrl) {
+        await this.#router.navigateByUrl(returnUrl);
+      } else {
+        await this.#router.navigate(getAppRouteLink());
+      }
     }
   }
 }

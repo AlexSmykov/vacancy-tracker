@@ -49,8 +49,8 @@ describe('authInterceptor', () => {
   it('adds the access token to api requests', async () => {
     await signIn('token-1');
 
-    const result = firstValueFrom(httpClient.get('/api/applications'));
-    const request = httpMock.expectOne('/api/applications');
+    const result = firstValueFrom(httpClient.get('/api/application'));
+    const request = httpMock.expectOne('/api/application');
 
     expect(request.request.headers.get('Authorization')).toBe('Bearer token-1');
 
@@ -88,12 +88,12 @@ describe('authInterceptor', () => {
   it('refreshes the token and repeats the request after 401', async () => {
     await signIn('token-1');
 
-    const result = firstValueFrom(httpClient.get('/api/applications'));
+    const result = firstValueFrom(httpClient.get('/api/application'));
 
-    httpMock.expectOne('/api/applications').flush(null, unauthorized);
+    httpMock.expectOne('/api/application').flush(null, unauthorized);
     httpMock.expectOne('/api/auth/refresh').flush(createSession('token-2'));
 
-    const retried = httpMock.expectOne('/api/applications');
+    const retried = httpMock.expectOne('/api/application');
 
     expect(retried.request.headers.get('Authorization')).toBe('Bearer token-2');
 
@@ -106,14 +106,14 @@ describe('authInterceptor', () => {
   it('sends one refresh request when several requests fail with 401 at once', async () => {
     await signIn('token-1');
 
-    const first = firstValueFrom(httpClient.get('/api/applications'));
+    const first = firstValueFrom(httpClient.get('/api/application'));
     const second = firstValueFrom(httpClient.get('/api/tags'));
 
-    httpMock.expectOne('/api/applications').flush(null, unauthorized);
+    httpMock.expectOne('/api/application').flush(null, unauthorized);
     httpMock.expectOne('/api/tags').flush(null, unauthorized);
     httpMock.expectOne('/api/auth/refresh').flush(createSession('token-2'));
 
-    const retriedFirst = httpMock.expectOne('/api/applications');
+    const retriedFirst = httpMock.expectOne('/api/application');
     const retriedSecond = httpMock.expectOne('/api/tags');
 
     expect(retriedFirst.request.headers.get('Authorization')).toBe('Bearer token-2');
@@ -129,14 +129,14 @@ describe('authInterceptor', () => {
   it('repeats a late 401 with the already refreshed token without a second refresh', async () => {
     await signIn('token-1');
 
-    const first = firstValueFrom(httpClient.get('/api/applications'));
+    const first = firstValueFrom(httpClient.get('/api/application'));
     const second = firstValueFrom(httpClient.get('/api/tags'));
 
     const pendingSecond = httpMock.expectOne('/api/tags');
 
-    httpMock.expectOne('/api/applications').flush(null, unauthorized);
+    httpMock.expectOne('/api/application').flush(null, unauthorized);
     httpMock.expectOne('/api/auth/refresh').flush(createSession('token-2'));
-    httpMock.expectOne('/api/applications').flush(['application']);
+    httpMock.expectOne('/api/application').flush(['application']);
     await first;
 
     pendingSecond.flush(null, unauthorized);
@@ -153,23 +153,23 @@ describe('authInterceptor', () => {
   it('clears the session when refresh fails', async () => {
     await signIn('token-1');
 
-    const result = firstValueFrom(httpClient.get('/api/applications'));
+    const result = firstValueFrom(httpClient.get('/api/application'));
 
-    httpMock.expectOne('/api/applications').flush(null, unauthorized);
+    httpMock.expectOne('/api/application').flush(null, unauthorized);
     httpMock.expectOne('/api/auth/refresh').flush(null, unauthorized);
 
-    await expect(result).rejects.toMatchObject({ status: 401, url: '/api/applications' });
+    await expect(result).rejects.toMatchObject({ status: 401, url: '/api/application' });
     expect(authService.isAuthenticated()).toBe(false);
   });
 
   it('does not refresh again when the repeated request also fails with 401', async () => {
     await signIn('token-1');
 
-    const result = firstValueFrom(httpClient.get('/api/applications'));
+    const result = firstValueFrom(httpClient.get('/api/application'));
 
-    httpMock.expectOne('/api/applications').flush(null, unauthorized);
+    httpMock.expectOne('/api/application').flush(null, unauthorized);
     httpMock.expectOne('/api/auth/refresh').flush(createSession('token-2'));
-    httpMock.expectOne('/api/applications').flush(null, unauthorized);
+    httpMock.expectOne('/api/application').flush(null, unauthorized);
 
     await expect(result).rejects.toMatchObject({ status: 401 });
     expect(authService.isAuthenticated()).toBe(true);
@@ -178,10 +178,10 @@ describe('authInterceptor', () => {
   it('passes other errors through without refreshing', async () => {
     await signIn('token-1');
 
-    const result = firstValueFrom(httpClient.get('/api/applications'));
+    const result = firstValueFrom(httpClient.get('/api/application'));
 
     httpMock
-      .expectOne('/api/applications')
+      .expectOne('/api/application')
       .flush(null, { status: 500, statusText: 'Internal Server Error' });
 
     await expect(result).rejects.toMatchObject({ status: 500 });

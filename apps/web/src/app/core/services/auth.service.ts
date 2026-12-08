@@ -1,7 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { AuthResponseDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { catchError, map, Observable, of, share, tap } from 'rxjs';
-import { AuthApiService } from '../api/auth-api.service';
+import { AuthApiService } from '../api/auth/auth-api.service';
 
 @Service({ autoProvided: true })
 export class AuthService {

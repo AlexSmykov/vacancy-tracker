@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { HealthApiService } from '../../core/api/health-api.service';
+import { HealthApiService } from '../../core/api/health/health-api.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({

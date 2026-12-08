@@ -1,10 +1,10 @@
 import { Route } from '@angular/router';
-import { APP_PATH } from './app.link';
+import { APP_ROUTE_PATHS } from './app.link';
 import { authGuard, guestGuard } from './features/auth/auth.guards';
 
 export const appRoutes: Route[] = [
   {
-    path: APP_PATH.auth,
+    path: APP_ROUTE_PATHS.auth,
     canActivate: [guestGuard],
     loadChildren: () => import('./features/auth/auth.routes'),
   },
@@ -17,6 +17,10 @@ export const appRoutes: Route[] = [
         path: '',
         title: 'Vacancy Tracker',
         loadComponent: () => import('./features/health/health.component'),
+      },
+      {
+        path: APP_ROUTE_PATHS.application,
+        loadChildren: () => import('./features/application/application.routes'),
       },
     ],
   },

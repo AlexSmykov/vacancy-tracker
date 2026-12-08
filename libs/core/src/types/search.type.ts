@@ -1,4 +1,4 @@
-import { FILTER_TYPE } from '../enums/search.enum';
+import { FILTER_TYPE } from '../enums';
 
 export type SortOrder = 'asc' | 'desc';
 
@@ -31,12 +31,12 @@ export type RangeFilter = {
   to?: number | string;
 };
 
-export type Filter = LikeFilter | InFilter | RangeFilter;
+export type SearchFilter = LikeFilter | InFilter | RangeFilter;
 
 export type Search = {
   pagination: Pagination;
   sorting: Sorting;
-  filters: Filter[];
+  filters: SearchFilter[];
 };
 
 export type PageDto<T> = {

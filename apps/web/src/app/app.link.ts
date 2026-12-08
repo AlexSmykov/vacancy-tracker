@@ -1,17 +1,12 @@
-export const APP_PATH = {
+import { ObjectValues } from '@vacancy-tracker/core';
+
+export const APP_ROOT = '/';
+
+export const APP_ROUTE_PATHS = {
   auth: 'auth',
+  application: 'application',
 } as const;
 
-export function getAppRouteLink(...segments: (string | null | undefined)[]): string {
-  let link = '';
-
-  for (const segment of segments) {
-    if (segment === null || segment === undefined) {
-      break;
-    }
-
-    link += `/${segment}`;
-  }
-
-  return link || '/';
+export function getAppRouteLink(route?: ObjectValues<typeof APP_ROUTE_PATHS>): string[] {
+  return route ? [APP_ROOT, route] : [APP_ROOT];
 }

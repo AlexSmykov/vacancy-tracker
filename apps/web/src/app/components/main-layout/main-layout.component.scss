@@ -15,6 +15,10 @@
   text-decoration: none;
 }
 
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
 .spacer {
   flex: 1;
 }

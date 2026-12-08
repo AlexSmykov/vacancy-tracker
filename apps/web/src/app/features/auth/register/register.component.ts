@@ -15,7 +15,7 @@ import {
 import { FormHeaderComponent } from '../../../shared/components/form-header/form-header.component';
 import { FormComponent } from '../../../shared/components/form/form.component';
 import { TextFieldComponent } from '../../../shared/components/text-field/text-field.component';
-import { AUTH_PATH, getAuthRouteLink } from '../auth.link';
+import { AUTH_ROUTE_PATHS, getAuthRouteLink } from '../auth.link';
 
 type RegisterFormValue = RegisterRequestDto & {
   passwordConfirmation: string;
@@ -31,7 +31,7 @@ export default class RegisterComponent {
   readonly #authService = inject(AuthService);
   readonly #router = inject(Router);
 
-  readonly loginLink = getAuthRouteLink(AUTH_PATH.login);
+  readonly loginLink = getAuthRouteLink(AUTH_ROUTE_PATHS.login);
 
   readonly #registration = signal<RegisterFormValue>({
     firstName: '',
@@ -64,7 +64,7 @@ export default class RegisterComponent {
     );
 
     if (session) {
-      await this.#router.navigateByUrl(getAppRouteLink());
+      await this.#router.navigate(getAppRouteLink());
     }
   }
 }

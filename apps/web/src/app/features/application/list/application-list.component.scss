@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.title {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-small);
+}
+
+.table-container {
+  position: relative;
+  overflow: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+.progress {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.empty {
+  padding: 24px 16px;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+}

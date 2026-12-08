@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { AuthResponseDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { Observable } from 'rxjs';
-import { SKIP_ERROR_NOTIFICATION } from '../constants/http-context.const';
+import { SKIP_ERROR_NOTIFICATION } from '../../constants/http-context.const';
 
 @Service({ autoProvided: true })
 export class AuthApiService {

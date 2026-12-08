@@ -1,0 +1,68 @@
+<h1 class="title">Applications</h1>
+
+<div class="table-container">
+  @if (loading()) {
+    <mat-progress-bar class="progress" mode="indeterminate" />
+  }
+
+  <table
+    mat-table
+    matSort
+    matSortDisableClear
+    [dataSource]="items()"
+    [matSortActive]="search().sorting.sortBy"
+    [matSortDirection]="search().sorting.sortOrder"
+    (matSortChange)="changeSorting($event)"
+  >
+    <ng-container matColumnDef="position">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header="position">Position</th>
+      <td *matCellDef="let application" mat-cell>
+        <a target="_blank" rel="noopener noreferrer" [href]="application.vacancyLink">{{
+          application.position
+        }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="company">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header="company.name">Company</th>
+      <td *matCellDef="let application" mat-cell>{{ application.company.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header="status">Status</th>
+      <td *matCellDef="let application" mat-cell>{{ getStatusLabel(application) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="source">
+      <th *matHeaderCellDef mat-header-cell>Source</th>
+      <td *matCellDef="let application" mat-cell>{{ getSourceLabel(application) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="createdAt">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header="createdAt">Added</th>
+      <td *matCellDef="let application" mat-cell>
+        {{ application.createdAt | date: 'mediumDate' }}
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="columns" mat-header-row></tr>
+    <tr *matRowDef="let application; columns: columns" mat-row></tr>
+
+    <tr *matNoDataRow>
+      <td class="empty" [attr.colspan]="columns.length">
+        @if (!loading()) {
+          No applications yet
+        }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    showFirstLastButtons
+    [length]="total()"
+    [pageIndex]="search().pagination.page - startPage"
+    [pageSize]="search().pagination.pageSize"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="changePagination($event)"
+  />
+</div>

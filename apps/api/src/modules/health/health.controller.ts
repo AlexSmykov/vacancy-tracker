@@ -1,5 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { HealthStatus } from '@vacancy-tracker/shared-types';
+import { HealthStatusType } from '@vacancy-tracker/shared-types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Public } from '../auth/auth.decorator';
 
@@ -9,13 +9,13 @@ export class HealthController {
 
   @Public()
   @Get()
-  async getStatus(): Promise<HealthStatus> {
+  async getStatus(): Promise<HealthStatusType> {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
 
       return { status: 'ok' };
     } catch {
-      const body: HealthStatus = { status: 'error' };
+      const body: HealthStatusType = { status: 'error' };
 
       throw new ServiceUnavailableException(body);
     }

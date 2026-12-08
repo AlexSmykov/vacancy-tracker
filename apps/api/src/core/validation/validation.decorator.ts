@@ -1,7 +1,7 @@
 import { applyDecorators } from '@nestjs/common';
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from '@vacancy-tracker/shared-consts';
-import { Transform, TransformFnParams } from 'class-transformer';
-import { IsEmail, Length, ValidationArguments } from 'class-validator';
+import { Transform, TransformFnParams, Type } from 'class-transformer';
+import { IsEmail, IsInt, Length, ValidationArguments } from 'class-validator';
 import { toLabel } from './validation.utils';
 
 export const Trim = () =>
@@ -22,3 +22,7 @@ export const Email = () =>
     ),
     IsEmail({}, { message: 'Enter a valid email' }),
   );
+
+export const IsNumber = () => applyDecorators(Type(() => Number));
+
+export const Integer = () => applyDecorators(IsNumber(), IsInt());

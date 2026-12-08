@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
-import { HealthStatus } from '@vacancy-tracker/shared-types';
+import { HealthStatusType } from '@vacancy-tracker/shared-types';
 import { HealthApiService } from './health-api.service';
 
 describe('HealthApiService', () => {
@@ -23,7 +23,7 @@ describe('HealthApiService', () => {
   });
 
   it('checking health endpoint', async () => {
-    const response: HealthStatus = { status: 'ok' };
+    const response: HealthStatusType = { status: 'ok' };
 
     const resultPromise = firstValueFrom(service.getStatus());
 

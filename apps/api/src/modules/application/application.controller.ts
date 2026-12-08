@@ -1,19 +1,20 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApplicationDto, PageDto } from '@vacancy-tracker/core';
-import { ApplicationService } from './application.service';
-import { PageQueryDto } from '../../core/pagination/pagination.dto';
 import { CurrentUser } from '../auth/auth.decorator';
 import { AccessTokenPayload } from '../auth/auth.type';
+import { SearchDto } from '../../core/search/search.dto';
+import { ApplicationService } from './application.service';
 
 @Controller('application')
 export class ApplicationController {
   constructor(private readonly applicationService: ApplicationService) {}
 
-  @Get('get-list')
-  async getList(
+  @Post('search')
+  @HttpCode(HttpStatus.OK)
+  search(
     @CurrentUser() user: AccessTokenPayload,
-    @Query() query: PageQueryDto,
+    @Body() search: SearchDto,
   ): Promise<PageDto<ApplicationDto>> {
-    return this.applicationService.getList(user.sub, query);
+    return this.applicationService.search(user.sub, search);
   }
 }

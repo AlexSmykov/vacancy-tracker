@@ -1,30 +1,20 @@
 import { Injectable } from '@nestjs/common';
+import { APPLICATION_SEARCH_FIELDS, ApplicationDto, PageDto, Search } from '@vacancy-tracker/core';
+import { searchPage } from '../../core/search/search.utils';
 import { PrismaService } from '../../prisma/prisma.service';
-import { PageQueryDto } from '../../core/pagination/pagination.dto';
-import { ApplicationDto, PageDto, START_PAGE } from '@vacancy-tracker/core';
+import { APPLICATION_INCLUDE } from './application.const';
 import { toApplicationDto } from './application.transform';
 
 @Injectable()
 export class ApplicationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getList(
-    userId: string,
-    { page, pageSize }: PageQueryDto,
-  ): Promise<PageDto<ApplicationDto>> {
-    const where = { userId };
+  async search(userId: string, search: Search): Promise<PageDto<ApplicationDto>> {
+    const page = await searchPage(this.prisma.application, search, APPLICATION_SEARCH_FIELDS, {
+      where: { userId },
+      include: APPLICATION_INCLUDE,
+    });
 
-    const [applications, total] = await Promise.all([
-      this.prisma.application.findMany({
-        where,
-        include: { company: true, source: true },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - START_PAGE) * pageSize,
-        take: pageSize,
-      }),
-      this.prisma.application.count({ where }),
-    ]);
-
-    return { items: applications.map(toApplicationDto), total, page, pageSize };
+    return { ...page, items: page.items.map(toApplicationDto) };
   }
 }

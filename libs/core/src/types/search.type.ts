@@ -1,4 +1,4 @@
-import { FilterType } from './search.enum';
+import { FILTER_TYPE } from '../enums/search.enum';
 
 export type SortOrder = 'asc' | 'desc';
 
@@ -14,19 +14,19 @@ export type Sorting = {
 
 export type LikeFilter = {
   field: string;
-  type: FilterType.Like;
+  type: typeof FILTER_TYPE.Like;
   value: string;
 };
 
 export type InFilter = {
   field: string;
-  type: FilterType.In;
+  type: typeof FILTER_TYPE.In;
   values: string[];
 };
 
 export type RangeFilter = {
   field: string;
-  type: FilterType.Range;
+  type: typeof FILTER_TYPE.Range;
   from?: number | string;
   to?: number | string;
 };

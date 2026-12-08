@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { Filter, FilterType, PageDto, Search, START_PAGE } from '@vacancy-tracker/core';
+import { Filter, FILTER_TYPE, PageDto, Search, START_PAGE } from '@vacancy-tracker/core';
 import { Prisma } from '../../generated/prisma/client';
 
 type SearchArgs<TModel> = Pick<Prisma.Args<TModel, 'findMany'>, 'where' | 'include'>;
@@ -53,13 +53,13 @@ export async function searchPage<TModel, TArgs extends SearchArgs<TModel>>(
 
 function checkFilter(filter: Filter): unknown {
   switch (filter.type) {
-    case FilterType.Like:
+    case FILTER_TYPE.Like:
       return toNested(filter.field, { contains: filter.value, mode: 'insensitive' });
 
-    case FilterType.In:
+    case FILTER_TYPE.In:
       return toNested(filter.field, { in: filter.values });
 
-    case FilterType.Range:
+    case FILTER_TYPE.Range:
       return toNested(filter.field, { gte: filter.from, lte: filter.to });
   }
 }

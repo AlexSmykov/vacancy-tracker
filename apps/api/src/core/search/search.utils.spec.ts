@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { Filter, FilterType, Search } from '@vacancy-tracker/core';
+import { Filter, FILTER_TYPE, Search } from '@vacancy-tracker/core';
 import { Prisma } from '../../generated/prisma/client';
 import { searchPage } from './search.utils';
 
@@ -65,9 +65,9 @@ describe('searchPage', () => {
 
   it('adds every filter to the base where', async () => {
     await runWithFilters(
-      { field: 'name', type: FilterType.Like, value: 'first' },
-      { field: 'owner.name', type: FilterType.In, values: ['Alex'] },
-      { field: 'createdAt', type: FilterType.Range, from: '2026-11-01T00:00:00.000Z' },
+      { field: 'name', type: FILTER_TYPE.Like, value: 'first' },
+      { field: 'owner.name', type: FILTER_TYPE.In, values: ['Alex'] },
+      { field: 'createdAt', type: FILTER_TYPE.Range, from: '2026-11-01T00:00:00.000Z' },
     );
 
     expect(getWhere()).toEqual({
@@ -81,7 +81,7 @@ describe('searchPage', () => {
   });
 
   it('counts with the same where as the list', async () => {
-    await runWithFilters({ field: 'name', type: FilterType.Like, value: 'first' });
+    await runWithFilters({ field: 'name', type: FILTER_TYPE.Like, value: 'first' });
 
     expect(model.count.mock.calls[0][0].where).toEqual(getWhere());
   });
@@ -94,7 +94,7 @@ describe('searchPage', () => {
   });
 
   it('rejects a filter by a field outside the list', async () => {
-    const filter: Filter = { field: 'user.email', type: FilterType.Like, value: 'a' };
+    const filter: Filter = { field: 'user.email', type: FILTER_TYPE.Like, value: 'a' };
 
     await expect(runWithFilters(filter)).rejects.toBeInstanceOf(BadRequestException);
     expect(model.findMany).not.toHaveBeenCalled();

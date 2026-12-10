@@ -1,7 +1,9 @@
 import { CompanyDto } from './company.type';
 import { Source } from './source.type';
+import { ObjectValues } from './common.type';
+import { APPLICATION_STATUSES } from '../enums';
 
-export type ApplicationStatus = 'FOUND' | 'APPLIED' | 'INTERVIEW' | 'OFFER' | 'REJECTED';
+export type ApplicationStatus = ObjectValues<typeof APPLICATION_STATUSES>;
 
 export type ApplicationRequestDto = {
   position: string;
@@ -10,6 +12,11 @@ export type ApplicationRequestDto = {
   note: string | null;
   companyId: string;
   sourceCode: Source;
+};
+
+export type ApplicationStatusChangeDto = {
+  status: ApplicationStatus;
+  comment: string | null;
 };
 
 export type ApplicationDto = {

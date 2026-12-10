@@ -32,7 +32,7 @@ const request: ApplicationRequestDto = {
 const application: ApplicationDto = {
   ...formValue,
   id: 'application-1',
-  status: 'FOUND',
+  status: 'found',
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
 };

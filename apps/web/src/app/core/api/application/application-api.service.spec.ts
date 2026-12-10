@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   ApplicationDto,
   ApplicationRequestDto,
+  ApplicationStatusChangeDto,
   PageDto,
   Search,
   SOURCES,
@@ -16,7 +17,7 @@ const APPLICATION_ID = 'application-id';
 const application: ApplicationDto = {
   id: APPLICATION_ID,
   position: 'Frontend developer',
-  status: 'FOUND',
+  status: 'found',
   vacancyLink: 'https://example.com/vacancy',
   resumeLink: null,
   note: null,
@@ -102,6 +103,19 @@ describe('ApplicationApiService', () => {
     const request = httpMock.expectOne(`/api/application/${APPLICATION_ID}`);
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual(body);
+    request.flush(application);
+
+    expect(await resultPromise).toEqual(application);
+  });
+
+  it('changes the application status with a separate request', async () => {
+    const statusChange: ApplicationStatusChangeDto = { status: 'applied', comment: 'Sent CV' };
+
+    const resultPromise = firstValueFrom(service.changeStatus(APPLICATION_ID, statusChange));
+
+    const request = httpMock.expectOne(`/api/application/${APPLICATION_ID}/status-change`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(statusChange);
     request.flush(application);
 
     expect(await resultPromise).toEqual(application);

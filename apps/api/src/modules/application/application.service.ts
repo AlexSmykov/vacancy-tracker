@@ -1,8 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   APPLICATION_SEARCH_FIELDS,
+  APPLICATION_STATUSES,
   ApplicationDto,
   ApplicationRequestDto,
+  ApplicationStatusChangeDto,
   PageDto,
   Search,
 } from '@vacancy-tracker/core';
@@ -10,7 +17,7 @@ import { searchPage } from '../../core/search/search.utils';
 import { PrismaService } from '../../prisma/prisma.service';
 import { APPLICATION_INCLUDE } from './application.const';
 import { toApplicationData, toApplicationDto } from './application.transform';
-import { toHttpError } from '../../prisma/prisma.utils';
+import { isNotFoundError, toHttpError } from '../../prisma/prisma.utils';
 
 const VACANCY_LINK_EXISTS_TEXT = 'Application with this vacancy link already exists';
 
@@ -44,7 +51,17 @@ export class ApplicationService {
     try {
       return toApplicationDto(
         await this.prisma.application.create({
-          data: { ...toApplicationData(userId, dto), user: { connect: { id: userId } } },
+          data: {
+            ...toApplicationData(userId, dto),
+            user: { connect: { id: userId } },
+            statusHistories: {
+              create: {
+                fromStatus: null,
+                toStatus: APPLICATION_STATUSES.found,
+                comment: null,
+              },
+            },
+          },
           include: APPLICATION_INCLUDE,
         }),
       );
@@ -71,6 +88,51 @@ export class ApplicationService {
         notFound: 'Application or company not found',
         unique: VACANCY_LINK_EXISTS_TEXT,
       });
+    }
+  }
+
+  async changeStatus(
+    userId: string,
+    applicationId: string,
+    dto: ApplicationStatusChangeDto,
+  ): Promise<ApplicationDto> {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const current = await tx.application.findUnique({
+          where: { id: applicationId, userId },
+        });
+
+        if (!current) {
+          throw new NotFoundException('Application not found');
+        }
+
+        if (current.status === dto.status) {
+          throw new BadRequestException('New status identical to old');
+        }
+
+        const application = await tx.application.update({
+          where: { id: applicationId, userId, status: current.status },
+          data: { status: dto.status },
+          include: APPLICATION_INCLUDE,
+        });
+
+        await tx.statusHistory.create({
+          data: {
+            applicationId,
+            fromStatus: current.status,
+            toStatus: dto.status,
+            comment: dto.comment,
+          },
+        });
+
+        return toApplicationDto(application);
+      });
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        throw new ConflictException('Status is changed after reading');
+      }
+
+      throw error;
     }
   }
 

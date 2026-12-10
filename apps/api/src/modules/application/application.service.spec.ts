@@ -1,6 +1,12 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApplicationDto, ApplicationRequestDto, Search, SOURCES } from '@vacancy-tracker/core';
+import {
+  APPLICATION_STATUSES,
+  ApplicationDto,
+  ApplicationRequestDto,
+  Search,
+  SOURCES,
+} from '@vacancy-tracker/core';
 import { Prisma } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -23,7 +29,7 @@ const application: ApplicationWithRefs = {
   sourceId: 'source-id',
   rejectReasonId: null,
   position: 'Frontend developer',
-  status: 'FOUND',
+  status: 'found',
   vacancyLink: 'https://example.com/vacancy',
   resumeLink: null,
   note: 'note',
@@ -45,7 +51,7 @@ const application: ApplicationWithRefs = {
 const applicationDto: ApplicationDto = {
   id: APPLICATION_ID,
   position: 'Frontend developer',
-  status: 'FOUND',
+  status: 'found',
   vacancyLink: 'https://example.com/vacancy',
   resumeLink: null,
   note: 'note',
@@ -174,6 +180,18 @@ describe('ApplicationService', () => {
       const { data } = prisma.application.create.mock.calls[0][0];
 
       expect(data.source).toEqual({ connect: { code: SOURCES.telegram } });
+    });
+
+    it('writes the first status history record together with the application', async () => {
+      prisma.application.create.mockResolvedValue(application);
+
+      await applicationService.create(USER_ID, dto);
+
+      const { data } = prisma.application.create.mock.calls[0][0];
+
+      expect(data.statusHistories).toEqual({
+        create: { fromStatus: null, toStatus: APPLICATION_STATUSES.found, comment: null },
+      });
     });
 
     it('returns the application in the public form', async () => {

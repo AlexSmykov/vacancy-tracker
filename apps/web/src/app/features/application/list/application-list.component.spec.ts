@@ -14,7 +14,7 @@ import { applicationListFeature, ApplicationListState } from './store/applicatio
 const application: ApplicationDto = {
   id: 'application-1',
   position: 'Frontend Developer',
-  status: 'APPLIED',
+  status: 'applied',
   vacancyLink: 'https://example.com/vacancy',
   resumeLink: null,
   note: null,

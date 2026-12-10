@@ -15,7 +15,7 @@ import { CurrentUser } from '../auth/auth.decorator';
 import { AccessTokenPayload } from '../auth/auth.type';
 import { SearchDto } from '../../core/search/search.dto';
 import { ApplicationService } from './application.service';
-import { ApplicationValidatedDto } from './application.dto';
+import { ApplicationStatusChangeValidatedDto, ApplicationValidatedDto } from './application.dto';
 
 @Controller('application')
 export class ApplicationController {
@@ -53,6 +53,15 @@ export class ApplicationController {
     @Body() dto: ApplicationValidatedDto,
   ): Promise<ApplicationDto> {
     return this.applicationService.update(user.sub, id, dto);
+  }
+
+  @Put(':id/status-change')
+  changeStatus(
+    @CurrentUser() user: AccessTokenPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ApplicationStatusChangeValidatedDto,
+  ): Promise<ApplicationDto> {
+    return this.applicationService.changeStatus(user.sub, id, dto);
   }
 
   @Delete(':id')

@@ -4,11 +4,11 @@ import { FormSelectOption } from '../../shared/components/forms/controls/select-
 export const PAGE_SIZE_OPTIONS = [10, 20, 50];
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  FOUND: 'Found',
-  APPLIED: 'Applied',
-  INTERVIEW: 'Interview',
-  OFFER: 'Offer',
-  REJECTED: 'Rejected',
+  found: 'Found',
+  applied: 'Applied',
+  interview: 'Interview',
+  offer: 'Offer',
+  rejected: 'Rejected',
 };
 
 export const SOURCE_LABELS: Record<Source, string> = {

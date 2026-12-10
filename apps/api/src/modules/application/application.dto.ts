@@ -1,6 +1,12 @@
 import { CatalogCode, Text } from '../../core/validation/validation.decorator';
 import { IsOptional, IsUrl, IsUUID } from 'class-validator';
-import { ApplicationRequestDto, SOURCES } from '@vacancy-tracker/core';
+import {
+  APPLICATION_STATUSES,
+  ApplicationRequestDto,
+  ApplicationStatus,
+  ApplicationStatusChangeDto,
+  SOURCES,
+} from '@vacancy-tracker/core';
 
 export class ApplicationValidatedDto implements ApplicationRequestDto {
   @Text()
@@ -24,4 +30,13 @@ export class ApplicationValidatedDto implements ApplicationRequestDto {
 
   @CatalogCode(SOURCES)
   sourceCode!: ApplicationRequestDto['sourceCode'];
+}
+
+export class ApplicationStatusChangeValidatedDto implements ApplicationStatusChangeDto {
+  @CatalogCode(APPLICATION_STATUSES)
+  status!: ApplicationStatus;
+
+  @Text()
+  @IsOptional()
+  comment!: string | null;
 }

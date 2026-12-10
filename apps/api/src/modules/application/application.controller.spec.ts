@@ -19,7 +19,7 @@ const USER_ID = 'user-id';
 const applicationDto: ApplicationDto = {
   id: APPLICATION_ID,
   position: 'Frontend developer',
-  status: 'FOUND',
+  status: 'found',
   vacancyLink: 'https://example.com/vacancy',
   resumeLink: null,
   note: 'note',

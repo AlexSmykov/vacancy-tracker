@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApplicationDto, ApplicationRequestDto, SOURCES } from '@vacancy-tracker/core';
+import { ApplicationDto, ApplicationRequestDto, SOURCE_CODES } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ApplicationService } from './application.service';
 import { AppModule } from '../../app/app.module';
@@ -24,7 +24,7 @@ const applicationDto: ApplicationDto = {
   resumeLink: null,
   note: 'note',
   company: { id: COMPANY_ID, name: 'Company', logoUrl: null },
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
   createdAt: NOW.toISOString(),
   updatedAt: NOW.toISOString(),
 };
@@ -35,7 +35,7 @@ const body: ApplicationRequestDto = {
   resumeLink: null,
   note: 'note',
   companyId: COMPANY_ID,
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
 };
 
 describe('ApplicationController', () => {

@@ -5,7 +5,7 @@ import {
   ApplicationDto,
   ApplicationRequestDto,
   Search,
-  SOURCES,
+  SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { Prisma } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
@@ -45,7 +45,7 @@ const application: ApplicationWithRefs = {
     createdAt: NOW,
     updatedAt: NOW,
   },
-  source: { id: 'source-id', name: 'Telegram', code: SOURCES.telegram },
+  source: { id: 'source-id', name: 'Telegram', code: SOURCE_CODES.telegram },
 };
 
 const applicationDto: ApplicationDto = {
@@ -56,7 +56,7 @@ const applicationDto: ApplicationDto = {
   resumeLink: null,
   note: 'note',
   company: { id: COMPANY_ID, name: 'Company', logoUrl: null },
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
   createdAt: NOW.toISOString(),
   updatedAt: NOW.toISOString(),
 };
@@ -67,7 +67,7 @@ const dto: ApplicationRequestDto = {
   resumeLink: null,
   note: 'note',
   companyId: COMPANY_ID,
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
 };
 
 describe('ApplicationService', () => {
@@ -179,7 +179,7 @@ describe('ApplicationService', () => {
 
       const { data } = prisma.application.create.mock.calls[0][0];
 
-      expect(data.source).toEqual({ connect: { code: SOURCES.telegram } });
+      expect(data.source).toEqual({ connect: { code: SOURCE_CODES.telegram } });
     });
 
     it('writes the first status history record together with the application', async () => {

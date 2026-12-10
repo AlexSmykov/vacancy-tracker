@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ApplicationDto, SOURCES } from '@vacancy-tracker/core';
+import { ApplicationDto, SOURCE_CODES } from '@vacancy-tracker/core';
 import { of } from 'rxjs';
 import { CompanyApiService } from '../../../core/api/company/company-api.service';
 import ApplicationFormComponent from './application-form.component';
@@ -19,7 +19,7 @@ const application: ApplicationDto = {
   resumeLink: null,
   note: 'Asked about relocation',
   company: { id: 'company-1', name: 'Acme', logoUrl: null },
-  sourceCode: SOURCES.linkedin,
+  sourceCode: SOURCE_CODES.linkedin,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
 };
@@ -28,7 +28,7 @@ const draft: ApplicationFormDraft = {
   position: '  Backend Developer ',
   company: { id: 'company-2', name: 'Globex', logoUrl: null },
   vacancyLink: ' https://example.com/backend ',
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
   resumeLink: '',
   note: '  ',
 };
@@ -37,7 +37,7 @@ const submitted: ApplicationForm = {
   position: 'Backend Developer',
   company: { id: 'company-2', name: 'Globex', logoUrl: null },
   vacancyLink: 'https://example.com/backend',
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
   resumeLink: null,
   note: null,
 };

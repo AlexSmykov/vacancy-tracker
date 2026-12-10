@@ -1,4 +1,4 @@
 import { ObjectValues } from './common.type';
-import { SOURCES } from '../enums';
+import { SOURCE_CODES } from '../enums';
 
-export type Source = ObjectValues<typeof SOURCES>;
+export type Source = ObjectValues<typeof SOURCE_CODES>;

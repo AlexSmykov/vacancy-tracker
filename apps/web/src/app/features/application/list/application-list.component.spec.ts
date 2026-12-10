@@ -6,7 +6,7 @@ import { MatSortHarness } from '@angular/material/sort/testing';
 import { MatTableHarness } from '@angular/material/table/testing';
 import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ApplicationDto, SOURCES } from '@vacancy-tracker/core';
+import { ApplicationDto, SOURCE_CODES } from '@vacancy-tracker/core';
 import ApplicationListComponent from './application-list.component';
 import { ApplicationListPageActions } from './store/application-list.actions';
 import { applicationListFeature, ApplicationListState } from './store/application-list.reducer';
@@ -19,7 +19,7 @@ const application: ApplicationDto = {
   resumeLink: null,
   note: null,
   company: { id: 'company-1', name: 'Acme', logoUrl: null },
-  sourceCode: SOURCES.linkedin,
+  sourceCode: SOURCE_CODES.linkedin,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
 };

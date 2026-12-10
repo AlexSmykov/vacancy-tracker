@@ -8,7 +8,7 @@ import {
   ApplicationStatusChangeDto,
   PageDto,
   Search,
-  SOURCES,
+  SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { ApplicationApiService } from './application-api.service';
 
@@ -22,7 +22,7 @@ const application: ApplicationDto = {
   resumeLink: null,
   note: null,
   company: { id: 'company-id', name: 'Company', logoUrl: null },
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
 };
@@ -33,7 +33,7 @@ const body: ApplicationRequestDto = {
   resumeLink: null,
   note: null,
   companyId: 'company-id',
-  sourceCode: SOURCES.telegram,
+  sourceCode: SOURCE_CODES.telegram,
 };
 
 describe('ApplicationApiService', () => {

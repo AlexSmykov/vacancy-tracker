@@ -26,6 +26,12 @@ const eslintConfig = [
     },
   },
   {
+    files: ['prisma/seeds/**/*.ts'],
+    rules: {
+      '@nx/enforce-module-boundaries': 'off',
+    },
+  },
+  {
     files: [
       '**/*.ts',
       '**/*.tsx',
@@ -36,7 +42,6 @@ const eslintConfig = [
       '**/*.cjs',
       '**/*.mjs',
     ],
-    // Override or add rules here
     rules: {},
   },
 ];

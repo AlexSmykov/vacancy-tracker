@@ -2,6 +2,7 @@ import { CompanyDto } from './company.type';
 import { Source } from './source.type';
 import { ObjectValues } from './common.type';
 import { APPLICATION_STATUSES } from '../enums';
+import { ApplicationRejectCode } from './reject-reason.type';
 
 export type ApplicationStatus = ObjectValues<typeof APPLICATION_STATUSES>;
 
@@ -16,6 +17,7 @@ export type ApplicationRequestDto = {
 
 export type ApplicationStatusChangeDto = {
   status: ApplicationStatus;
+  rejectReasonCode?: ApplicationRejectCode;
   comment: string | null;
 };
 

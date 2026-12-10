@@ -1,11 +1,13 @@
 import { CatalogCode, Text } from '../../core/validation/validation.decorator';
-import { IsOptional, IsUrl, IsUUID } from 'class-validator';
+import { IsOptional, IsUrl, IsUUID, ValidateIf } from 'class-validator';
 import {
   APPLICATION_STATUSES,
+  ApplicationRejectCode,
   ApplicationRequestDto,
   ApplicationStatus,
   ApplicationStatusChangeDto,
-  SOURCES,
+  REJECT_REASON_CODES,
+  SOURCE_CODES,
 } from '@vacancy-tracker/core';
 
 export class ApplicationValidatedDto implements ApplicationRequestDto {
@@ -28,13 +30,17 @@ export class ApplicationValidatedDto implements ApplicationRequestDto {
   @IsUUID()
   companyId!: string;
 
-  @CatalogCode(SOURCES)
+  @CatalogCode(SOURCE_CODES)
   sourceCode!: ApplicationRequestDto['sourceCode'];
 }
 
 export class ApplicationStatusChangeValidatedDto implements ApplicationStatusChangeDto {
   @CatalogCode(APPLICATION_STATUSES)
   status!: ApplicationStatus;
+
+  @CatalogCode(REJECT_REASON_CODES)
+  @ValidateIf((obj) => obj.status === APPLICATION_STATUSES.rejected)
+  rejectReasonCode?: ApplicationRejectCode;
 
   @Text()
   @IsOptional()

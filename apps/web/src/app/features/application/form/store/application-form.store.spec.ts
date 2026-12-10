@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore, Store } from '@ngrx/store';
-import { ApplicationDto, ApplicationRequestDto, SOURCES } from '@vacancy-tracker/core';
+import { ApplicationDto, ApplicationRequestDto, SOURCE_CODES } from '@vacancy-tracker/core';
 import { of, Subject, throwError } from 'rxjs';
 import { ApplicationApiService } from '../../../../core/api/application/application-api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -17,7 +17,7 @@ const formValue: ApplicationForm = {
   resumeLink: null,
   note: null,
   company: { id: 'company-1', name: 'Acme', logoUrl: null },
-  sourceCode: SOURCES.linkedin,
+  sourceCode: SOURCE_CODES.linkedin,
 };
 
 const request: ApplicationRequestDto = {
@@ -26,7 +26,7 @@ const request: ApplicationRequestDto = {
   resumeLink: null,
   note: null,
   companyId: 'company-1',
-  sourceCode: SOURCES.linkedin,
+  sourceCode: SOURCE_CODES.linkedin,
 };
 
 const application: ApplicationDto = {

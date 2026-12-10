@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
   ApplicationDto,
+  ApplicationFullDto,
   ApplicationRequestDto,
   ApplicationStatusChangeDto,
   PageDto,
@@ -17,8 +18,8 @@ export class ApplicationApiService {
     return this.#httpClient.post<PageDto<ApplicationDto>>('/api/application/search', dto);
   }
 
-  get(id: string): Observable<ApplicationDto> {
-    return this.#httpClient.get<ApplicationDto>(`/api/application/${id}`);
+  get(id: string): Observable<ApplicationFullDto> {
+    return this.#httpClient.get<ApplicationFullDto>(`/api/application/${id}`);
   }
 
   create(dto: ApplicationRequestDto): Observable<ApplicationDto> {

@@ -10,7 +10,7 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { ApplicationDto, PageDto } from '@vacancy-tracker/core';
+import { ApplicationDto, ApplicationFullDto, PageDto } from '@vacancy-tracker/core';
 import { CurrentUser } from '../auth/auth.decorator';
 import { AccessTokenPayload } from '../auth/auth.type';
 import { SearchDto } from '../../core/search/search.dto';
@@ -42,7 +42,7 @@ export class ApplicationController {
   get(
     @CurrentUser() user: AccessTokenPayload,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<ApplicationDto> {
+  ): Promise<ApplicationFullDto> {
     return this.applicationService.get(user.sub, id);
   }
 

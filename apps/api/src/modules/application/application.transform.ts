@@ -1,5 +1,11 @@
-import { ApplicationDto, ApplicationRequestDto } from '@vacancy-tracker/core';
+import {
+  ApplicationDto,
+  ApplicationFullDto,
+  ApplicationRequestDto,
+  ApplicationStatusDto,
+} from '@vacancy-tracker/core';
 import { ApplicationWithRefs } from './application.type';
+import { StatusHistory } from '../../generated/prisma/client';
 
 export function toApplicationDto(application: ApplicationWithRefs): ApplicationDto {
   return {
@@ -17,6 +23,28 @@ export function toApplicationDto(application: ApplicationWithRefs): ApplicationD
     sourceCode: application.source.code as ApplicationDto['sourceCode'],
     createdAt: application.createdAt.toISOString(),
     updatedAt: application.updatedAt.toISOString(),
+    rejectReasonCode: (application.rejectReason?.code ?? null) as
+      | ApplicationDto['rejectReasonCode']
+      | null,
+    rejectComment: application.rejectComment,
+  };
+}
+
+export function toApplicationFullDto(
+  application: ApplicationWithRefs,
+  statusHistory: StatusHistory[],
+): ApplicationFullDto {
+  return {
+    ...toApplicationDto(application),
+    statusHistory: statusHistory.map(toStatusHistoryDto),
+  };
+}
+
+export function toStatusHistoryDto(statusHistory: StatusHistory): ApplicationStatusDto {
+  return {
+    status: statusHistory.toStatus,
+    editedAt: statusHistory.createdAt.getTime(),
+    comment: statusHistory.comment,
   };
 }
 

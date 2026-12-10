@@ -1,20 +1,22 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   APPLICATION_STATUSES,
   ApplicationDto,
   ApplicationRequestDto,
+  ApplicationStatusChangeDto,
+  REJECT_REASON_CODES,
   Search,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma, StatusHistory } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
 import { PrismaService } from '../../prisma/prisma.service';
-import { APPLICATION_INCLUDE } from './application.const';
 import { ApplicationService } from './application.service';
 import { ApplicationWithRefs } from './application.type';
 
 const NOW = new Date('2026-12-08T10:00:00.000Z');
+const LATER = new Date('2026-12-09T10:00:00.000Z');
 const USER_ID = 'user-id';
 const APPLICATION_ID = 'application-id';
 const COMPANY_ID = 'company-id';
@@ -46,6 +48,7 @@ const application: ApplicationWithRefs = {
     updatedAt: NOW,
   },
   source: { id: 'source-id', name: 'Telegram', code: SOURCE_CODES.telegram },
+  rejectReason: null,
 };
 
 const applicationDto: ApplicationDto = {
@@ -59,6 +62,8 @@ const applicationDto: ApplicationDto = {
   sourceCode: SOURCE_CODES.telegram,
   createdAt: NOW.toISOString(),
   updatedAt: NOW.toISOString(),
+  rejectReasonCode: null,
+  rejectComment: null,
 };
 
 const dto: ApplicationRequestDto = {
@@ -73,7 +78,18 @@ const dto: ApplicationRequestDto = {
 describe('ApplicationService', () => {
   let applicationService: ApplicationService;
 
+  const tx = {
+    application: {
+      findUnique: jest.fn(),
+      update: jest.fn(),
+    },
+    statusHistory: {
+      create: jest.fn(),
+    },
+  };
+
   const prisma = {
+    $transaction: jest.fn(),
     application: {
       findMany: jest.fn(),
       count: jest.fn(),
@@ -123,23 +139,76 @@ describe('ApplicationService', () => {
   });
 
   describe('get', () => {
-    it('looks for the application of the user', async () => {
-      prisma.application.findUnique.mockResolvedValue(application);
+    const statusHistories: StatusHistory[] = [
+      {
+        id: 'history-1',
+        applicationId: APPLICATION_ID,
+        fromStatus: null,
+        toStatus: APPLICATION_STATUSES.found,
+        comment: null,
+        createdAt: NOW,
+      },
+      {
+        id: 'history-2',
+        applicationId: APPLICATION_ID,
+        fromStatus: APPLICATION_STATUSES.found,
+        toStatus: APPLICATION_STATUSES.applied,
+        comment: 'Sent CV',
+        createdAt: LATER,
+      },
+    ];
 
+    beforeEach(() => {
+      prisma.application.findUnique.mockResolvedValue({ ...application, statusHistories });
+    });
+
+    it('looks for the application of the user', async () => {
       await applicationService.get(USER_ID, APPLICATION_ID);
 
-      expect(prisma.application.findUnique).toHaveBeenCalledWith({
-        where: { id: APPLICATION_ID, userId: USER_ID },
-        include: APPLICATION_INCLUDE,
+      const { where } = prisma.application.findUnique.mock.calls[0][0];
+
+      expect(where).toEqual({ id: APPLICATION_ID, userId: USER_ID });
+    });
+
+    it('asks for the status history from the oldest record to the newest', async () => {
+      await applicationService.get(USER_ID, APPLICATION_ID);
+
+      const { include } = prisma.application.findUnique.mock.calls[0][0];
+
+      expect(include.statusHistories).toEqual({ orderBy: { createdAt: 'asc' } });
+    });
+
+    it('returns the application in the public form with its status history', async () => {
+      await expect(applicationService.get(USER_ID, APPLICATION_ID)).resolves.toEqual({
+        ...applicationDto,
+        statusHistory: [
+          { status: APPLICATION_STATUSES.found, editedAt: NOW.getTime(), comment: null },
+          { status: APPLICATION_STATUSES.applied, editedAt: LATER.getTime(), comment: 'Sent CV' },
+        ],
       });
     });
 
-    it('returns the application in the public form', async () => {
-      prisma.application.findUnique.mockResolvedValue(application);
+    it('returns the reject reason of a rejected application', async () => {
+      prisma.application.findUnique.mockResolvedValue({
+        ...application,
+        status: APPLICATION_STATUSES.rejected,
+        rejectReasonId: 'reject-reason-id',
+        rejectComment: 'No fit',
+        rejectReason: {
+          id: 'reject-reason-id',
+          name: 'Other',
+          code: REJECT_REASON_CODES.other,
+        },
+        statusHistories: [],
+      });
 
-      await expect(applicationService.get(USER_ID, APPLICATION_ID)).resolves.toEqual(
-        applicationDto,
-      );
+      await expect(applicationService.get(USER_ID, APPLICATION_ID)).resolves.toEqual({
+        ...applicationDto,
+        status: APPLICATION_STATUSES.rejected,
+        rejectReasonCode: REJECT_REASON_CODES.other,
+        rejectComment: 'No fit',
+        statusHistory: [],
+      });
     });
 
     it('throws 404 when the application is not found', async () => {
@@ -282,7 +351,181 @@ describe('ApplicationService', () => {
     });
   });
 
+  describe('changeStatus', () => {
+    const statusChange: ApplicationStatusChangeDto = {
+      status: APPLICATION_STATUSES.applied,
+      rejectReasonCode: null,
+      comment: 'Sent CV',
+    };
+
+    const rejection: ApplicationStatusChangeDto = {
+      status: APPLICATION_STATUSES.rejected,
+      rejectReasonCode: REJECT_REASON_CODES.other,
+      comment: 'No fit',
+    };
+
+    beforeEach(() => {
+      prisma.$transaction.mockImplementation((callback: (client: typeof tx) => unknown) =>
+        callback(tx),
+      );
+      tx.application.findUnique.mockResolvedValue(application);
+      tx.application.update.mockResolvedValue({
+        ...application,
+        status: APPLICATION_STATUSES.applied,
+      });
+    });
+
+    it('reads the application of the user', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+
+      expect(tx.application.findUnique).toHaveBeenCalledWith({
+        where: { id: APPLICATION_ID, userId: USER_ID },
+      });
+    });
+
+    it('changes the status only if it is still the one that was read', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+
+      const { where, data } = tx.application.update.mock.calls[0][0];
+
+      expect(where).toEqual({
+        id: APPLICATION_ID,
+        userId: USER_ID,
+        status: APPLICATION_STATUSES.found,
+      });
+      expect(data.status).toBe(APPLICATION_STATUSES.applied);
+    });
+
+    it('writes the change from the read status to the new one into the history', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+
+      expect(tx.statusHistory.create).toHaveBeenCalledWith({
+        data: {
+          applicationId: APPLICATION_ID,
+          fromStatus: APPLICATION_STATUSES.found,
+          toStatus: APPLICATION_STATUSES.applied,
+          comment: 'Sent CV',
+        },
+      });
+    });
+
+    it('does all the work inside the transaction', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+
+      expect(prisma.application.findUnique).not.toHaveBeenCalled();
+      expect(prisma.application.update).not.toHaveBeenCalled();
+    });
+
+    it('saves the reject reason and the comment of a rejected application', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, rejection);
+
+      const { data } = tx.application.update.mock.calls[0][0];
+
+      expect(data.rejectReason).toEqual({ connect: { code: REJECT_REASON_CODES.other } });
+      expect(data.rejectComment).toBe('No fit');
+    });
+
+    it('clears the reject reason and the comment when the status is not rejected', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+
+      const { data } = tx.application.update.mock.calls[0][0];
+
+      expect(data.rejectReason).toEqual({ disconnect: true });
+      expect(data.rejectComment).toBeNull();
+    });
+
+    it('returns the application in the public form', async () => {
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+      ).resolves.toEqual({ ...applicationDto, status: APPLICATION_STATUSES.applied });
+    });
+
+    it('throws 400 when the application is rejected without a reason', async () => {
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, {
+          ...rejection,
+          rejectReasonCode: null,
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('throws 400 when a reject reason comes with another status', async () => {
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, {
+          ...statusChange,
+          rejectReasonCode: REJECT_REASON_CODES.other,
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('throws 404 when the application is not found', async () => {
+      tx.application.findUnique.mockResolvedValue(null);
+
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(tx.application.update).not.toHaveBeenCalled();
+    });
+
+    it('throws 400 when the application already has this status', async () => {
+      tx.application.findUnique.mockResolvedValue({
+        ...application,
+        status: APPLICATION_STATUSES.applied,
+      });
+
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.application.update).not.toHaveBeenCalled();
+      expect(tx.statusHistory.create).not.toHaveBeenCalled();
+    });
+
+    it('throws 409 when the status was changed after reading', async () => {
+      tx.application.update.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
+
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      expect(tx.statusHistory.create).not.toHaveBeenCalled();
+    });
+
+    it('passes other errors as they are', async () => {
+      const error = new Error('Connection lost');
+
+      tx.statusHistory.create.mockRejectedValue(error);
+
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+      ).rejects.toBe(error);
+    });
+  });
+
   describe('remove', () => {
+    it('deletes only the application of the user', async () => {
+      await applicationService.remove(USER_ID, APPLICATION_ID);
+
+      expect(prisma.application.delete).toHaveBeenCalledWith({
+        where: { id: APPLICATION_ID, userId: USER_ID },
+      });
+    });
+
+    it('throws 404 when the application is not found', async () => {
+      prisma.application.delete.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
+
+      await expect(applicationService.remove(USER_ID, APPLICATION_ID)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('change status', () => {
     it('deletes only the application of the user', async () => {
       await applicationService.remove(USER_ID, APPLICATION_ID);
 

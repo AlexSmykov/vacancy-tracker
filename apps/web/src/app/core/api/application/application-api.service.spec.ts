@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { firstValueFrom } from 'rxjs';
 import {
   ApplicationDto,
+  ApplicationFullDto,
   ApplicationRequestDto,
   ApplicationStatusChangeDto,
   PageDto,
@@ -25,6 +26,8 @@ const application: ApplicationDto = {
   sourceCode: SOURCE_CODES.telegram,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
+  rejectReasonCode: null,
+  rejectComment: null,
 };
 
 const body: ApplicationRequestDto = {
@@ -76,14 +79,19 @@ describe('ApplicationApiService', () => {
     expect(await resultPromise).toEqual(response);
   });
 
-  it('gets the application by id', async () => {
+  it('gets the application by id with its status history', async () => {
+    const fullApplication: ApplicationFullDto = {
+      ...application,
+      statusHistory: [{ status: 'found', editedAt: 1796724000000, comment: null }],
+    };
+
     const resultPromise = firstValueFrom(service.get(APPLICATION_ID));
 
     const request = httpMock.expectOne(`/api/application/${APPLICATION_ID}`);
     expect(request.request.method).toBe('GET');
-    request.flush(application);
+    request.flush(fullApplication);
 
-    expect(await resultPromise).toEqual(application);
+    expect(await resultPromise).toEqual(fullApplication);
   });
 
   it('creates the application', async () => {
@@ -109,7 +117,11 @@ describe('ApplicationApiService', () => {
   });
 
   it('changes the application status with a separate request', async () => {
-    const statusChange: ApplicationStatusChangeDto = { status: 'applied', comment: 'Sent CV' };
+    const statusChange: ApplicationStatusChangeDto = {
+      status: 'applied',
+      rejectReasonCode: null,
+      comment: 'Sent CV',
+    };
 
     const resultPromise = firstValueFrom(service.changeStatus(APPLICATION_ID, statusChange));
 

@@ -22,6 +22,8 @@ const application: ApplicationDto = {
   sourceCode: SOURCE_CODES.linkedin,
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
+  rejectReasonCode: null,
+  rejectComment: null,
 };
 
 const draft: ApplicationFormDraft = {

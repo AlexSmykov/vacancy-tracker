@@ -8,6 +8,7 @@ import {
   APPLICATION_SEARCH_FIELDS,
   APPLICATION_STATUSES,
   ApplicationDto,
+  ApplicationFullDto,
   ApplicationRequestDto,
   ApplicationStatusChangeDto,
   PageDto,
@@ -16,7 +17,7 @@ import {
 import { searchPage } from '../../core/search/search.utils';
 import { PrismaService } from '../../prisma/prisma.service';
 import { APPLICATION_INCLUDE } from './application.const';
-import { toApplicationData, toApplicationDto } from './application.transform';
+import { toApplicationData, toApplicationDto, toApplicationFullDto } from './application.transform';
 import { isNotFoundError, toHttpError } from '../../prisma/prisma.utils';
 
 const VACANCY_LINK_EXISTS_TEXT = 'Application with this vacancy link already exists';
@@ -34,17 +35,17 @@ export class ApplicationService {
     return { ...page, items: page.items.map(toApplicationDto) };
   }
 
-  async get(userId: string, applicationId: string): Promise<ApplicationDto> {
+  async get(userId: string, applicationId: string): Promise<ApplicationFullDto> {
     const application = await this.prisma.application.findUnique({
       where: { id: applicationId, userId },
-      include: APPLICATION_INCLUDE,
+      include: { ...APPLICATION_INCLUDE, statusHistories: { orderBy: { createdAt: 'asc' } } },
     });
 
     if (!application) {
       throw new NotFoundException('Application not found');
     }
 
-    return toApplicationDto(application);
+    return toApplicationFullDto(application, application.statusHistories);
   }
 
   async create(userId: string, dto: ApplicationRequestDto): Promise<ApplicationDto> {
@@ -96,6 +97,17 @@ export class ApplicationService {
     applicationId: string,
     dto: ApplicationStatusChangeDto,
   ): Promise<ApplicationDto> {
+    const rejectReasonCode = dto.rejectReasonCode;
+    const isRejectStatus = dto.status === APPLICATION_STATUSES.rejected;
+
+    if (!rejectReasonCode && isRejectStatus) {
+      throw new BadRequestException('Reject status must have reject reason');
+    }
+
+    if (rejectReasonCode && !isRejectStatus) {
+      throw new BadRequestException('Reject reason with not reject status');
+    }
+
     try {
       return await this.prisma.$transaction(async (tx) => {
         const current = await tx.application.findUnique({
@@ -112,7 +124,15 @@ export class ApplicationService {
 
         const application = await tx.application.update({
           where: { id: applicationId, userId, status: current.status },
-          data: { status: dto.status },
+          data: {
+            status: dto.status,
+            rejectReason: rejectReasonCode
+              ? {
+                  connect: { code: rejectReasonCode },
+                }
+              : { disconnect: true },
+            rejectComment: isRejectStatus ? dto.comment : null,
+          },
           include: APPLICATION_INCLUDE,
         });
 

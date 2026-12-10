@@ -35,6 +35,8 @@ const application: ApplicationDto = {
   status: 'found',
   createdAt: '2026-12-01T10:00:00.000Z',
   updatedAt: '2026-12-01T10:00:00.000Z',
+  rejectReasonCode: null,
+  rejectComment: null,
 };
 
 const otherApplication: ApplicationDto = { ...application, id: 'application-2' };

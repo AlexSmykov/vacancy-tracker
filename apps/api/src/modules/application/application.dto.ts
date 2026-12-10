@@ -1,5 +1,5 @@
 import { CatalogCode, Text } from '../../core/validation/validation.decorator';
-import { IsOptional, IsUrl, IsUUID, ValidateIf } from 'class-validator';
+import { IsOptional, IsUrl, IsUUID } from 'class-validator';
 import {
   APPLICATION_STATUSES,
   ApplicationRejectCode,
@@ -38,9 +38,9 @@ export class ApplicationStatusChangeValidatedDto implements ApplicationStatusCha
   @CatalogCode(APPLICATION_STATUSES)
   status!: ApplicationStatus;
 
+  @IsOptional()
   @CatalogCode(REJECT_REASON_CODES)
-  @ValidateIf((obj) => obj.status === APPLICATION_STATUSES.rejected)
-  rejectReasonCode?: ApplicationRejectCode;
+  rejectReasonCode!: ApplicationRejectCode | null;
 
   @Text()
   @IsOptional()

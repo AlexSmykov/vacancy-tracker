@@ -17,7 +17,13 @@ export type ApplicationRequestDto = {
 
 export type ApplicationStatusChangeDto = {
   status: ApplicationStatus;
-  rejectReasonCode?: ApplicationRejectCode;
+  rejectReasonCode: ApplicationRejectCode | null;
+  comment: string | null;
+};
+
+export type ApplicationStatusDto = {
+  status: ApplicationStatus;
+  editedAt: number;
   comment: string | null;
 };
 
@@ -32,4 +38,10 @@ export type ApplicationDto = {
   sourceCode: Source;
   createdAt: string;
   updatedAt: string;
+  rejectReasonCode: ApplicationRejectCode | null;
+  rejectComment: string | null;
+};
+
+export type ApplicationFullDto = ApplicationDto & {
+  statusHistory: ApplicationStatusDto[];
 };

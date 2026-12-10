@@ -27,6 +27,8 @@ const applicationDto: ApplicationDto = {
   sourceCode: SOURCE_CODES.telegram,
   createdAt: NOW.toISOString(),
   updatedAt: NOW.toISOString(),
+  rejectReasonCode: null,
+  rejectComment: null,
 };
 
 const body: ApplicationRequestDto = {

@@ -1,0 +1,11 @@
+.git
+.env
+.nx
+.angular
+.husky
+.vscode
+.idea
+node_modules
+dist
+coverage
+apps/api/src/generated

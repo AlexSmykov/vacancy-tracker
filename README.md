@@ -1,0 +1,163 @@
+# Vacancy Tracker
+
+A job application tracker: a list and a kanban board of applications, status history, companies and sources.
+
+Live: https://vacancy-tracker.online
+
+## Stack
+
+- **Frontend:** Angular 22, NgRx, Angular Material, signal forms
+- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, JWT with refresh tokens
+- **Tooling:** Nx monorepo, Jest, Vitest, ESLint, Prettier
+- **Infrastructure:** Docker, nginx, Let's Encrypt, GitLab CI/CD
+
+## Local development
+
+Requirements: Node 24, Docker.
+
+```bash
+npm ci
+cp .env.example .env
+npm run start:db
+npm run db:migrate:dev
+npm run db:fill-initial-data
+npm run start:all
+```
+
+The web app runs on http://localhost:4203 and proxies `/api` to the API on port 3000.
+
+Run all checks the same way CI does:
+
+```bash
+npm run check
+```
+
+## Deployment
+
+### How it works
+
+The app runs on a single Ubuntu 24.04 VPS with Docker Compose. Images are built in GitLab CI and stored in the project's GitLab Container Registry, so nothing is compiled on the server.
+
+| Service    | Image                | Role                                                         |
+| ---------- | -------------------- | ------------------------------------------------------------ |
+| `postgres` | `postgres:18-alpine` | Database, not reachable from outside                         |
+| `migrate`  | `api`                | Applies Prisma migrations and initial data, then exits       |
+| `api`      | `api`                | NestJS application, starts only after `migrate` succeeds     |
+| `web`      | `web`                | nginx: serves the Angular build, proxies `/api`, handles TLS |
+
+Only nginx publishes ports (80 and 443). TLS certificates are issued by Let's Encrypt on the host and mounted into the container read-only. nginx prefers the hybrid post-quantum key exchange `X25519MLKEM768`.
+
+### Pipeline
+
+Every push runs lint, tests and builds. On `main` two more stages follow:
+
+1. `build-images` builds `apps/api/Dockerfile` and `apps/web/Dockerfile` and pushes both images to the registry.
+2. `deploy` copies `docker-compose.prod.yml` to the server and runs `docker compose pull && docker compose up -d` over SSH.
+
+Files involved: `.gitlab-ci.yml`, `docker-compose.prod.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, `apps/web/nginx.conf`, `.dockerignore`.
+
+### CI/CD variables
+
+Set in GitLab under Settings → CI/CD → Variables, both protected.
+
+| Key               | Type     | Value                                                                |
+| ----------------- | -------- | -------------------------------------------------------------------- |
+| `SSH_PRIVATE_KEY` | Variable | Base64 of the deploy private key, one line, no passphrase on the key |
+| `SSH_KNOWN_HOSTS` | File     | Host keys of the server                                              |
+
+Encode the key on Windows:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.ssh\vt_deploy")) | Set-Clipboard
+```
+
+Get the host keys from the local `known_hosts`:
+
+```powershell
+ssh-keygen -F <server-ip> | Where-Object { $_ -notmatch '^#' } | Set-Clipboard
+```
+
+### Runner
+
+The pipeline uses a self-hosted GitLab Runner with the Docker executor. Building images needs access to the Docker daemon, so the runner's `config.toml` mounts the socket:
+
+```toml
+volumes = ["/cache", "/var/run/docker.sock:/var/run/docker.sock"]
+```
+
+### First-time server setup
+
+Point the `A` records of the domain (`@` and `www`) to the server, then as root:
+
+```bash
+apt update && apt upgrade -y
+curl -fsSL https://get.docker.com | sh
+
+ufw allow OpenSSH
+ufw allow 80
+ufw allow 443
+ufw --force enable
+
+fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+```
+
+Issue the certificate while port 80 is still free:
+
+```bash
+apt install -y certbot
+mkdir -p /var/www/certbot
+certbot certonly --standalone -d vacancy-tracker.online -d www.vacancy-tracker.online
+```
+
+Create the project folder with generated secrets:
+
+```bash
+mkdir -p /opt/vacancy-tracker && cd /opt/vacancy-tracker
+PG_PASSWORD=$(openssl rand -hex 24)
+cat > .env <<EOF
+POSTGRES_USER=vacancy_tracker
+POSTGRES_PASSWORD=$PG_PASSWORD
+POSTGRES_DB=vacancy_tracker
+DATABASE_URL=postgresql://vacancy_tracker:$PG_PASSWORD@postgres:5432/vacancy_tracker
+JWT_SECRET=$(openssl rand -hex 32)
+EOF
+chmod 600 .env
+```
+
+Create the user the pipeline connects as, and let it pull from the registry with a deploy token that has the `read_registry` scope:
+
+```bash
+adduser --disabled-password --gecos "" deploy
+usermod -aG docker deploy
+chown -R deploy:deploy /opt/vacancy-tracker
+mkdir -p /home/deploy/.ssh && chmod 700 /home/deploy/.ssh
+su - deploy -c "docker login registry.gitlab.com -u <deploy-token-username>"
+```
+
+Put the public part of the deploy key into `/home/deploy/.ssh/authorized_keys`, owned by `deploy` with mode `600`.
+
+After the first successful pipeline, switch certificate renewal to the webroot served by nginx:
+
+```bash
+certbot reconfigure --cert-name vacancy-tracker.online --webroot -w /var/www/certbot --deploy-hook "docker compose -f /opt/vacancy-tracker/compose.yml exec -T web nginx -s reload"
+```
+
+### Moving to another machine
+
+Nothing needed for deployment lives on the developer's machine except two things:
+
+- **Personal SSH key.** Create a new one and add its public part to `/root/.ssh/authorized_keys` on the server.
+- **GitLab Runner.** Register a new runner for the project and add the Docker socket volume shown above.
+
+The deploy key, the secrets in `.env` and the images stay where they are: in GitLab and on the server.
+
+### Useful commands on the server
+
+```bash
+cd /opt/vacancy-tracker
+docker compose ps -a
+docker compose logs -f api
+docker compose logs migrate
+certbot renew --dry-run
+```

@@ -54,7 +54,8 @@ deploy:
     url: https://vacancy-tracker.online
   script:
     - apk add --no-cache openssh-client
-    - chmod 600 "$SSH_PRIVATE_KEY"
-    - ssh-keygen -lf "$SSH_PRIVATE_KEY"
-    - scp -i "$SSH_PRIVATE_KEY" -o UserKnownHostsFile="$SSH_KNOWN_HOSTS" docker-compose.prod.yml deploy@143.110.225.105:/opt/vacancy-tracker/compose.yml
-    - ssh -i "$SSH_PRIVATE_KEY" -o UserKnownHostsFile="$SSH_KNOWN_HOSTS" deploy@143.110.225.105 "cd /opt/vacancy-tracker && docker compose pull && docker compose up -d && docker image prune -f"
+    - echo "$SSH_PRIVATE_KEY" | base64 -d | tr -d '\r' > /tmp/deploy_key
+    - chmod 600 /tmp/deploy_key
+    - ssh-keygen -lf /tmp/deploy_key
+    - scp -i /tmp/deploy_key -o UserKnownHostsFile="$SSH_KNOWN_HOSTS" docker-compose.prod.yml deploy@143.110.225.105:/opt/vacancy-tracker/compose.yml
+    - ssh -i /tmp/deploy_key -o UserKnownHostsFile="$SSH_KNOWN_HOSTS" deploy@143.110.225.105 "cd /opt/vacancy-tracker && docker compose pull && docker compose up -d && docker image prune -f"

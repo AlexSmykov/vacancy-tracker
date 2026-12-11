@@ -59,13 +59,21 @@ export class CompanyFieldComponent {
     { initialValue: { query: '', companies: [] } },
   );
 
-  readonly companies = computed(() => this.#searchResult().companies);
+  readonly companies = computed(() => {
+    const chosen = this.field()().value();
+    const { companies } = this.#searchResult();
+
+    if (!chosen || companies.some((company) => company.id === chosen.id)) {
+      return companies;
+    }
+
+    return [...companies, chosen];
+  });
 
   readonly newCompanyName = computed(() => {
     const name = this.query().trim();
-    const { query, companies } = this.#searchResult();
-    const isSearched = query === this.query();
-    const isKnown = companies.some((company) => company.name === name);
+    const isSearched = this.#searchResult().query === this.query();
+    const isKnown = this.companies().some((company) => company.name === name);
 
     return name !== '' && isSearched && !isKnown ? name : null;
   });

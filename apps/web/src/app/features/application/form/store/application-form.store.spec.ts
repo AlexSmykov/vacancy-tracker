@@ -33,8 +33,8 @@ const application: ApplicationDto = {
   ...formValue,
   id: 'application-1',
   status: 'found',
-  createdAt: '2026-12-01T10:00:00.000Z',
-  updatedAt: '2026-12-01T10:00:00.000Z',
+  createdAt: Date.UTC(2026, 11, 1, 10),
+  updatedAt: Date.UTC(2026, 11, 1, 10),
   rejectReasonCode: null,
   rejectComment: null,
 };

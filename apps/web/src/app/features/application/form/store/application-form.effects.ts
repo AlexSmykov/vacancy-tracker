@@ -8,7 +8,7 @@ import { toApplicationRequestDto } from '../application-form.utils';
 import { Router } from '@angular/router';
 import {
   APPLICATION_ROUTE_PATHS,
-  getApplicationFormRouteLink,
+  getApplicationDetailsRouteLink,
   getApplicationRouteLink,
 } from '../../application.link';
 
@@ -74,7 +74,7 @@ export const navigateAfterApplicationCreated = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(ApplicationFormApiActions.created),
-      tap(({ id }) => void router.navigate(getApplicationFormRouteLink(id))),
+      tap(({ id }) => void router.navigate(getApplicationDetailsRouteLink(id))),
     ),
   { functional: true, dispatch: false },
 );

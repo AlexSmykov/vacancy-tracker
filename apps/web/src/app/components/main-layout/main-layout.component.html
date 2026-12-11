@@ -1,14 +1,46 @@
-<mat-toolbar class="toolbar">
-  <a class="brand" [routerLink]="homeLink">Vacancy Tracker</a>
-  <a matButton routerLinkActive="active" [routerLink]="applicationLink">Applications</a>
-  <span class="spacer"></span>
+<aside class="sidebar">
+  <a class="brand" [routerLink]="homeLink">
+    <mat-icon class="brand-icon">work</mat-icon>
+    <span class="brand-name">Vacancy Tracker</span>
+  </a>
 
-  @if (user(); as currentUser) {
-    <span class="user">{{ currentUser.email }}</span>
-  }
+  <nav class="nav">
+    @for (item of navItems; track item.label) {
+      <a
+        class="nav-link"
+        matRipple
+        matTooltipPosition="right"
+        [class.active]="item === activeNavItem()"
+        [attr.aria-current]="item === activeNavItem() ? 'page' : null"
+        [matTooltip]="item.label"
+        [matTooltipDisabled]="!isCompact()"
+        [routerLink]="item.link"
+      >
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
 
-  <button matButton type="button" [disabled]="isSigningOut()" (click)="signOut()">Sign out</button>
-</mat-toolbar>
+  <div class="account">
+    @if (user(); as currentUser) {
+      <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+      <span class="user" [title]="currentUser.email">{{ currentUser.email }}</span>
+    }
+
+    <button
+      class="sign-out"
+      matIconButton
+      matTooltip="Sign out"
+      type="button"
+      aria-label="Sign out"
+      [disabled]="isSigningOut()"
+      (click)="signOut()"
+    >
+      <mat-icon>logout</mat-icon>
+    </button>
+  </div>
+</aside>
 
 <main class="content">
   <router-outlet />

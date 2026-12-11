@@ -1,0 +1,26 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.button-overrides(
+    (
+      filled-container-color: #15171c,
+      filled-label-text-color: #ffffff,
+      filled-container-shape: 8px,
+      outlined-container-shape: 8px,
+      text-container-shape: 8px,
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-color: #ffffff,
+      container-shape: 12px,
+    )
+  );
+}
+
+.error-notification {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error-container);
+}

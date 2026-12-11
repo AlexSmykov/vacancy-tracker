@@ -1,0 +1,94 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { ApplicationStatusChangeDto } from '@vacancy-tracker/core';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { REJECT_REASON_LABELS, SOURCE_LABELS } from '../application.consts';
+import {
+  APPLICATION_ROUTE_PATHS,
+  getApplicationFormRouteLink,
+  getApplicationRouteLink,
+} from '../application.link';
+import { ApplicationStatusChipComponent } from '../status-chip/application-status-chip.component';
+import { ApplicationStatusDialogComponent } from '../status-dialog/application-status-dialog.component';
+import { ApplicationStatusDialogData } from '../status-dialog/application-status-dialog.type';
+import { ApplicationDetailsPageActions } from './store/application-details.actions';
+import { applicationDetailsFeature } from './store/application-details.reducer';
+
+@Component({
+  selector: 'vt-application-details',
+  templateUrl: './application-details.component.html',
+  styleUrl: './application-details.component.scss',
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatProgressBarModule,
+    PageHeaderComponent,
+    ApplicationStatusChipComponent,
+  ],
+})
+export default class ApplicationDetailsComponent {
+  readonly #store = inject(Store);
+  readonly #dialog = inject(MatDialog);
+
+  readonly applicationId = input.required<string>();
+
+  readonly listLink = getApplicationRouteLink(APPLICATION_ROUTE_PATHS.list);
+
+  readonly application = this.#store.selectSignal(applicationDetailsFeature.selectApplication);
+  readonly loading = this.#store.selectSignal(applicationDetailsFeature.selectLoading);
+
+  readonly isMissing = computed(() => !this.application() && !this.loading());
+  readonly formLink = computed(() => getApplicationFormRouteLink(this.applicationId()));
+  readonly history = computed(() => [...(this.application()?.statusHistory ?? [])].reverse());
+
+  readonly sourceLabel = computed(() => {
+    const application = this.application();
+
+    return application ? SOURCE_LABELS[application.sourceCode] : '';
+  });
+
+  readonly rejectReasonLabel = computed(() => {
+    const code = this.application()?.rejectReasonCode;
+
+    return code ? REJECT_REASON_LABELS[code] : null;
+  });
+
+  constructor() {
+    effect(() => {
+      const id = this.applicationId();
+
+      untracked(() => this.#store.dispatch(ApplicationDetailsPageActions.opened({ id })));
+    });
+  }
+
+  changeStatus(): void {
+    const application = this.application();
+
+    if (!application) {
+      return;
+    }
+
+    this.#dialog
+      .open<
+        ApplicationStatusDialogComponent,
+        ApplicationStatusDialogData,
+        ApplicationStatusChangeDto
+      >(ApplicationStatusDialogComponent, {
+        data: { currentStatus: application.status, targetStatus: null },
+      })
+      .afterClosed()
+      .subscribe((change) => {
+        if (change) {
+          this.#store.dispatch(
+            ApplicationDetailsPageActions.statusChangeSubmitted({ id: application.id, change }),
+          );
+        }
+      });
+  }
+}

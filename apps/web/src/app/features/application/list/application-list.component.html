@@ -1,7 +1,11 @@
-<div class="header">
-  <h1 class="title">Applications</h1>
-  <a matButton="filled" [routerLink]="newLink">New application</a>
-</div>
+<vt-page-header>
+  Applications
+
+  <a vtPageHeaderActions matButton="filled" [routerLink]="newLink">
+    <mat-icon>add</mat-icon>
+    New application
+  </a>
+</vt-page-header>
 
 <div class="table-container">
   @if (loading()) {
@@ -20,7 +24,9 @@
     <ng-container matColumnDef="position">
       <th *matHeaderCellDef mat-header-cell mat-sort-header="position">Position</th>
       <td *matCellDef="let application" mat-cell>
-        <a [routerLink]="getFormLink(application)">{{ application.position }}</a>
+        <a class="position" [routerLink]="getDetailsLink(application)">
+          {{ application.position }}
+        </a>
       </td>
     </ng-container>
 
@@ -31,7 +37,10 @@
 
     <ng-container matColumnDef="status">
       <th *matHeaderCellDef mat-header-cell mat-sort-header="status">Status</th>
-      <td *matCellDef="let application" mat-cell>{{ getStatusLabel(application) }}</td>
+
+      <td *matCellDef="let application" mat-cell>
+        <vt-application-status-chip [status]="application.status" />
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="source">
@@ -41,7 +50,7 @@
 
     <ng-container matColumnDef="createdAt">
       <th *matHeaderCellDef mat-header-cell mat-sort-header="createdAt">Added</th>
-      <td *matCellDef="let application" mat-cell>
+      <td *matCellDef="let application" class="date" mat-cell>
         {{ application.createdAt | date: 'mediumDate' }}
       </td>
     </ng-container>
@@ -49,12 +58,21 @@
     <ng-container matColumnDef="vacancy">
       <th *matHeaderCellDef mat-header-cell>Vacancy</th>
       <td *matCellDef="let application" mat-cell>
-        <a target="_blank" rel="noopener noreferrer" [href]="application.vacancyLink">Open</a>
+        <a
+          class="vacancy"
+          matIconButton
+          aria-label="Open vacancy"
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="application.vacancyLink"
+        >
+          <mat-icon>open_in_new</mat-icon>
+        </a>
       </td>
     </ng-container>
 
     <tr *matHeaderRowDef="columns" mat-header-row></tr>
-    <tr *matRowDef="let application; columns: columns" mat-row></tr>
+    <tr *matRowDef="let application; columns: columns" class="row" mat-row></tr>
 
     <tr *matNoDataRow>
       <td class="empty" [attr.colspan]="columns.length">

@@ -1,0 +1,154 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
+.board-container {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.progress {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.board {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 3px solid var(--vt-status-found);
+
+  &.applied {
+    border-top-color: var(--vt-status-applied);
+  }
+
+  &.interview {
+    border-top-color: var(--vt-status-interview);
+  }
+
+  &.offer {
+    border-top-color: var(--vt-status-offer);
+  }
+
+  &.rejected {
+    border-top-color: var(--vt-status-rejected);
+  }
+}
+
+.column-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 9px 8px;
+  font: var(--mat-sys-label-medium);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.count {
+  color: var(--mat-sys-on-surface-variant);
+  letter-spacing: 0;
+}
+
+.cards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+  padding: 8px;
+  border: 1px dashed transparent;
+  border-radius: 8px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+
+  &.cdk-drop-list-dragging,
+  &.cdk-drop-list-receiving {
+    border-color: var(--mat-sys-outline);
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 6px;
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: 0 1px 2px rgba(21, 23, 28, 0.08);
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover {
+    border-color: var(--mat-sys-outline);
+    box-shadow: 0 4px 12px rgba(21, 23, 28, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+
+  &.cdk-drag-preview {
+    box-shadow: var(--mat-sys-level3);
+    cursor: grabbing;
+  }
+
+  &.cdk-drag-animating {
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  &.cdk-drag-placeholder {
+    opacity: 0.4;
+  }
+}
+
+.position {
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-title-small);
+  font-weight: 600;
+  transition: color 150ms ease;
+}
+
+.card:hover .position {
+  color: var(--mat-sys-primary);
+}
+
+.company {
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-medium);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}

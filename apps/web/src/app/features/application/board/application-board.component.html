@@ -1,0 +1,51 @@
+<vt-page-header>
+  Board
+
+  <a vtPageHeaderActions matButton="filled" [routerLink]="newLink">
+    <mat-icon>add</mat-icon>
+    New application
+  </a>
+</vt-page-header>
+
+<div class="board-container">
+  @if (loading()) {
+    <mat-progress-bar class="progress" mode="indeterminate" />
+  }
+
+  <div class="board" cdkDropListGroup>
+    @for (column of columns(); track column.status) {
+      <section class="column" [class]="column.status">
+        <h2 class="column-title">
+          {{ column.label }}
+          <span class="count">{{ column.items.length }}</span>
+        </h2>
+
+        <div
+          class="cards"
+          cdkDropList
+          cdkDropListSortingDisabled
+          [cdkDropListData]="column.status"
+          (cdkDropListDropped)="drop($event)"
+        >
+          @for (application of column.items; track application.id) {
+            <a
+              class="card"
+              cdkDrag
+              [cdkDragData]="application"
+              [routerLink]="getDetailsLink(application)"
+            >
+              <span class="position">{{ application.position }}</span>
+
+              <span class="company">{{ application.company.name }}</span>
+
+              <span class="meta">
+                <span>{{ getSourceLabel(application) }}</span>
+                <span>{{ application.updatedAt | date: 'MMM d' }}</span>
+              </span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>

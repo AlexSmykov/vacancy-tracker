@@ -1,0 +1,17 @@
+@if (backLink(); as link) {
+  <a class="back" matIconButton aria-label="Back" [routerLink]="link">
+    <mat-icon>arrow_back</mat-icon>
+  </a>
+}
+
+<div class="heading">
+  <h1 class="title"><ng-content /></h1>
+
+  <div class="subtitle">
+    <ng-content select="[vtPageHeaderSubtitle]" />
+  </div>
+</div>
+
+<div class="actions">
+  <ng-content select="[vtPageHeaderActions]" />
+</div>

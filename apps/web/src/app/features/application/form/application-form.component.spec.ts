@@ -10,6 +10,7 @@ import { ApplicationFormActions } from './store/application-form.actions';
 import { applicationFormFeature, ApplicationFormState } from './store/application-form.reducer';
 
 const APPLICATION_ID = 'application-1';
+const CREATED_AT = Date.UTC(2026, 11, 1, 10);
 
 const application: ApplicationDto = {
   id: APPLICATION_ID,
@@ -20,8 +21,8 @@ const application: ApplicationDto = {
   note: 'Asked about relocation',
   company: { id: 'company-1', name: 'Acme', logoUrl: null },
   sourceCode: SOURCE_CODES.linkedin,
-  createdAt: '2026-12-01T10:00:00.000Z',
-  updatedAt: '2026-12-01T10:00:00.000Z',
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
   rejectReasonCode: null,
   rejectComment: null,
 };
@@ -109,9 +110,13 @@ describe('ApplicationFormComponent', () => {
     it('opens an empty form', () => {
       expect(store.dispatch).toHaveBeenCalledTimes(1);
       expect(store.dispatch).toHaveBeenCalledWith(ApplicationFormActions.opened({ id: null }));
-      expect(getElement().querySelector('h1')?.textContent).toBe('New application');
+      expect(getElement().querySelector('h1')?.textContent?.trim()).toBe('New application');
       expect(getFieldValues()).toEqual(['', '', '', '', '']);
       expect(getButton('Delete')).toBeUndefined();
+    });
+
+    it('links back to the list', () => {
+      expect(getElement().querySelector('.back')?.getAttribute('href')).toBe('/application/list');
     });
 
     it('shows the field errors and does not create while the form is invalid', async () => {
@@ -174,7 +179,7 @@ describe('ApplicationFormComponent', () => {
     it('fills the form with the loaded application', async () => {
       await setState({ application });
 
-      expect(getElement().querySelector('h1')?.textContent).toBe('Edit application');
+      expect(getElement().querySelector('h1')?.textContent?.trim()).toBe('Edit application');
       expect(getFieldValues()).toEqual([
         'Frontend Developer',
         'Acme',
@@ -183,6 +188,14 @@ describe('ApplicationFormComponent', () => {
         'Asked about relocation',
       ]);
       expect(getElement().querySelector('mat-select')?.textContent?.trim()).toBe('LinkedIn');
+    });
+
+    it('links back to the page of the application', async () => {
+      await setState({ application });
+
+      expect(getElement().querySelector('.back')?.getAttribute('href')).toBe(
+        '/application/application-1',
+      );
     });
 
     it('saves the changed application', async () => {

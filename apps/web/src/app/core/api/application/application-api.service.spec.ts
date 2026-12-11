@@ -14,6 +14,7 @@ import {
 import { ApplicationApiService } from './application-api.service';
 
 const APPLICATION_ID = 'application-id';
+const CREATED_AT = Date.UTC(2026, 11, 8, 10);
 
 const application: ApplicationDto = {
   id: APPLICATION_ID,
@@ -24,8 +25,8 @@ const application: ApplicationDto = {
   note: null,
   company: { id: 'company-id', name: 'Company', logoUrl: null },
   sourceCode: SOURCE_CODES.telegram,
-  createdAt: '2026-12-08T10:00:00.000Z',
-  updatedAt: '2026-12-08T10:00:00.000Z',
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
   rejectReasonCode: null,
   rejectComment: null,
 };
@@ -82,7 +83,7 @@ describe('ApplicationApiService', () => {
   it('gets the application by id with its status history', async () => {
     const fullApplication: ApplicationFullDto = {
       ...application,
-      statusHistory: [{ status: 'found', editedAt: 1796724000000, comment: null }],
+      statusHistory: [{ status: 'found', editedAt: CREATED_AT, comment: null }],
     };
 
     const resultPromise = firstValueFrom(service.get(APPLICATION_ID));

@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSortModule, Sort } from '@angular/material/sort';
@@ -8,12 +9,14 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ApplicationDto, START_PAGE } from '@vacancy-tracker/core';
-import { APPLICATION_STATUS_LABELS, PAGE_SIZE_OPTIONS, SOURCE_LABELS } from '../application.consts';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { PAGE_SIZE_OPTIONS, SOURCE_LABELS } from '../application.consts';
 import {
   APPLICATION_ROUTE_PATHS,
-  getApplicationFormRouteLink,
+  getApplicationDetailsRouteLink,
   getApplicationRouteLink,
 } from '../application.link';
+import { ApplicationStatusChipComponent } from '../status-chip/application-status-chip.component';
 import { applicationListFeature } from './store/application-list.reducer';
 import { ApplicationListPageActions } from './store/application-list.actions';
 
@@ -25,10 +28,13 @@ import { ApplicationListPageActions } from './store/application-list.actions';
     DatePipe,
     RouterLink,
     MatButtonModule,
+    MatIconModule,
     MatPaginatorModule,
     MatProgressBarModule,
     MatSortModule,
     MatTableModule,
+    PageHeaderComponent,
+    ApplicationStatusChipComponent,
   ],
 })
 export default class ApplicationListComponent {
@@ -48,12 +54,8 @@ export default class ApplicationListComponent {
     this.#store.dispatch(ApplicationListPageActions.opened());
   }
 
-  getFormLink(application: ApplicationDto): string[] {
-    return getApplicationFormRouteLink(application.id);
-  }
-
-  getStatusLabel(application: ApplicationDto): string {
-    return APPLICATION_STATUS_LABELS[application.status];
+  getDetailsLink(application: ApplicationDto): string[] {
+    return getApplicationDetailsRouteLink(application.id);
   }
 
   getSourceLabel(application: ApplicationDto): string {

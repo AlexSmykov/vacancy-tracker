@@ -1,0 +1,94 @@
+@if (loading()) {
+  <mat-progress-bar class="progress" mode="indeterminate" />
+}
+
+@if (isMissing()) {
+  <vt-page-header class="missing" [backLink]="listLink">Application not found</vt-page-header>
+}
+
+@if (application(); as application) {
+  <vt-page-header [backLink]="listLink">
+    {{ application.position }}
+
+    <div vtPageHeaderSubtitle class="summary">
+      <span class="company">{{ application.company.name }}</span>
+      <vt-application-status-chip [status]="application.status" />
+    </div>
+
+    <a vtPageHeaderActions matButton="outlined" [routerLink]="formLink()">Edit</a>
+
+    <button
+      vtPageHeaderActions
+      matButton="filled"
+      type="button"
+      [disabled]="loading()"
+      (click)="changeStatus()"
+    >
+      Change status
+    </button>
+  </vt-page-header>
+
+  <div class="columns">
+    <section class="section">
+      <h2 class="section-title">Details</h2>
+
+      <dl class="facts">
+        <dt>Source</dt>
+        <dd>{{ sourceLabel() }}</dd>
+
+        <dt>Vacancy</dt>
+
+        <dd>
+          <a target="_blank" rel="noopener noreferrer" [href]="application.vacancyLink">
+            {{ application.vacancyLink }}
+          </a>
+        </dd>
+
+        @if (application.resumeLink; as resumeLink) {
+          <dt>Resume</dt>
+
+          <dd>
+            <a target="_blank" rel="noopener noreferrer" [href]="resumeLink">{{ resumeLink }}</a>
+          </dd>
+        }
+
+        @if (application.note; as note) {
+          <dt>Note</dt>
+          <dd class="text">{{ note }}</dd>
+        }
+
+        @if (rejectReasonLabel(); as reason) {
+          <dt>Reject reason</dt>
+          <dd>{{ reason }}</dd>
+        }
+
+        @if (application.rejectComment; as rejectComment) {
+          <dt>Reject comment</dt>
+          <dd class="text">{{ rejectComment }}</dd>
+        }
+
+        <dt>Added</dt>
+        <dd>{{ application.createdAt | date: 'medium' }}</dd>
+        <dt>Updated</dt>
+        <dd>{{ application.updatedAt | date: 'medium' }}</dd>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">History</h2>
+
+      <ol class="history">
+        @for (record of history(); track $index) {
+          <li class="record">
+            <vt-application-status-chip class="record-status" [status]="record.status" />
+            <span class="record-date">{{ record.editedAt | date: 'medium' }}</span>
+
+            @if (record.comment; as comment) {
+              <p class="record-comment">{{ comment }}</p>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+}

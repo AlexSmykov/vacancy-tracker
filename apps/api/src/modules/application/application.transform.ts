@@ -21,8 +21,8 @@ export function toApplicationDto(application: ApplicationWithRefs): ApplicationD
       logoUrl: application.company.logoUrl,
     },
     sourceCode: application.source.code as ApplicationDto['sourceCode'],
-    createdAt: application.createdAt.toISOString(),
-    updatedAt: application.updatedAt.toISOString(),
+    createdAt: application.createdAt.getTime(),
+    updatedAt: application.updatedAt.getTime(),
     rejectReasonCode: (application.rejectReason?.code ?? null) as
       | ApplicationDto['rejectReasonCode']
       | null,

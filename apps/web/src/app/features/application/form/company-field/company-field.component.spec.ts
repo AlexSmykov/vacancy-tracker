@@ -132,6 +132,18 @@ describe('CompanyFieldComponent', () => {
     expect(fixture.componentInstance.value()).toEqual({ company: umbrella });
   });
 
+  it('offers the created company instead of creating it again', async () => {
+    companyApiServiceMock.create.mockReturnValue(of(umbrella));
+
+    await typeAndWaitForSearch('Umbrella');
+    await chooseOption('Create “Umbrella”');
+
+    getInput().click();
+    await fixture.whenStable();
+
+    expect(getOptionTexts()).toEqual(['Umbrella']);
+  });
+
   it('leaves the field empty when the company is not created', async () => {
     companyApiServiceMock.create.mockReturnValue(throwError(() => new Error('conflict')));
 

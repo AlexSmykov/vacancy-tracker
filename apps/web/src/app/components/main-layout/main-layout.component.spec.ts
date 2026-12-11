@@ -24,7 +24,11 @@ describe('MainLayoutComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: '**', children: [] }]),
+      ],
     });
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -51,6 +55,37 @@ describe('MainLayoutComponent', () => {
   it('shows the email of the signed-in user', () => {
     expect(getElement().querySelector('.user')?.textContent).toBe('user@example.com');
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('shows the first letter of the email as the avatar', () => {
+    expect(getElement().querySelector('.avatar')?.textContent).toBe('U');
+  });
+
+  it('links to the sections of the application', () => {
+    const links = Array.from(getElement().querySelectorAll('.nav-link'), (link) => [
+      link.querySelector('.nav-label')?.textContent,
+      link.getAttribute('href'),
+    ]);
+
+    expect(links).toEqual([
+      ['Applications', '/application/list'],
+      ['Board', '/application/board'],
+    ]);
+  });
+
+  it('marks the section of the opened page', async () => {
+    await router.navigateByUrl('/application/board');
+    await fixture.whenStable();
+
+    const active = Array.from(
+      getElement().querySelectorAll('.nav-link.active'),
+      (link) => link.querySelector('.nav-label')?.textContent,
+    );
+
+    expect(active).toEqual(['Board']);
+    expect(getElement().querySelector('.nav-link.active')?.getAttribute('aria-current')).toBe(
+      'page',
+    );
   });
 
   it('opens the login page when the session ends', async () => {

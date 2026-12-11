@@ -2,24 +2,16 @@
   display: block;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.title {
-  margin: 0;
-  font: var(--mat-sys-headline-small);
-}
-
 .table-container {
+  --mat-table-background-color: transparent;
+  --mat-paginator-container-background-color: transparent;
+  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+
   position: relative;
   overflow: auto;
   border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-lowest);
 }
 
 .progress {
@@ -28,6 +20,33 @@
   top: 0;
   right: 0;
   left: 0;
+}
+
+.row {
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+.position {
+  color: var(--mat-sys-on-surface);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.vacancy {
+  margin-left: -8px;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .empty {

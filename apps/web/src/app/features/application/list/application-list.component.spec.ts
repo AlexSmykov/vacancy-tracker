@@ -20,8 +20,8 @@ const application: ApplicationDto = {
   note: null,
   company: { id: 'company-1', name: 'Acme', logoUrl: null },
   sourceCode: SOURCE_CODES.linkedin,
-  createdAt: '2026-12-01T10:00:00.000Z',
-  updatedAt: '2026-12-01T10:00:00.000Z',
+  createdAt: Date.UTC(2026, 11, 1, 10),
+  updatedAt: Date.UTC(2026, 11, 1, 10),
   rejectReasonCode: null,
   rejectComment: null,
 };
@@ -76,21 +76,30 @@ describe('ApplicationListComponent', () => {
 
   it('shows an application in a row', async () => {
     const table = await loader.getHarness(MatTableHarness);
-    const [formLink, vacancyLink] = Array.from(
+    const [detailsLink, vacancyLink] = Array.from(
       getElement().querySelectorAll<HTMLAnchorElement>('td a'),
     );
 
-    expect(await table.getCellTextByIndex()).toEqual([
-      ['Frontend Developer', 'Acme', 'Applied', 'LinkedIn', 'Dec 1, 2026', 'Open'],
+    const [cells] = await table.getCellTextByIndex();
+
+    expect(cells.slice(0, 5)).toEqual([
+      'Frontend Developer',
+      'Acme',
+      'Applied',
+      'LinkedIn',
+      'Dec 1, 2026',
     ]);
-    expect(formLink.getAttribute('href')).toBe('/application/application-1');
+    expect(detailsLink.getAttribute('href')).toBe('/application/application-1');
     expect(vacancyLink.href).toBe('https://example.com/vacancy');
+    expect(vacancyLink.getAttribute('aria-label')).toBe('Open vacancy');
   });
 
   it('links to the form of a new application', () => {
-    const link = getElement().querySelector<HTMLAnchorElement>('.header a');
+    const links = Array.from(getElement().querySelectorAll('vt-page-header a'), (link) =>
+      link.getAttribute('href'),
+    );
 
-    expect(link?.getAttribute('href')).toBe('/application/new');
+    expect(links).toEqual(['/application/new']);
   });
 
   it('says that the list is empty', async () => {

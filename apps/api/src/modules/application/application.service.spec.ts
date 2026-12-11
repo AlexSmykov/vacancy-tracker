@@ -60,8 +60,8 @@ const applicationDto: ApplicationDto = {
   note: 'note',
   company: { id: COMPANY_ID, name: 'Company', logoUrl: null },
   sourceCode: SOURCE_CODES.telegram,
-  createdAt: NOW.toISOString(),
-  updatedAt: NOW.toISOString(),
+  createdAt: NOW.getTime(),
+  updatedAt: NOW.getTime(),
   rejectReasonCode: null,
   rejectComment: null,
 };

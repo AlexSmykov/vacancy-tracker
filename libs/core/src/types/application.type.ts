@@ -36,8 +36,8 @@ export type ApplicationDto = {
   note: string | null;
   company: CompanyDto;
   sourceCode: Source;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: number;
+  updatedAt: number;
   rejectReasonCode: ApplicationRejectCode | null;
   rejectComment: string | null;
 };

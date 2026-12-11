@@ -15,8 +15,8 @@ export const appRoutes: Route[] = [
     children: [
       {
         path: '',
-        title: 'Vacancy Tracker',
-        loadComponent: () => import('./features/health/health.component'),
+        pathMatch: 'full',
+        redirectTo: APP_ROUTE_PATHS.application,
       },
       {
         path: APP_ROUTE_PATHS.application,

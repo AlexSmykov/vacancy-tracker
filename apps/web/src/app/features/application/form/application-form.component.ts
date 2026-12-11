@@ -3,7 +3,6 @@ import { form, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import {
   applyTextLengthRules,
@@ -12,12 +11,16 @@ import {
 } from '../../../core/utils/form-rules.utils';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.type';
-import { FormHeaderComponent } from '../../../shared/components/forms/header/form-header.component';
 import { FormComponent } from '../../../shared/components/forms/form/form.component';
 import { FormSelectFieldComponent } from '../../../shared/components/forms/controls/select-field/form-select-field.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SOURCE_OPTIONS } from '../application.consts';
-import { APPLICATION_ROUTE_PATHS, getApplicationRouteLink } from '../application.link';
+import {
+  APPLICATION_ROUTE_PATHS,
+  getApplicationDetailsRouteLink,
+  getApplicationRouteLink,
+} from '../application.link';
 import { toApplicationForm, toApplicationFormDraft } from './application-form.utils';
 import { CompanyFieldComponent } from './company-field/company-field.component';
 import { ApplicationFormActions } from './store/application-form.actions';
@@ -34,14 +37,13 @@ const DELETE_DIALOG_DATA: ConfirmDialogData = {
   templateUrl: './application-form.component.html',
   styleUrl: './application-form.component.scss',
   imports: [
-    RouterLink,
     MatButtonModule,
     MatProgressBarModule,
     FormComponent,
-    FormHeaderComponent,
     FormTextFieldComponent,
     FormSelectFieldComponent,
     CompanyFieldComponent,
+    PageHeaderComponent,
   ],
 })
 export default class ApplicationFormComponent {
@@ -55,6 +57,12 @@ export default class ApplicationFormComponent {
 
   readonly application = this.#store.selectSignal(applicationFormFeature.selectApplication);
   readonly loading = this.#store.selectSignal(applicationFormFeature.selectLoading);
+
+  readonly backLink = computed(() => {
+    const id = this.applicationId();
+
+    return id ? getApplicationDetailsRouteLink(id) : this.listLink;
+  });
 
   readonly isMissing = computed(
     () => this.applicationId() !== undefined && !this.application() && !this.loading(),

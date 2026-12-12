@@ -20,4 +20,10 @@ export const MAIN_LAYOUT_NAV_ITEMS: MainLayoutNavItem[] = [
     link: getApplicationRouteLink(APPLICATION_ROUTE_PATHS.board),
     root: getApplicationRouteLink(APPLICATION_ROUTE_PATHS.board),
   },
+  {
+    label: 'API tokens',
+    icon: 'key',
+    link: getAppRouteLink(APP_ROUTE_PATHS.apiToken),
+    root: getAppRouteLink(APP_ROUTE_PATHS.apiToken),
+  },
 ];

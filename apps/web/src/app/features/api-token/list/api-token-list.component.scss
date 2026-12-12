@@ -1,0 +1,150 @@
+:host {
+  display: block;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.created {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-primary);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mat-sys-primary) 6%, var(--mat-sys-surface));
+}
+
+.created-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.created-icon {
+  flex-shrink: 0;
+  color: var(--mat-sys-primary);
+}
+
+.created-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.created-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-title-medium);
+  font-weight: 600;
+}
+
+.created-hint {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.inline-code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.created-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.token-field {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 6px;
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.token-toggle {
+  --mat-icon-button-state-layer-size: 32px;
+
+  flex-shrink: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.token {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  user-select: all;
+
+  &.masked {
+    color: var(--mat-sys-on-surface-variant);
+    user-select: none;
+  }
+}
+
+.table-container {
+  --mat-table-background-color: transparent;
+  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+
+  position: relative;
+  overflow: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.progress {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.row {
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+.name {
+  font-weight: 600;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.never {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.actions {
+  width: 48px;
+  text-align: right;
+}
+
+.delete {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.empty {
+  padding: 24px 16px;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+}

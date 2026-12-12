@@ -5,6 +5,7 @@ export const APP_ROOT = '/';
 export const APP_ROUTE_PATHS = {
   auth: 'auth',
   application: 'application',
+  apiToken: 'token',
 } as const;
 
 export function getAppRouteLink(route?: ObjectValues<typeof APP_ROUTE_PATHS>): string[] {

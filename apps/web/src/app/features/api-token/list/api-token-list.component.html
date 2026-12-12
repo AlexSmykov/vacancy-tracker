@@ -1,0 +1,108 @@
+<vt-page-header>
+  API tokens
+
+  <span vtPageHeaderSubtitle>
+    Let scripts and AI clients work with your applications without your password
+  </span>
+
+  <button vtPageHeaderActions matButton="filled" type="button" (click)="create()">
+    <mat-icon>add</mat-icon>
+    New token
+  </button>
+</vt-page-header>
+
+<div class="content">
+  @if (createdToken(); as created) {
+    <section class="created" aria-live="polite">
+      <div class="created-heading">
+        <mat-icon class="created-icon">key</mat-icon>
+
+        <div class="created-text">
+          <h2 class="created-title">Copy the token “{{ created.name }}” now</h2>
+          <p class="created-hint">
+            It is shown only once. Send it in the header
+            <code class="inline-code">Authorization: Bearer &lt;token&gt;</code>
+          </p>
+        </div>
+
+        <button matIconButton type="button" aria-label="Close" (click)="closeCreatedToken()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="created-value">
+        <div class="token-field">
+          <code class="token" [class.masked]="!isTokenVisible()">{{
+            isTokenVisible() ? created.token : tokenMask
+          }}</code>
+
+          <vt-visibility-toggle class="token-toggle" subject="token" [(visible)]="isTokenVisible" />
+        </div>
+
+        <button matButton="tonal" type="button" (click)="copy(created.token)">
+          <mat-icon>content_copy</mat-icon>
+          Copy
+        </button>
+      </div>
+    </section>
+  }
+
+  <div class="table-container">
+    @if (loading()) {
+      <mat-progress-bar class="progress" mode="indeterminate" />
+    }
+
+    <table mat-table [dataSource]="items()">
+      <ng-container matColumnDef="name">
+        <th *matHeaderCellDef mat-header-cell>Name</th>
+        <td *matCellDef="let apiToken" class="name" mat-cell>{{ apiToken.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th *matHeaderCellDef mat-header-cell>Created</th>
+        <td *matCellDef="let apiToken" class="date" mat-cell>
+          {{ apiToken.createdAt | date: 'mediumDate' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastUsedAt">
+        <th *matHeaderCellDef mat-header-cell>Last used</th>
+        <td *matCellDef="let apiToken" class="date" mat-cell>
+          @if (apiToken.lastUsedAt) {
+            {{ apiToken.lastUsedAt | date: 'medium' }}
+          } @else {
+            <span class="never">Never</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let apiToken" class="actions" mat-cell>
+          <button
+            class="delete"
+            matIconButton
+            matTooltip="Delete token"
+            type="button"
+            [attr.aria-label]="'Delete token ' + apiToken.name"
+            [disabled]="loading()"
+            (click)="confirmDelete(apiToken)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="columns" mat-header-row></tr>
+      <tr *matRowDef="let apiToken; columns: columns" class="row" mat-row></tr>
+
+      <tr *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">
+          @if (!loading()) {
+            No tokens yet
+          }
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>

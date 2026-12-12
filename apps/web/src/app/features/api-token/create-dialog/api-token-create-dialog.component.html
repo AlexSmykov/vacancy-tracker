@@ -1,0 +1,16 @@
+<form [formRoot]="form">
+  <h2 mat-dialog-title>New API token</h2>
+
+  <mat-dialog-content>
+    <div class="fields">
+      <p class="hint">Name it after the place where you will use it, for example “Claude”.</p>
+
+      <vt-form-text-field label="Name" autocomplete="off" [field]="form.name" />
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancel</button>
+    <button matButton="filled" type="submit">Create</button>
+  </mat-dialog-actions>
+</form>

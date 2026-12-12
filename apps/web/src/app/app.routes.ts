@@ -22,6 +22,10 @@ export const appRoutes: Route[] = [
         path: APP_ROUTE_PATHS.application,
         loadChildren: () => import('./features/application/application.routes'),
       },
+      {
+        path: APP_ROUTE_PATHS.apiToken,
+        loadChildren: () => import('./features/api-token/api-token.routes'),
+      },
     ],
   },
   {

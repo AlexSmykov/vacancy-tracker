@@ -57,6 +57,34 @@ describe('FormTextFieldComponent', () => {
     expect(element.querySelector('input')).toBeNull();
   });
 
+  it('has no visibility toggle for a regular field', () => {
+    expect(getElement().querySelector('vt-visibility-toggle')).toBeNull();
+  });
+
+  it('hides a password and shows it on demand', async () => {
+    const passwordFixture = TestBed.createComponent(FormTextFieldComponent);
+
+    passwordFixture.componentRef.setInput('field', fixture.componentInstance.form.email);
+    passwordFixture.componentRef.setInput('label', 'Password');
+    passwordFixture.componentRef.setInput('type', 'password');
+    await passwordFixture.whenStable();
+
+    const element = passwordFixture.nativeElement as HTMLElement;
+    const input = element.querySelector('input') as HTMLInputElement;
+
+    expect(input.type).toBe('password');
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Show password"]')?.click();
+    await passwordFixture.whenStable();
+
+    expect(input.type).toBe('text');
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Hide password"]')?.click();
+    await passwordFixture.whenStable();
+
+    expect(input.type).toBe('password');
+  });
+
   it('writes the typed value to the form model', async () => {
     getInput().value = 'user@example.com';
     getInput().dispatchEvent(new Event('input'));

@@ -4,7 +4,21 @@
   @if (multiline()) {
     <textarea matInput rows="4" [formField]="field()"></textarea>
   } @else {
-    <input matInput [type]="type()" [formField]="field()" [attr.autocomplete]="autocomplete()" />
+    <input
+      matInput
+      [type]="inputType()"
+      [formField]="field()"
+      [attr.autocomplete]="autocomplete()"
+    />
+  }
+
+  @if (isPassword()) {
+    <vt-visibility-toggle
+      matSuffix
+      class="toggle"
+      subject="password"
+      [(visible)]="isValueVisible"
+    />
   }
 
   @if (errorMessage(); as message) {

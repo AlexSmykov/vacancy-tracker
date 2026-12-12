@@ -17,7 +17,8 @@
     "db:psql": "docker exec -it vt-postgres sh -c \"psql -U $POSTGRES_USER -d $POSTGRES_DB\"",
     "test:all": "nx run-many -t test --watch",
     "test:api": "nx test api --watch",
-    "test:web": "nx test web --watch"
+    "test:web": "nx test web --watch",
+    "server:ssh": "ssh root@143.110.225.105"
   },
   "private": true,
   "dependencies": {

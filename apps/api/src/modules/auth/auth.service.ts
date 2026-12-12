@@ -1,13 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { User } from '../../generated/prisma/client';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { JwtService } from '@nestjs/jwt';
 import { hash, verify } from 'argon2';
 import { toHttpError } from '../../prisma/prisma.utils';
 import { AuthResult } from './auth.type';
+import { hashToken } from '../../core/hash/hash.utils';
 
 @Injectable()
 export class AuthService {
@@ -59,7 +60,7 @@ export class AuthService {
     }
 
     const storedToken = await this.prisma.refreshToken.findUnique({
-      where: { tokenHash: this.hashRefreshToken(refreshToken) },
+      where: { tokenHash: hashToken(refreshToken) },
       include: { user: true },
     });
 
@@ -84,7 +85,7 @@ export class AuthService {
     }
 
     await this.prisma.refreshToken.deleteMany({
-      where: { tokenHash: this.hashRefreshToken(refreshToken) },
+      where: { tokenHash: hashToken(refreshToken) },
     });
 
     return;
@@ -97,7 +98,7 @@ export class AuthService {
     await this.prisma.refreshToken.create({
       data: {
         userId: user.id,
-        tokenHash: this.hashRefreshToken(refreshToken),
+        tokenHash: hashToken(refreshToken),
         expiresAt: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS),
         userAgent,
       },
@@ -113,9 +114,5 @@ export class AuthService {
         lastName: user.lastName,
       },
     };
-  }
-
-  private hashRefreshToken(refreshToken: string): string {
-    return createHash('sha256').update(refreshToken).digest('hex');
   }
 }

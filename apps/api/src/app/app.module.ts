@@ -5,9 +5,17 @@ import { AuthModule } from '../modules/auth/auth.module';
 import { APP_PIPE } from '@nestjs/core';
 import { ApplicationModule } from '../modules/application/application.module';
 import { CompanyModule } from '../modules/company/company.module';
+import { ApiTokenModule } from '../modules/api-token/api-token.module';
 
 @Module({
-  imports: [PrismaModule, HealthModule, AuthModule, ApplicationModule, CompanyModule],
+  imports: [
+    PrismaModule,
+    HealthModule,
+    AuthModule,
+    ApplicationModule,
+    CompanyModule,
+    ApiTokenModule,
+  ],
   controllers: [],
   providers: [
     {

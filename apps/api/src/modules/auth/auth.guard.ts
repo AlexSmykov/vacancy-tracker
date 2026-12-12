@@ -1,8 +1,16 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { IS_PUBLIC_KEY } from './auth.const';
+import { IS_PUBLIC_KEY, IS_SESSION_ONLY_KEY } from './auth.const';
 import { AccessTokenPayload, AuthenticatedRequest } from './auth.type';
+import { ApiTokenService } from '../api-token/api-token.service';
+import { API_TOKEN_PREFIX } from '../api-token/api-token.const';
 
 const TOKEN_TYPE = 'Bearer';
 
@@ -11,15 +19,11 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
+    private readonly apiTokenService: ApiTokenService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-
-    if (isPublic) {
+    if (this.hasMetadata(context, IS_PUBLIC_KEY)) {
       return true;
     }
 
@@ -30,6 +34,12 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Access token is missing');
     }
 
+    if (token.startsWith(API_TOKEN_PREFIX)) {
+      request.user = await this.verifyApiToken(token, context);
+
+      return true;
+    }
+
     try {
       request.user = await this.jwtService.verifyAsync<AccessTokenPayload>(token);
     } catch {
@@ -37,6 +47,32 @@ export class AuthGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  private async verifyApiToken(
+    token: string,
+    context: ExecutionContext,
+  ): Promise<AccessTokenPayload> {
+    const user = await this.apiTokenService.authenticate(token);
+
+    if (!user) {
+      throw new UnauthorizedException('API token is invalid');
+    }
+
+    if (this.hasMetadata(context, IS_SESSION_ONLY_KEY)) {
+      throw new ForbiddenException('This action is not available with an API token');
+    }
+
+    return user;
+  }
+
+  private hasMetadata(context: ExecutionContext, key: string): boolean {
+    return (
+      this.reflector.getAllAndOverride<boolean | undefined>(key, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? false
+    );
   }
 
   private extractAccessToken(request: AuthenticatedRequest): string | null {

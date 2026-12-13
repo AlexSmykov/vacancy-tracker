@@ -11,6 +11,7 @@ import { IS_PUBLIC_KEY, IS_SESSION_ONLY_KEY } from './auth.const';
 import { AccessTokenPayload, AuthenticatedRequest } from './auth.type';
 import { ApiTokenService } from '../api-token/api-token.service';
 import { API_TOKEN_PREFIX } from '../api-token/api-token.const';
+import { getRequest, isMcpCall } from './auth.utils';
 
 const TOKEN_TYPE = 'Bearer';
 
@@ -23,6 +24,10 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    if (isMcpCall(context)) {
+      return getRequest(context)?.user !== undefined;
+    }
+
     if (this.hasMetadata(context, IS_PUBLIC_KEY)) {
       return true;
     }

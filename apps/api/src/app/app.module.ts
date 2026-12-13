@@ -6,6 +6,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { ApplicationModule } from '../modules/application/application.module';
 import { CompanyModule } from '../modules/company/company.module';
 import { ApiTokenModule } from '../modules/api-token/api-token.module';
+import { McpServerModule } from '../modules/mcp-server/mcp-server.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ApiTokenModule } from '../modules/api-token/api-token.module';
     ApplicationModule,
     CompanyModule,
     ApiTokenModule,
+    McpServerModule,
   ],
   controllers: [],
   providers: [

@@ -70,6 +70,6 @@ export class ApplicationController {
     @CurrentUser() user: AccessTokenPayload,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<void> {
-    return this.applicationService.remove(user.sub, id);
+    return this.applicationService.delete(user.sub, id);
   }
 }

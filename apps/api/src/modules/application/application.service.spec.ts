@@ -509,7 +509,7 @@ describe('ApplicationService', () => {
 
   describe('remove', () => {
     it('deletes only the application of the user', async () => {
-      await applicationService.remove(USER_ID, APPLICATION_ID);
+      await applicationService.delete(USER_ID, APPLICATION_ID);
 
       expect(prisma.application.delete).toHaveBeenCalledWith({
         where: { id: APPLICATION_ID, userId: USER_ID },
@@ -519,7 +519,7 @@ describe('ApplicationService', () => {
     it('throws 404 when the application is not found', async () => {
       prisma.application.delete.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
-      await expect(applicationService.remove(USER_ID, APPLICATION_ID)).rejects.toBeInstanceOf(
+      await expect(applicationService.delete(USER_ID, APPLICATION_ID)).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });
@@ -527,7 +527,7 @@ describe('ApplicationService', () => {
 
   describe('change status', () => {
     it('deletes only the application of the user', async () => {
-      await applicationService.remove(USER_ID, APPLICATION_ID);
+      await applicationService.delete(USER_ID, APPLICATION_ID);
 
       expect(prisma.application.delete).toHaveBeenCalledWith({
         where: { id: APPLICATION_ID, userId: USER_ID },
@@ -537,7 +537,7 @@ describe('ApplicationService', () => {
     it('throws 404 when the application is not found', async () => {
       prisma.application.delete.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
-      await expect(applicationService.remove(USER_ID, APPLICATION_ID)).rejects.toBeInstanceOf(
+      await expect(applicationService.delete(USER_ID, APPLICATION_ID)).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });

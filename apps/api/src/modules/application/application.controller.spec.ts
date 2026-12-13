@@ -48,7 +48,7 @@ describe('ApplicationController', () => {
     get: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
-    remove: jest.fn(),
+    delete: jest.fn(),
   };
 
   const jwtServiceMock = {
@@ -259,7 +259,7 @@ describe('ApplicationController', () => {
         .expect(HttpStatus.NO_CONTENT);
 
       expect(response.body).toEqual({});
-      expect(serviceMock.remove).toHaveBeenCalledWith(USER_ID, APPLICATION_ID);
+      expect(serviceMock.delete).toHaveBeenCalledWith(USER_ID, APPLICATION_ID);
     });
 
     it('returns 400 when the id is not a uuid', async () => {
@@ -268,7 +268,7 @@ describe('ApplicationController', () => {
         .set('Authorization', AUTHORIZATION)
         .expect(HttpStatus.BAD_REQUEST);
 
-      expect(serviceMock.remove).not.toHaveBeenCalled();
+      expect(serviceMock.delete).not.toHaveBeenCalled();
     });
   });
 });

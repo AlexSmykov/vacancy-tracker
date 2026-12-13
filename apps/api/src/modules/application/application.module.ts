@@ -6,5 +6,6 @@ import { ApplicationService } from './application.service';
   imports: [],
   controllers: [ApplicationController],
   providers: [ApplicationService],
+  exports: [ApplicationService],
 })
 export class ApplicationModule {}

@@ -156,7 +156,7 @@ export class ApplicationService {
     }
   }
 
-  async remove(userId: string, id: string): Promise<void> {
+  async delete(userId: string, id: string): Promise<void> {
     try {
       await this.prisma.application.delete({ where: { id, userId } });
     } catch (error) {

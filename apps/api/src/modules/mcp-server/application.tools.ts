@@ -8,6 +8,7 @@ import {
   DEFAULT_PAGE_SIZE,
   FILTER_TYPE,
   PageDto,
+  REJECT_REASON_CODES,
   Search,
   SearchFilter,
   SORT_ORDERS,
@@ -16,10 +17,10 @@ import {
 } from '@vacancy-tracker/core';
 import * as z from 'zod';
 import { CurrentUser } from '../auth/auth.decorator';
-import { AccessTokenPayload } from '../auth/auth.type';
+import { AuthenticatedUser } from '../auth/auth.type';
 import { ApplicationValidatedDto } from '../application/application.dto';
 import { ApplicationService } from '../application/application.service';
-import { ApplicationUpdateToolDto } from './mcp-server.dto';
+import { ApplicationStatusChangeToolDto, ApplicationUpdateToolDto } from './mcp-server.dto';
 
 type WithApplicationId = { applicationId: string };
 
@@ -54,6 +55,17 @@ const updateSchema = z.object({
   note: z.string().nullable().default(null).describe('Additional notes for vacancy'),
   companyId: z.uuid().describe('Saved company id'),
   sourceCode: z.enum(SOURCE_CODES).describe('Internal code for "source"'),
+});
+
+const statusChangeSchema = z.object({
+  applicationId: z.uuid().describe('Application id'),
+  status: z.enum(APPLICATION_STATUSES).describe('New status, must differ from the current one'),
+  rejectReasonCode: z
+    .enum(REJECT_REASON_CODES)
+    .nullable()
+    .default(null)
+    .describe('Required when the new status is "rejected", must be empty for any other status'),
+  comment: z.string().nullable().default(null).describe('Comment for the status history record'),
 });
 
 const SEARCH_MAX_PAGE_SIZE = 100;
@@ -147,7 +159,7 @@ export class ApplicationTools {
   })
   search(
     input: SearchApplicationsInput,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<PageDto<ApplicationDto>> {
     return this.applicationService.search(user.sub, toSearch(input));
   }
@@ -159,9 +171,9 @@ export class ApplicationTools {
   })
   create(
     input: ApplicationValidatedDto,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<ApplicationDto> {
-    return this.applicationService.create(user.sub, input);
+    return this.applicationService.create(user.sub, input, user.editor);
   }
 
   @Tool({
@@ -172,7 +184,7 @@ export class ApplicationTools {
   })
   get(
     input: WithApplicationId,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<ApplicationFullDto> {
     return this.applicationService.get(user.sub, input.applicationId);
   }
@@ -184,9 +196,21 @@ export class ApplicationTools {
   })
   update(
     input: ApplicationUpdateToolDto,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<ApplicationDto> {
-    return this.applicationService.update(user.sub, input.applicationId, input);
+    return this.applicationService.update(user.sub, input.applicationId, input, user.editor);
+  }
+
+  @Tool({
+    name: 'changeApplicationStatus',
+    description: 'Move an application to another status and add a record to its status history',
+    inputSchema: statusChangeSchema,
+  })
+  changeStatus(
+    input: ApplicationStatusChangeToolDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ApplicationDto> {
+    return this.applicationService.changeStatus(user.sub, input.applicationId, input, user.editor);
   }
 
   @Tool({
@@ -195,7 +219,7 @@ export class ApplicationTools {
     inputSchema: applicationIdSchema,
     annotations: { destructiveHint: true },
   })
-  delete(input: WithApplicationId, @CurrentUser() user: AccessTokenPayload): Promise<void> {
+  delete(input: WithApplicationId, @CurrentUser() user: AuthenticatedUser): Promise<void> {
     return this.applicationService.delete(user.sub, input.applicationId);
   }
 }

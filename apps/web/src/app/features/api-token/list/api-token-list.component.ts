@@ -1,4 +1,3 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { DatePipe } from '@angular/common';
 import { Component, inject, linkedSignal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,12 +8,13 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Store } from '@ngrx/store';
 import { ApiTokenCreateDto, ApiTokenDto } from '@vacancy-tracker/core';
-import { NotificationService } from '../../../core/services/notification.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.type';
+import { CopyFieldComponent } from '../../../shared/components/copy-field/copy-field.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { VisibilityToggleComponent } from '../../../shared/components/visibility-toggle/visibility-toggle.component';
 import { ApiTokenCreateDialogComponent } from '../create-dialog/api-token-create-dialog.component';
+import { ApiTokenMcpGuideComponent } from '../mcp-guide/api-token-mcp-guide.component';
 import { ApiTokenListPageActions } from './store/api-token-list.actions';
 import { apiTokenListFeature } from './store/api-token-list.reducer';
 
@@ -33,13 +33,13 @@ const TOKEN_MASK = '•'.repeat(32);
     MatTooltipModule,
     PageHeaderComponent,
     VisibilityToggleComponent,
+    CopyFieldComponent,
+    ApiTokenMcpGuideComponent,
   ],
 })
 export default class ApiTokenListComponent {
   readonly #store = inject(Store);
   readonly #dialog = inject(MatDialog);
-  readonly #clipboard = inject(Clipboard);
-  readonly #notificationService = inject(NotificationService);
 
   readonly columns = ['name', 'createdAt', 'lastUsedAt', 'actions'];
   readonly tokenMask = TOKEN_MASK;
@@ -83,14 +83,6 @@ export default class ApiTokenListComponent {
           this.#store.dispatch(ApiTokenListPageActions.deleteConfirmed({ id: apiToken.id }));
         }
       });
-  }
-
-  copy(token: string): void {
-    if (this.#clipboard.copy(token)) {
-      this.#notificationService.showSuccess('Token copied');
-    } else {
-      this.#notificationService.showError('Could not copy the token, select it and copy manually');
-    }
   }
 
   closeCreatedToken(): void {

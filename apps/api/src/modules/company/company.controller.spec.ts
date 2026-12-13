@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CompanyDto, CompanyRequestDto } from '@vacancy-tracker/core';
+import { CompanyDto, CompanyRequestDto, EDITOR_TYPES, EditorDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CompanyService } from './company.service';
 import { AppModule } from '../../app/app.module';
@@ -11,6 +11,7 @@ import { JwtService } from '@nestjs/jwt';
 const COMPANY_URL = `/${GLOBAL_PREFIX}/company`;
 const AUTHORIZATION = 'Bearer access-token';
 const USER_ID = 'user-id';
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
 
 const companyDto: CompanyDto = {
   id: 'company-id',
@@ -101,7 +102,7 @@ describe('CompanyController', () => {
         .expect(HttpStatus.CREATED);
 
       expect(response.body).toEqual(companyDto);
-      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body);
+      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body, USER_EDITOR);
     });
 
     it('cleans the input before passing it to the service', async () => {
@@ -113,7 +114,7 @@ describe('CompanyController', () => {
         .send({ ...body, name: '  Company ', notes: 'notes', userId: 'another-user-id' })
         .expect(HttpStatus.CREATED);
 
-      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body);
+      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body, USER_EDITOR);
     });
 
     it('returns 400 when the name is empty', async () => {

@@ -64,6 +64,13 @@
   }
 }
 
+.updated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
 .text {
   white-space: pre-wrap;
 }
@@ -79,7 +86,7 @@
 
 .record {
   display: grid;
-  grid-template-columns: 1fr max-content;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 4px 16px;
   padding-left: 12px;
   border-left: 2px solid var(--mat-sys-outline-variant);
@@ -89,8 +96,15 @@
   justify-self: start;
 }
 
-.record-date {
+.record-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   align-self: center;
+  text-align: right;
+}
+
+.record-date {
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-body-small);
 }

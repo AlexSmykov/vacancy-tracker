@@ -26,9 +26,17 @@ const application: ApplicationFullDto = {
   sourceCode: SOURCE_CODES.linkedin,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
+  editedBy: { type: 'user', tokenName: null },
   rejectReasonCode: null,
   rejectComment: null,
-  statusHistory: [{ status: 'found', editedAt: CREATED_AT, comment: null }],
+  statusHistory: [
+    {
+      status: 'found',
+      editedAt: CREATED_AT,
+      editedBy: { type: 'user', tokenName: null },
+      comment: null,
+    },
+  ],
 };
 
 const changedApplication: ApplicationFullDto = {
@@ -36,7 +44,12 @@ const changedApplication: ApplicationFullDto = {
   status: 'applied',
   statusHistory: [
     ...application.statusHistory,
-    { status: 'applied', editedAt: CREATED_AT + 1000, comment: 'Sent CV' },
+    {
+      status: 'applied',
+      editedAt: CREATED_AT + 1000,
+      editedBy: { type: 'user', tokenName: null },
+      comment: 'Sent CV',
+    },
   ],
 };
 

@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { ApiTokenCreateDto, ApiTokenDto, ApiTokenFirstDto } from '@vacancy-tracker/core';
+import {
+  ApiTokenCreateDto,
+  ApiTokenDto,
+  ApiTokenFirstDto,
+  EDITOR_TYPES,
+} from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { randomBytes } from 'node:crypto';
 import { hashToken } from '../../core/hash/hash.utils';
 import { toApiTokenDto, toApiTokenFirstDto } from './api-token.transform';
 import { toHttpError } from '../../prisma/prisma.utils';
-import { AccessTokenPayload } from '../auth/auth.type';
+import { AuthenticatedUser } from '../auth/auth.type';
 import { API_TOKEN_LAST_USED_UPDATE_INTERVAL_MS, API_TOKEN_PREFIX } from './api-token.const';
 
 @Injectable()
@@ -42,10 +47,15 @@ export class ApiTokenService {
     ).map(toApiTokenDto);
   }
 
-  async authenticate(token: string): Promise<AccessTokenPayload | null> {
+  async authenticate(token: string): Promise<AuthenticatedUser | null> {
     const apiToken = await this.prisma.apiToken.findUnique({
       where: { tokenHash: hashToken(token) },
-      select: { id: true, lastUsedAt: true, user: { select: { id: true, email: true } } },
+      select: {
+        id: true,
+        name: true,
+        lastUsedAt: true,
+        user: { select: { id: true, email: true } },
+      },
     });
 
     if (!apiToken) {
@@ -62,7 +72,11 @@ export class ApiTokenService {
       });
     }
 
-    return { sub: apiToken.user.id, email: apiToken.user.email };
+    return {
+      sub: apiToken.user.id,
+      email: apiToken.user.email,
+      editor: { type: EDITOR_TYPES.apiToken, tokenName: apiToken.name },
+    };
   }
 
   async delete(userId: string, apiTokenId: string): Promise<void> {

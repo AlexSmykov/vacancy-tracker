@@ -1,6 +1,12 @@
 import { ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { CompanyDto, CompanyRequestDto, Search } from '@vacancy-tracker/core';
+import {
+  CompanyDto,
+  CompanyRequestDto,
+  EDITOR_TYPES,
+  EditorDto,
+  Search,
+} from '@vacancy-tracker/core';
 import { Company, Prisma } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -8,6 +14,8 @@ import { CompanyService } from './company.service';
 
 const NOW = new Date('2026-12-08T10:00:00.000Z');
 const USER_ID = 'user-id';
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
+const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' };
 
 const company: Company = {
   id: 'company-id',
@@ -17,6 +25,8 @@ const company: Company = {
   logoUrl: 'https://example.com/logo.png',
   createdAt: NOW,
   updatedAt: NOW,
+  editedBy: EDITOR_TYPES.user,
+  editedByTokenName: null,
 };
 
 const companyDto: CompanyDto = {
@@ -79,17 +89,33 @@ describe('CompanyService', () => {
     it('binds the company to the user', async () => {
       prisma.company.create.mockResolvedValue(company);
 
-      await companyService.create(USER_ID, dto);
+      await companyService.create(USER_ID, dto, USER_EDITOR);
 
       expect(prisma.company.create).toHaveBeenCalledWith({
-        data: { name: dto.name, logoUrl: dto.logoUrl, user: { connect: { id: USER_ID } } },
+        data: {
+          name: dto.name,
+          logoUrl: dto.logoUrl,
+          editedBy: EDITOR_TYPES.user,
+          editedByTokenName: null,
+          user: { connect: { id: USER_ID } },
+        },
       });
+    });
+
+    it('records who created the company', async () => {
+      prisma.company.create.mockResolvedValue(company);
+
+      await companyService.create(USER_ID, dto, TOKEN_EDITOR);
+
+      const { data } = prisma.company.create.mock.calls[0][0];
+
+      expect(data).toMatchObject({ editedBy: EDITOR_TYPES.apiToken, editedByTokenName: 'Claude' });
     });
 
     it('returns the company in the public form', async () => {
       prisma.company.create.mockResolvedValue(company);
 
-      await expect(companyService.create(USER_ID, dto)).resolves.toEqual(companyDto);
+      await expect(companyService.create(USER_ID, dto, USER_EDITOR)).resolves.toEqual(companyDto);
     });
 
     it('throws 409 when the user already has a company with this name', async () => {
@@ -100,7 +126,9 @@ describe('CompanyService', () => {
         }),
       );
 
-      await expect(companyService.create(USER_ID, dto)).rejects.toBeInstanceOf(ConflictException);
+      await expect(companyService.create(USER_ID, dto, USER_EDITOR)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
     });
 
     it('passes other errors as they are', async () => {
@@ -108,7 +136,7 @@ describe('CompanyService', () => {
 
       prisma.company.create.mockRejectedValue(error);
 
-      await expect(companyService.create(USER_ID, dto)).rejects.toBe(error);
+      await expect(companyService.create(USER_ID, dto, USER_EDITOR)).rejects.toBe(error);
     });
   });
 });

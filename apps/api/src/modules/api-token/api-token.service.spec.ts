@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApiTokenDto, MINUTE_MS } from '@vacancy-tracker/core';
+import { ApiTokenDto, EDITOR_TYPES, MINUTE_MS } from '@vacancy-tracker/core';
 import { createHash } from 'node:crypto';
 import { ApiToken, Prisma } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
@@ -108,16 +108,21 @@ describe('ApiTokenService', () => {
   describe('authenticate', () => {
     const stored = {
       id: API_TOKEN_ID,
+      name: 'Claude',
       lastUsedAt: null as Date | null,
       user: { id: USER_ID, email: 'awd@awd.awd' },
     };
 
-    it('finds the token by its hash and returns the owner', async () => {
+    it('finds the token by its hash and returns the owner with the token as the editor', async () => {
       prisma.apiToken.findUnique.mockResolvedValue(stored);
 
       const result = await apiTokenService.authenticate(TOKEN);
 
-      expect(result).toEqual({ sub: USER_ID, email: 'awd@awd.awd' });
+      expect(result).toEqual({
+        sub: USER_ID,
+        email: 'awd@awd.awd',
+        editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
+      });
       expect(prisma.apiToken.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { tokenHash: sha256(TOKEN) } }),
       );

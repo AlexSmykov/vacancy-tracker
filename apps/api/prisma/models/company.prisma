@@ -1,11 +1,13 @@
 model Company {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
-  name      String
-  notes     String?
-  logoUrl   String?  @map("logo_url")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                String     @id @default(uuid()) @db.Uuid
+  userId            String     @map("user_id") @db.Uuid
+  name              String
+  notes             String?
+  logoUrl           String?    @map("logo_url")
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  editedBy          EditorType @default(user) @map("edited_by")
+  editedByTokenName String?    @map("edited_by_token_name")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

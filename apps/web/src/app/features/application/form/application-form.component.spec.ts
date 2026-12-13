@@ -23,6 +23,7 @@ const application: ApplicationDto = {
   sourceCode: SOURCE_CODES.linkedin,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
+  editedBy: { type: 'user', tokenName: null },
   rejectReasonCode: null,
   rejectComment: null,
 };

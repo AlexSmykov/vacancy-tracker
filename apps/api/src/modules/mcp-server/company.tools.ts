@@ -9,7 +9,7 @@ import {
 } from '@vacancy-tracker/core';
 import * as z from 'zod';
 import { CurrentUser } from '../auth/auth.decorator';
-import { AccessTokenPayload } from '../auth/auth.type';
+import { AuthenticatedUser } from '../auth/auth.type';
 import { CompanyValidatedDto } from '../company/company.dto';
 import { CompanyService } from '../company/company.service';
 
@@ -36,7 +36,7 @@ export class CompanyTools {
   })
   search(
     input: SearchCompaniesInput,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<PageDto<CompanyDto>> {
     return this.companyService.search(user.sub, {
       pagination: { page: START_PAGE, pageSize: DEFAULT_PAGE_SIZE },
@@ -50,7 +50,7 @@ export class CompanyTools {
     description: 'Add a company for the current user',
     inputSchema: createSchema,
   })
-  create(input: CompanyValidatedDto, @CurrentUser() user: AccessTokenPayload): Promise<CompanyDto> {
-    return this.companyService.create(user.sub, input);
+  create(input: CompanyValidatedDto, @CurrentUser() user: AuthenticatedUser): Promise<CompanyDto> {
+    return this.companyService.create(user.sub, input, user.editor);
   }
 }

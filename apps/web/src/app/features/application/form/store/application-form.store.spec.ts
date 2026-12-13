@@ -35,6 +35,7 @@ const application: ApplicationDto = {
   status: 'found',
   createdAt: Date.UTC(2026, 11, 1, 10),
   updatedAt: Date.UTC(2026, 11, 1, 10),
+  editedBy: { type: 'user', tokenName: null },
   rejectReasonCode: null,
   rejectComment: null,
 };

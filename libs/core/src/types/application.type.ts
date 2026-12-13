@@ -3,6 +3,7 @@ import { Source } from './source.type';
 import { ObjectValues } from './common.type';
 import { APPLICATION_STATUSES } from '../enums';
 import { ApplicationRejectCode } from './reject-reason.type';
+import { EditorDto } from './editor.type';
 
 export type ApplicationStatus = ObjectValues<typeof APPLICATION_STATUSES>;
 
@@ -24,6 +25,7 @@ export type ApplicationStatusChangeDto = {
 export type ApplicationStatusDto = {
   status: ApplicationStatus;
   editedAt: number;
+  editedBy: EditorDto;
   comment: string | null;
 };
 
@@ -38,6 +40,7 @@ export type ApplicationDto = {
   sourceCode: Source;
   createdAt: number;
   updatedAt: number;
+  editedBy: EditorDto;
   rejectReasonCode: ApplicationRejectCode | null;
   rejectComment: string | null;
 };

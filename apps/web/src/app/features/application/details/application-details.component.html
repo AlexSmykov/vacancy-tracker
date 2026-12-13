@@ -70,7 +70,11 @@
         <dt>Added</dt>
         <dd>{{ application.createdAt | date: 'medium' }}</dd>
         <dt>Updated</dt>
-        <dd>{{ application.updatedAt | date: 'medium' }}</dd>
+
+        <dd class="updated">
+          {{ application.updatedAt | date: 'medium' }}
+          <vt-edited-by [editor]="application.editedBy" />
+        </dd>
       </dl>
     </section>
 
@@ -81,7 +85,11 @@
         @for (record of history(); track $index) {
           <li class="record">
             <vt-application-status-chip class="record-status" [status]="record.status" />
-            <span class="record-date">{{ record.editedAt | date: 'medium' }}</span>
+
+            <div class="record-meta">
+              <span class="record-date">{{ record.editedAt | date: 'medium' }}</span>
+              <vt-edited-by [editor]="record.editedBy" />
+            </div>
 
             @if (record.comment; as comment) {
               <p class="record-comment">{{ comment }}</p>

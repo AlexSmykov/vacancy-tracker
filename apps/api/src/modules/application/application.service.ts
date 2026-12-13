@@ -11,6 +11,7 @@ import {
   ApplicationFullDto,
   ApplicationRequestDto,
   ApplicationStatusChangeDto,
+  EditorDto,
   PageDto,
   Search,
 } from '@vacancy-tracker/core';
@@ -19,6 +20,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { APPLICATION_INCLUDE } from './application.const';
 import { toApplicationData, toApplicationDto, toApplicationFullDto } from './application.transform';
 import { isNotFoundError, toHttpError } from '../../prisma/prisma.utils';
+import { toEditorData } from '../../core/editor/editor.utils';
 
 const VACANCY_LINK_EXISTS_TEXT = 'Application with this vacancy link already exists';
 
@@ -48,18 +50,24 @@ export class ApplicationService {
     return toApplicationFullDto(application, application.statusHistories);
   }
 
-  async create(userId: string, dto: ApplicationRequestDto): Promise<ApplicationDto> {
+  async create(
+    userId: string,
+    dto: ApplicationRequestDto,
+    editor: EditorDto,
+  ): Promise<ApplicationDto> {
     try {
       return toApplicationDto(
         await this.prisma.application.create({
           data: {
             ...toApplicationData(userId, dto),
+            ...toEditorData(editor),
             user: { connect: { id: userId } },
             statusHistories: {
               create: {
                 fromStatus: null,
                 toStatus: APPLICATION_STATUSES.found,
                 comment: null,
+                ...toEditorData(editor),
               },
             },
           },
@@ -75,11 +83,12 @@ export class ApplicationService {
     userId: string,
     applicationId: string,
     dto: ApplicationRequestDto,
+    editor: EditorDto,
   ): Promise<ApplicationDto> {
     try {
       const application = await this.prisma.application.update({
         where: { id: applicationId, userId },
-        data: toApplicationData(userId, dto),
+        data: { ...toApplicationData(userId, dto), ...toEditorData(editor) },
         include: APPLICATION_INCLUDE,
       });
 
@@ -96,6 +105,7 @@ export class ApplicationService {
     userId: string,
     applicationId: string,
     dto: ApplicationStatusChangeDto,
+    editor: EditorDto,
   ): Promise<ApplicationDto> {
     const rejectReasonCode = dto.rejectReasonCode;
     const isRejectStatus = dto.status === APPLICATION_STATUSES.rejected;
@@ -132,6 +142,7 @@ export class ApplicationService {
                 }
               : { disconnect: true },
             rejectComment: isRejectStatus ? dto.comment : null,
+            ...toEditorData(editor),
           },
           include: APPLICATION_INCLUDE,
         });
@@ -142,6 +153,7 @@ export class ApplicationService {
             fromStatus: current.status,
             toStatus: dto.status,
             comment: dto.comment,
+            ...toEditorData(editor),
           },
         });
 

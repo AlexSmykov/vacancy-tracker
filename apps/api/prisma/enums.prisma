@@ -7,3 +7,10 @@ enum ApplicationStatus {
 
   @@map("application_status")
 }
+
+enum EditorType {
+  user
+  apiToken @map("api_token")
+
+  @@map("editor_type")
+}

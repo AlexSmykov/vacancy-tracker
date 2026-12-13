@@ -5,6 +5,8 @@ import {
   ApplicationDto,
   ApplicationRequestDto,
   ApplicationStatusChangeDto,
+  EDITOR_TYPES,
+  EditorDto,
   REJECT_REASON_CODES,
   Search,
   SOURCE_CODES,
@@ -20,6 +22,9 @@ const LATER = new Date('2026-12-09T10:00:00.000Z');
 const USER_ID = 'user-id';
 const APPLICATION_ID = 'application-id';
 const COMPANY_ID = 'company-id';
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
+const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' };
+const TOKEN_EDITOR_DATA = { editedBy: EDITOR_TYPES.apiToken, editedByTokenName: 'Claude' };
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('Prisma error', { code, clientVersion: 'test' });
@@ -38,6 +43,8 @@ const application: ApplicationWithRefs = {
   rejectComment: null,
   createdAt: NOW,
   updatedAt: NOW,
+  editedBy: EDITOR_TYPES.user,
+  editedByTokenName: null,
   company: {
     id: COMPANY_ID,
     userId: USER_ID,
@@ -46,6 +53,8 @@ const application: ApplicationWithRefs = {
     logoUrl: null,
     createdAt: NOW,
     updatedAt: NOW,
+    editedBy: EDITOR_TYPES.user,
+    editedByTokenName: null,
   },
   source: { id: 'source-id', name: 'Telegram', code: SOURCE_CODES.telegram },
   rejectReason: null,
@@ -62,6 +71,7 @@ const applicationDto: ApplicationDto = {
   sourceCode: SOURCE_CODES.telegram,
   createdAt: NOW.getTime(),
   updatedAt: NOW.getTime(),
+  editedBy: USER_EDITOR,
   rejectReasonCode: null,
   rejectComment: null,
 };
@@ -147,6 +157,8 @@ describe('ApplicationService', () => {
         toStatus: APPLICATION_STATUSES.found,
         comment: null,
         createdAt: NOW,
+        editedBy: EDITOR_TYPES.user,
+        editedByTokenName: null,
       },
       {
         id: 'history-2',
@@ -155,6 +167,7 @@ describe('ApplicationService', () => {
         toStatus: APPLICATION_STATUSES.applied,
         comment: 'Sent CV',
         createdAt: LATER,
+        ...TOKEN_EDITOR_DATA,
       },
     ];
 
@@ -182,8 +195,18 @@ describe('ApplicationService', () => {
       await expect(applicationService.get(USER_ID, APPLICATION_ID)).resolves.toEqual({
         ...applicationDto,
         statusHistory: [
-          { status: APPLICATION_STATUSES.found, editedAt: NOW.getTime(), comment: null },
-          { status: APPLICATION_STATUSES.applied, editedAt: LATER.getTime(), comment: 'Sent CV' },
+          {
+            status: APPLICATION_STATUSES.found,
+            editedAt: NOW.getTime(),
+            editedBy: USER_EDITOR,
+            comment: null,
+          },
+          {
+            status: APPLICATION_STATUSES.applied,
+            editedAt: LATER.getTime(),
+            editedBy: TOKEN_EDITOR,
+            comment: 'Sent CV',
+          },
         ],
       });
     });
@@ -224,7 +247,7 @@ describe('ApplicationService', () => {
     it('binds the application to the user', async () => {
       prisma.application.create.mockResolvedValue(application);
 
-      await applicationService.create(USER_ID, dto);
+      await applicationService.create(USER_ID, dto, USER_EDITOR);
 
       const { data } = prisma.application.create.mock.calls[0][0];
 
@@ -234,7 +257,7 @@ describe('ApplicationService', () => {
     it('connects only a company of the user', async () => {
       prisma.application.create.mockResolvedValue(application);
 
-      await applicationService.create(USER_ID, dto);
+      await applicationService.create(USER_ID, dto, USER_EDITOR);
 
       const { data } = prisma.application.create.mock.calls[0][0];
 
@@ -244,35 +267,62 @@ describe('ApplicationService', () => {
     it('connects the source by its code', async () => {
       prisma.application.create.mockResolvedValue(application);
 
-      await applicationService.create(USER_ID, dto);
+      await applicationService.create(USER_ID, dto, USER_EDITOR);
 
       const { data } = prisma.application.create.mock.calls[0][0];
 
       expect(data.source).toEqual({ connect: { code: SOURCE_CODES.telegram } });
     });
 
+    it('records who created the application and its first status', async () => {
+      prisma.application.create.mockResolvedValue(application);
+
+      await applicationService.create(USER_ID, dto, TOKEN_EDITOR);
+
+      const { data } = prisma.application.create.mock.calls[0][0];
+
+      expect(data).toMatchObject(TOKEN_EDITOR_DATA);
+      expect(data.statusHistories.create).toMatchObject(TOKEN_EDITOR_DATA);
+    });
+
+    it('returns who edited the application last', async () => {
+      prisma.application.create.mockResolvedValue({ ...application, ...TOKEN_EDITOR_DATA });
+
+      const result = await applicationService.create(USER_ID, dto, TOKEN_EDITOR);
+
+      expect(result.editedBy).toEqual(TOKEN_EDITOR);
+    });
+
     it('writes the first status history record together with the application', async () => {
       prisma.application.create.mockResolvedValue(application);
 
-      await applicationService.create(USER_ID, dto);
+      await applicationService.create(USER_ID, dto, USER_EDITOR);
 
       const { data } = prisma.application.create.mock.calls[0][0];
 
       expect(data.statusHistories).toEqual({
-        create: { fromStatus: null, toStatus: APPLICATION_STATUSES.found, comment: null },
+        create: {
+          fromStatus: null,
+          toStatus: APPLICATION_STATUSES.found,
+          comment: null,
+          editedBy: EDITOR_TYPES.user,
+          editedByTokenName: null,
+        },
       });
     });
 
     it('returns the application in the public form', async () => {
       prisma.application.create.mockResolvedValue(application);
 
-      await expect(applicationService.create(USER_ID, dto)).resolves.toEqual(applicationDto);
+      await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).resolves.toEqual(
+        applicationDto,
+      );
     });
 
     it('throws 404 when the company is not found', async () => {
       prisma.application.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
-      await expect(applicationService.create(USER_ID, dto)).rejects.toBeInstanceOf(
+      await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });
@@ -280,7 +330,7 @@ describe('ApplicationService', () => {
     it('throws 409 when the vacancy link is already used', async () => {
       prisma.application.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.unique));
 
-      await expect(applicationService.create(USER_ID, dto)).rejects.toBeInstanceOf(
+      await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBeInstanceOf(
         ConflictException,
       );
     });
@@ -290,15 +340,25 @@ describe('ApplicationService', () => {
 
       prisma.application.create.mockRejectedValue(error);
 
-      await expect(applicationService.create(USER_ID, dto)).rejects.toBe(error);
+      await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBe(error);
     });
   });
 
   describe('update', () => {
+    it('records who edited the application', async () => {
+      prisma.application.update.mockResolvedValue(application);
+
+      await applicationService.update(USER_ID, APPLICATION_ID, dto, TOKEN_EDITOR);
+
+      const { data } = prisma.application.update.mock.calls[0][0];
+
+      expect(data).toMatchObject(TOKEN_EDITOR_DATA);
+    });
+
     it('updates only the application of the user', async () => {
       prisma.application.update.mockResolvedValue(application);
 
-      await applicationService.update(USER_ID, APPLICATION_ID, dto);
+      await applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR);
 
       const { where } = prisma.application.update.mock.calls[0][0];
 
@@ -308,7 +368,7 @@ describe('ApplicationService', () => {
     it('connects only a company of the user', async () => {
       prisma.application.update.mockResolvedValue(application);
 
-      await applicationService.update(USER_ID, APPLICATION_ID, dto);
+      await applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR);
 
       const { data } = prisma.application.update.mock.calls[0][0];
 
@@ -318,7 +378,7 @@ describe('ApplicationService', () => {
     it('does not change the owner of the application', async () => {
       prisma.application.update.mockResolvedValue(application);
 
-      await applicationService.update(USER_ID, APPLICATION_ID, dto);
+      await applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR);
 
       const { data } = prisma.application.update.mock.calls[0][0];
 
@@ -329,25 +389,25 @@ describe('ApplicationService', () => {
     it('returns the application in the public form', async () => {
       prisma.application.update.mockResolvedValue(application);
 
-      await expect(applicationService.update(USER_ID, APPLICATION_ID, dto)).resolves.toEqual(
-        applicationDto,
-      );
+      await expect(
+        applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR),
+      ).resolves.toEqual(applicationDto);
     });
 
     it('throws 404 when the application or the company is not found', async () => {
       prisma.application.update.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
-      await expect(applicationService.update(USER_ID, APPLICATION_ID, dto)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
 
     it('throws 409 when the vacancy link is already used', async () => {
       prisma.application.update.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.unique));
 
-      await expect(applicationService.update(USER_ID, APPLICATION_ID, dto)).rejects.toBeInstanceOf(
-        ConflictException,
-      );
+      await expect(
+        applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR),
+      ).rejects.toBeInstanceOf(ConflictException);
     });
   });
 
@@ -376,7 +436,7 @@ describe('ApplicationService', () => {
     });
 
     it('reads the application of the user', async () => {
-      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR);
 
       expect(tx.application.findUnique).toHaveBeenCalledWith({
         where: { id: APPLICATION_ID, userId: USER_ID },
@@ -384,7 +444,7 @@ describe('ApplicationService', () => {
     });
 
     it('changes the status only if it is still the one that was read', async () => {
-      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR);
 
       const { where, data } = tx.application.update.mock.calls[0][0];
 
@@ -396,8 +456,15 @@ describe('ApplicationService', () => {
       expect(data.status).toBe(APPLICATION_STATUSES.applied);
     });
 
+    it('records who changed the status in the application and in the history', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, TOKEN_EDITOR);
+
+      expect(tx.application.update.mock.calls[0][0].data).toMatchObject(TOKEN_EDITOR_DATA);
+      expect(tx.statusHistory.create.mock.calls[0][0].data).toMatchObject(TOKEN_EDITOR_DATA);
+    });
+
     it('writes the change from the read status to the new one into the history', async () => {
-      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR);
 
       expect(tx.statusHistory.create).toHaveBeenCalledWith({
         data: {
@@ -405,19 +472,21 @@ describe('ApplicationService', () => {
           fromStatus: APPLICATION_STATUSES.found,
           toStatus: APPLICATION_STATUSES.applied,
           comment: 'Sent CV',
+          editedBy: EDITOR_TYPES.user,
+          editedByTokenName: null,
         },
       });
     });
 
     it('does all the work inside the transaction', async () => {
-      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR);
 
       expect(prisma.application.findUnique).not.toHaveBeenCalled();
       expect(prisma.application.update).not.toHaveBeenCalled();
     });
 
     it('saves the reject reason and the comment of a rejected application', async () => {
-      await applicationService.changeStatus(USER_ID, APPLICATION_ID, rejection);
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, rejection, USER_EDITOR);
 
       const { data } = tx.application.update.mock.calls[0][0];
 
@@ -426,7 +495,7 @@ describe('ApplicationService', () => {
     });
 
     it('clears the reject reason and the comment when the status is not rejected', async () => {
-      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange);
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR);
 
       const { data } = tx.application.update.mock.calls[0][0];
 
@@ -436,16 +505,21 @@ describe('ApplicationService', () => {
 
     it('returns the application in the public form', async () => {
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
       ).resolves.toEqual({ ...applicationDto, status: APPLICATION_STATUSES.applied });
     });
 
     it('throws 400 when the application is rejected without a reason', async () => {
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, {
-          ...rejection,
-          rejectReasonCode: null,
-        }),
+        applicationService.changeStatus(
+          USER_ID,
+          APPLICATION_ID,
+          {
+            ...rejection,
+            rejectReasonCode: null,
+          },
+          USER_EDITOR,
+        ),
       ).rejects.toBeInstanceOf(BadRequestException);
 
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -453,10 +527,15 @@ describe('ApplicationService', () => {
 
     it('throws 400 when a reject reason comes with another status', async () => {
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, {
-          ...statusChange,
-          rejectReasonCode: REJECT_REASON_CODES.other,
-        }),
+        applicationService.changeStatus(
+          USER_ID,
+          APPLICATION_ID,
+          {
+            ...statusChange,
+            rejectReasonCode: REJECT_REASON_CODES.other,
+          },
+          USER_EDITOR,
+        ),
       ).rejects.toBeInstanceOf(BadRequestException);
 
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -466,7 +545,7 @@ describe('ApplicationService', () => {
       tx.application.findUnique.mockResolvedValue(null);
 
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(tx.application.update).not.toHaveBeenCalled();
@@ -479,7 +558,7 @@ describe('ApplicationService', () => {
       });
 
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
       ).rejects.toBeInstanceOf(BadRequestException);
 
       expect(tx.application.update).not.toHaveBeenCalled();
@@ -490,7 +569,7 @@ describe('ApplicationService', () => {
       tx.application.update.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
       ).rejects.toBeInstanceOf(ConflictException);
 
       expect(tx.statusHistory.create).not.toHaveBeenCalled();
@@ -502,7 +581,7 @@ describe('ApplicationService', () => {
       tx.statusHistory.create.mockRejectedValue(error);
 
       await expect(
-        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange),
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
       ).rejects.toBe(error);
     });
   });

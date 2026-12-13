@@ -6,6 +6,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ApplicationStatusChangeDto } from '@vacancy-tracker/core';
+import { EditedByComponent } from '../../../shared/components/edited-by/edited-by.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { REJECT_REASON_LABELS, SOURCE_LABELS } from '../application.consts';
 import {
@@ -29,6 +30,7 @@ import { applicationDetailsFeature } from './store/application-details.reducer';
     MatButtonModule,
     MatProgressBarModule,
     PageHeaderComponent,
+    EditedByComponent,
     ApplicationStatusChipComponent,
   ],
 })

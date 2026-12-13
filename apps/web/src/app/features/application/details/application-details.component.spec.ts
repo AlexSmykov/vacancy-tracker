@@ -24,11 +24,22 @@ const application: ApplicationFullDto = {
   sourceCode: SOURCE_CODES.linkedin,
   createdAt: CREATED_AT,
   updatedAt: APPLIED_AT,
+  editedBy: { type: 'apiToken', tokenName: 'Claude' },
   rejectReasonCode: null,
   rejectComment: null,
   statusHistory: [
-    { status: 'found', editedAt: CREATED_AT, comment: null },
-    { status: 'applied', editedAt: APPLIED_AT, comment: 'Sent CV' },
+    {
+      status: 'found',
+      editedAt: CREATED_AT,
+      editedBy: { type: 'user', tokenName: null },
+      comment: null,
+    },
+    {
+      status: 'applied',
+      editedAt: APPLIED_AT,
+      editedBy: { type: 'apiToken', tokenName: 'Claude' },
+      comment: 'Sent CV',
+    },
   ],
 };
 
@@ -122,7 +133,16 @@ describe('ApplicationDetailsComponent', () => {
     expect(facts['Note']).toBe('Asked about relocation');
     expect(facts['Added']).toContain('Dec 1, 2026');
     expect(facts['Updated']).toContain('Dec 3, 2026');
+    expect(facts['Updated']).toContain('via API token "Claude"');
     expect(links).toEqual(['https://example.com/vacancy', 'https://example.com/cv']);
+  });
+
+  it('does not name an editor when the user made the last change', async () => {
+    await setState({
+      application: { ...application, editedBy: { type: 'user', tokenName: null } },
+    });
+
+    expect(getFacts()['Updated']).not.toContain('via');
   });
 
   it('leaves out the facts that the application does not have', async () => {
@@ -154,11 +174,12 @@ describe('ApplicationDetailsComponent', () => {
     const records = Array.from(getElement().querySelectorAll('.record'), (record) => [
       record.querySelector('.record-status')?.textContent?.trim(),
       record.querySelector('.record-comment')?.textContent?.trim() ?? null,
+      record.querySelector('vt-edited-by')?.textContent?.trim(),
     ]);
 
     expect(records).toEqual([
-      ['Applied', 'Sent CV'],
-      ['Found', null],
+      ['Applied', 'Sent CV', 'via API token "Claude"'],
+      ['Found', null, ''],
     ]);
     expect(getText('.record-date')).toContain('Dec 3, 2026');
   });

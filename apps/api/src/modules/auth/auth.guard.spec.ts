@@ -1,5 +1,6 @@
 import { Controller, Get, HttpStatus, INestApplication, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { EDITOR_TYPES } from '@vacancy-tracker/core';
 import request from 'supertest';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { CurrentUser, Public, SessionOnly } from './auth.decorator';
@@ -9,7 +10,7 @@ import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-hos
 import { McpModule, Tool } from '@nestjs/mcp';
 import { AuthGuard } from './auth.guard';
 import { ApiTokenService } from '../api-token/api-token.service';
-import { AccessTokenPayload } from './auth.type';
+import { AuthenticatedUser } from './auth.type';
 
 const TEST_URL = `/${GLOBAL_PREFIX}/test`;
 const MCP_URL = `/${GLOBAL_PREFIX}/mcp`;
@@ -17,6 +18,11 @@ const API_TOKEN = 'vt_api-token';
 const TOOL_NAME = 'current_user';
 
 const user = { id: 'id', email: 'awd@awd.awd', firstName: 'firstName', lastName: 'lastName' };
+const tokenUser = {
+  sub: user.id,
+  email: user.email,
+  editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
+};
 
 describe('AuthGuard', () => {
   const publicFn = jest.fn();
@@ -48,7 +54,7 @@ describe('AuthGuard', () => {
   @Injectable()
   class MockTools {
     @Tool({ name: TOOL_NAME })
-    currentUser(_input: unknown, @CurrentUser() current: AccessTokenPayload) {
+    currentUser(_input: unknown, @CurrentUser() current: AuthenticatedUser) {
       return toolFn(current);
     }
   }
@@ -158,7 +164,7 @@ describe('AuthGuard', () => {
   describe('api token', () => {
     it('private endpoint is available with a valid api token', async () => {
       privateFn.mockResolvedValue({});
-      apiTokenService.authenticate.mockResolvedValue({ sub: user.id, email: user.email });
+      apiTokenService.authenticate.mockResolvedValue(tokenUser);
 
       const response = await request(app.getHttpServer())
         .get(`${TEST_URL}/private`)
@@ -183,7 +189,7 @@ describe('AuthGuard', () => {
     });
 
     it('session only endpoint is forbidden with a valid api token', async () => {
-      apiTokenService.authenticate.mockResolvedValue({ sub: user.id, email: user.email });
+      apiTokenService.authenticate.mockResolvedValue(tokenUser);
 
       const response = await request(app.getHttpServer())
         .get(`${TEST_URL}/session-only`)
@@ -235,9 +241,8 @@ describe('AuthGuard', () => {
     });
 
     it('tool gets the user of a valid api token', async () => {
-      const current = { sub: user.id, email: user.email };
       toolFn.mockResolvedValue('ok');
-      apiTokenService.authenticate.mockResolvedValue(current);
+      apiTokenService.authenticate.mockResolvedValue(tokenUser);
 
       const response = await callTool()
         .set('Authorization', `Bearer ${API_TOKEN}`)
@@ -245,7 +250,23 @@ describe('AuthGuard', () => {
 
       expect(response.text).toContain('"text":"ok"');
       expect(apiTokenService.authenticate).toHaveBeenCalledTimes(1);
-      expect(toolFn).toHaveBeenCalledWith(current);
+      expect(toolFn).toHaveBeenCalledWith(tokenUser);
+    });
+
+    it('tool gets the user of an access token as the editor', async () => {
+      toolFn.mockResolvedValue('ok');
+      const accessToken = await jwtService.signAsync({ sub: user.id, email: user.email });
+
+      await callTool().set('Authorization', `Bearer ${accessToken}`).expect(HttpStatus.OK);
+
+      expect(apiTokenService.authenticate).not.toHaveBeenCalled();
+      expect(toolFn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sub: user.id,
+          email: user.email,
+          editor: { type: EDITOR_TYPES.user, tokenName: null },
+        }),
+      );
     });
 
     it('tool call is rejected when the request has no user', async () => {

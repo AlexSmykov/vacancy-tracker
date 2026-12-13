@@ -6,6 +6,7 @@ import {
 } from '@vacancy-tracker/core';
 import { ApplicationWithRefs } from './application.type';
 import { StatusHistory } from '../../generated/prisma/client';
+import { toEditorDto } from '../../core/editor/editor.utils';
 
 export function toApplicationDto(application: ApplicationWithRefs): ApplicationDto {
   return {
@@ -23,6 +24,7 @@ export function toApplicationDto(application: ApplicationWithRefs): ApplicationD
     sourceCode: application.source.code as ApplicationDto['sourceCode'],
     createdAt: application.createdAt.getTime(),
     updatedAt: application.updatedAt.getTime(),
+    editedBy: toEditorDto(application),
     rejectReasonCode: (application.rejectReason?.code ?? null) as
       | ApplicationDto['rejectReasonCode']
       | null,
@@ -44,6 +46,7 @@ export function toStatusHistoryDto(statusHistory: StatusHistory): ApplicationSta
   return {
     status: statusHistory.toStatus,
     editedAt: statusHistory.createdAt.getTime(),
+    editedBy: toEditorDto(statusHistory),
     comment: statusHistory.comment,
   };
 }

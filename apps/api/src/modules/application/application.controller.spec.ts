@@ -1,5 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApplicationDto, ApplicationRequestDto, SOURCE_CODES } from '@vacancy-tracker/core';
+import {
+  ApplicationDto,
+  ApplicationRequestDto,
+  EDITOR_TYPES,
+  EditorDto,
+  SOURCE_CODES,
+} from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ApplicationService } from './application.service';
 import { AppModule } from '../../app/app.module';
@@ -15,6 +21,7 @@ const NOW = new Date('2026-12-08T10:00:00.000Z');
 const APPLICATION_ID = randomUUID();
 const COMPANY_ID = randomUUID();
 const USER_ID = 'user-id';
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
 
 const applicationDto: ApplicationDto = {
   id: APPLICATION_ID,
@@ -27,6 +34,7 @@ const applicationDto: ApplicationDto = {
   sourceCode: SOURCE_CODES.telegram,
   createdAt: NOW.getTime(),
   updatedAt: NOW.getTime(),
+  editedBy: USER_EDITOR,
   rejectReasonCode: null,
   rejectComment: null,
 };
@@ -164,7 +172,7 @@ describe('ApplicationController', () => {
         .expect(HttpStatus.CREATED);
 
       expect(response.body).toEqual(applicationDto);
-      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body);
+      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body, USER_EDITOR);
     });
 
     it('cleans the input before passing it to the service', async () => {
@@ -182,7 +190,7 @@ describe('ApplicationController', () => {
         })
         .expect(HttpStatus.CREATED);
 
-      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body);
+      expect(serviceMock.create).toHaveBeenCalledWith(USER_ID, body, USER_EDITOR);
     });
 
     it('returns 400 on empty body', async () => {
@@ -227,7 +235,7 @@ describe('ApplicationController', () => {
         .expect(HttpStatus.OK);
 
       expect(response.body).toEqual(applicationDto);
-      expect(serviceMock.update).toHaveBeenCalledWith(USER_ID, APPLICATION_ID, body);
+      expect(serviceMock.update).toHaveBeenCalledWith(USER_ID, APPLICATION_ID, body, USER_EDITOR);
     });
 
     it('returns 400 when a part of the application is missing', async () => {

@@ -50,7 +50,11 @@ describe('ApiTokenListComponent', () => {
   }
 
   function getToken(): string | undefined {
-    return getElement().querySelector('.token')?.textContent?.trim();
+    return getElement().querySelector('.created-token .value')?.textContent?.trim();
+  }
+
+  function clickCopy(selector: string): void {
+    getElement().querySelector<HTMLButtonElement>(`${selector} button[matButton]`)?.click();
   }
 
   function getTokenToggle(label: string): HTMLButtonElement | null {
@@ -163,7 +167,7 @@ describe('ApiTokenListComponent', () => {
   it('copies the real token while it is hidden and tells about it', async () => {
     await setState({ createdToken });
 
-    getButton('Copy')?.click();
+    clickCopy('.created-token');
 
     expect(clipboardMock.copy).toHaveBeenCalledWith('vt_token');
     expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Token copied');
@@ -173,10 +177,18 @@ describe('ApiTokenListComponent', () => {
     clipboardMock.copy.mockReturnValue(false);
     await setState({ createdToken });
 
-    getButton('Copy')?.click();
+    clickCopy('.created-token');
 
     expect(notificationServiceMock.showSuccess).not.toHaveBeenCalled();
     expect(notificationServiceMock.showError).toHaveBeenCalled();
+  });
+
+  it('tells about connecting an AI assistant before any token is created', async () => {
+    await setState({ items: [] });
+
+    expect(getElement().querySelector('vt-api-token-mcp-guide')?.textContent).toContain(
+      'Connect an AI assistant',
+    );
   });
 
   it('asks to forget the created token when it is closed', async () => {

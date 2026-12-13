@@ -24,6 +24,7 @@ const application: ApplicationDto = {
   sourceCode: SOURCE_CODES.linkedin,
   createdAt: Date.UTC(2026, 11, 1, 10),
   updatedAt: Date.UTC(2026, 11, 1, 10),
+  editedBy: { type: 'user', tokenName: null },
   rejectReasonCode: null,
   rejectComment: null,
 };

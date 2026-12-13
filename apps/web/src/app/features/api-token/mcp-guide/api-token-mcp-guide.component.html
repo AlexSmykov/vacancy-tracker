@@ -1,0 +1,25 @@
+<mat-icon class="icon">auto_awesome</mat-icon>
+
+<div class="content">
+  <div class="intro">
+    <h2 class="title">Connect an AI assistant</h2>
+
+    <p class="description">
+      Vacancy Tracker works as an MCP server. Connect Claude or another assistant that supports MCP,
+      and it will find, add or update your applications right from the chat.
+    </p>
+  </div>
+
+  <ol class="steps">
+    <li>Create a new token and copy it.</li>
+
+    <li>
+      In the settings of your assistant, add a custom connector (an MCP server) with the address
+      below:
+
+      <vt-copy-field class="address" subject="Address" [value]="serverUrl" />
+    </li>
+
+    <li>Choose “API key” as the sign-in method and paste the token.</li>
+  </ol>
+</div>

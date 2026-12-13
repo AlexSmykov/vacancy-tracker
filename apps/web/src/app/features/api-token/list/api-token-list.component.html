@@ -30,22 +30,19 @@
         </button>
       </div>
 
-      <div class="created-value">
-        <div class="token-field">
-          <code class="token" [class.masked]="!isTokenVisible()">{{
-            isTokenVisible() ? created.token : tokenMask
-          }}</code>
-
-          <vt-visibility-toggle class="token-toggle" subject="token" [(visible)]="isTokenVisible" />
-        </div>
-
-        <button matButton="tonal" type="button" (click)="copy(created.token)">
-          <mat-icon>content_copy</mat-icon>
-          Copy
-        </button>
-      </div>
+      <vt-copy-field
+        class="created-token"
+        subject="Token"
+        [value]="created.token"
+        [shownValue]="isTokenVisible() ? null : tokenMask"
+        [masked]="!isTokenVisible()"
+      >
+        <vt-visibility-toggle class="token-toggle" subject="token" [(visible)]="isTokenVisible" />
+      </vt-copy-field>
     </section>
   }
+
+  <vt-api-token-mcp-guide />
 
   <div class="table-container">
     @if (loading()) {

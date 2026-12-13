@@ -1,0 +1,9 @@
+<div class="field">
+  <code class="value" [class.masked]="masked()">{{ text() }}</code>
+  <ng-content />
+</div>
+
+<button matButton="tonal" type="button" (click)="copy()">
+  <mat-icon>content_copy</mat-icon>
+  Copy
+</button>

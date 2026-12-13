@@ -7,8 +7,8 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { IS_PUBLIC_KEY, IS_SESSION_ONLY_KEY } from './auth.const';
-import { AccessTokenPayload, AuthenticatedRequest } from './auth.type';
+import { IS_PUBLIC_KEY, IS_SESSION_ONLY_KEY, USER_EDITOR } from './auth.const';
+import { AccessTokenPayload, AuthenticatedRequest, AuthenticatedUser } from './auth.type';
 import { ApiTokenService } from '../api-token/api-token.service';
 import { API_TOKEN_PREFIX } from '../api-token/api-token.const';
 import { getRequest, isMcpCall } from './auth.utils';
@@ -46,7 +46,9 @@ export class AuthGuard implements CanActivate {
     }
 
     try {
-      request.user = await this.jwtService.verifyAsync<AccessTokenPayload>(token);
+      const payload = await this.jwtService.verifyAsync<AccessTokenPayload>(token);
+
+      request.user = { ...payload, editor: USER_EDITOR };
     } catch {
       throw new UnauthorizedException('Access token is invalid');
     }
@@ -57,7 +59,7 @@ export class AuthGuard implements CanActivate {
   private async verifyApiToken(
     token: string,
     context: ExecutionContext,
-  ): Promise<AccessTokenPayload> {
+  ): Promise<AuthenticatedUser> {
     const user = await this.apiTokenService.authenticate(token);
 
     if (!user) {

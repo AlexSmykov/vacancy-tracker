@@ -27,6 +27,7 @@ const application: ApplicationDto = {
   sourceCode: SOURCE_CODES.telegram,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
+  editedBy: { type: 'user', tokenName: null },
   rejectReasonCode: null,
   rejectComment: null,
 };
@@ -83,7 +84,14 @@ describe('ApplicationApiService', () => {
   it('gets the application by id with its status history', async () => {
     const fullApplication: ApplicationFullDto = {
       ...application,
-      statusHistory: [{ status: 'found', editedAt: CREATED_AT, comment: null }],
+      statusHistory: [
+        {
+          status: 'found',
+          editedAt: CREATED_AT,
+          editedBy: { type: 'user', tokenName: null },
+          comment: null,
+        },
+      ],
     };
 
     const resultPromise = firstValueFrom(service.get(APPLICATION_ID));

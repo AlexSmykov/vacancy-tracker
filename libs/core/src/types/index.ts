@@ -8,3 +8,4 @@ export * from './source.type';
 export * from './reject-reason.type';
 export * from './api-token.type';
 export * from './editor.type';
+export * from './dashboard.type';

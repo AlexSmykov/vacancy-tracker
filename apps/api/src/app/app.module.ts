@@ -7,6 +7,7 @@ import { ApplicationModule } from '../modules/application/application.module';
 import { CompanyModule } from '../modules/company/company.module';
 import { ApiTokenModule } from '../modules/api-token/api-token.module';
 import { McpServerModule } from '../modules/mcp-server/mcp-server.module';
+import { DashboardModule } from '../modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { McpServerModule } from '../modules/mcp-server/mcp-server.module';
     AuthModule,
     ApplicationModule,
     CompanyModule,
+    DashboardModule,
     ApiTokenModule,
     McpServerModule,
   ],

@@ -6,9 +6,11 @@ import {
   APPLICATION_STATUSES,
   ApplicationFullDto,
   AuthSessionDto,
+  DashboardDto,
   EDITOR_TYPES,
   NAME_MAX_LENGTH,
   PageDto,
+  REJECT_REASON_CODES,
   SOURCE_CODES,
   TEXT_MAX_LENGTH,
 } from '@vacancy-tracker/core';
@@ -56,6 +58,7 @@ const ROUTES: Record<string, string[]> = {
   '/application/{id}/status-change': ['put'],
   '/company/search': ['post'],
   '/company': ['post'],
+  '/dashboard': ['get'],
   '/api-token': ['post'],
   '/api-token/list': ['get'],
   '/api-token/{id}': ['delete'],
@@ -99,6 +102,19 @@ const apiToken: ApiTokenFirstDto = {
 };
 
 const page: Omit<PageDto<unknown>, 'items'> = { total: 0, page: 1, pageSize: 20 };
+
+const dashboard: DashboardDto = {
+  total: 1,
+  statuses: [{ status: APPLICATION_STATUSES.found, count: 1 }],
+  funnel: { applied: 0, interview: 0, offer: 0 },
+  sources: [{ sourceCode: SOURCE_CODES.telegram, total: 1, applied: 0, interview: 0 }],
+  rejectReasons: [{ rejectReasonCode: REJECT_REASON_CODES.noResponse, count: 1 }],
+  weeks: [{ weekStart: 0, found: 1, applied: 0 }],
+  waiting: [
+    { id: 'application-id', position: 'Frontend developer', companyName: 'Acme', appliedAt: 0 },
+  ],
+  waitingTotal: 1,
+};
 
 describe('Swagger', () => {
   let app: INestApplication;
@@ -176,6 +192,7 @@ describe('Swagger', () => {
       'Auth',
       'Application',
       'Company',
+      'Dashboard',
       'API token',
       'Health',
     ]);
@@ -244,6 +261,28 @@ describe('Swagger', () => {
     expect(getFields('ApiTokenFirstResponseDto')).toEqual(toFields(apiToken));
     expect(getFields('PageResponseDto')).toEqual(toFields(page));
     expect(token).toBeDefined();
+  });
+
+  it('describes the dashboard with the same fields as the shared types', () => {
+    expect(getFields('DashboardResponseDto')).toEqual(toFields(dashboard));
+    expect(getFields('DashboardStatusResponseDto')).toEqual(toFields(dashboard.statuses[0]));
+    expect(getFields('DashboardFunnelResponseDto')).toEqual(toFields(dashboard.funnel));
+    expect(getFields('DashboardSourceResponseDto')).toEqual(toFields(dashboard.sources[0]));
+    expect(getFields('DashboardRejectReasonResponseDto')).toEqual(
+      toFields(dashboard.rejectReasons[0]),
+    );
+    expect(getFields('DashboardWeekResponseDto')).toEqual(toFields(dashboard.weeks[0]));
+    expect(getFields('DashboardWaitingResponseDto')).toEqual(toFields(dashboard.waiting[0]));
+
+    expect(getResponseSchema('/dashboard', 'get', HttpStatus.OK)).toEqual(
+      toRef('DashboardResponseDto'),
+    );
+    expect(getSchema('DashboardResponseDto').properties?.total.type).toBe('integer');
+    expect(getSchema('DashboardResponseDto').properties?.weeks).toEqual({
+      type: 'array',
+      description: expect.any(String),
+      items: toRef('DashboardWeekResponseDto'),
+    });
   });
 
   it('marks every field of a response as required and nullable ones as nullable', () => {

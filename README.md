@@ -2,15 +2,25 @@
 
 A job application tracker: a list and a kanban board of applications, status history, companies and sources. It is also an MCP server, so an AI assistant can keep the tracker up to date right from a chat.
 
-Live: https://vacancy-tracker.online
+| What       | Where                                                                 |
+| ---------- | --------------------------------------------------------------------- |
+| App        | https://vacancy-tracker.online                                        |
+| API docs   | https://vacancy-tracker.online/api/docs                               |
+| MCP server | `https://vacancy-tracker.online/api/mcp` — [how to connect](#connect) |
 
 ## Stack
 
 - **Frontend:** Angular 22, NgRx, Angular Material, signal forms
-- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, JWT with refresh tokens, personal API tokens
+- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, JWT with refresh tokens, personal API tokens, Swagger (OpenAPI)
 - **AI:** MCP server on `@nestjs/mcp` with Zod schemas, Streamable HTTP
 - **Tooling:** Nx monorepo, Jest, Vitest, ESLint, Prettier
 - **Infrastructure:** Docker, nginx, Let's Encrypt, GitLab CI/CD
+
+## API docs
+
+Interactive documentation of the REST API: https://vacancy-tracker.online/api/docs. The OpenAPI document itself is at `/api/docs/openapi.json`.
+
+To call the protected routes, press **Authorize** and paste an access token from `POST /api/auth/login` or a personal API token.
 
 ## AI assistant (MCP)
 
@@ -58,6 +68,8 @@ npm run start:all
 ```
 
 The web app runs on http://localhost:4203 and proxies `/api` to the API on port 3000.
+
+The API docs are at http://localhost:3000/api/docs.
 
 The MCP server is at http://localhost:3000/api/mcp. Assistants that run in the cloud cannot reach `localhost`, so use a client that runs on your machine, for example Claude Code:
 

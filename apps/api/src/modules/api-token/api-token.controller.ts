@@ -9,17 +9,39 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { API_TAGS } from '../../core/swagger/swagger.const';
 import { ApiTokenDto, ApiTokenFirstDto } from '@vacancy-tracker/core';
+import { ApiError, ApiIdParam, ApiProtected } from '../../core/swagger/swagger.decorator';
 import { CurrentUser, SessionOnly } from '../auth/auth.decorator';
 import { AccessTokenPayload } from '../auth/auth.type';
 import { ApiTokenService } from './api-token.service';
-import { ApiTokenCreateValidatedDto } from './api-token.dto';
+import {
+  ApiTokenCreateValidatedDto,
+  ApiTokenFirstResponse,
+  ApiTokenResponse,
+} from './api-token.dto';
 
+@ApiTags(API_TAGS.apiToken)
+@ApiProtected()
+@ApiError(HttpStatus.FORBIDDEN, 'This action is not available with an API token')
 @SessionOnly()
 @Controller('api-token')
 export class ApiTokenController {
   constructor(private readonly apiTokenService: ApiTokenService) {}
 
+  @ApiOperation({
+    summary: 'Create a personal API token',
+    description: 'The token is returned only in this response.',
+  })
+  @ApiCreatedResponse({ type: ApiTokenFirstResponse })
+  @ApiError(HttpStatus.BAD_REQUEST, 'The request body is invalid')
   @Post()
   create(
     @CurrentUser() user: AccessTokenPayload,
@@ -28,11 +50,17 @@ export class ApiTokenController {
     return this.apiTokenService.create(user.sub, dto);
   }
 
+  @ApiOperation({ summary: 'Get the API tokens of the user' })
+  @ApiOkResponse({ type: [ApiTokenResponse] })
   @Get('list')
   getList(@CurrentUser() user: AccessTokenPayload): Promise<ApiTokenDto[]> {
     return this.apiTokenService.getList(user.sub);
   }
 
+  @ApiOperation({ summary: 'Delete an API token' })
+  @ApiIdParam('API token id')
+  @ApiNoContentResponse({ description: 'The token is deleted and stops working' })
+  @ApiError(HttpStatus.NOT_FOUND, 'API token not found')
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   delete(

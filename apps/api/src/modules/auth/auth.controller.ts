@@ -1,13 +1,22 @@
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { API_TAGS } from '../../core/swagger/swagger.const';
 import { AuthResponseDto } from '@vacancy-tracker/core';
 import type { Request, Response } from 'express';
-import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
+import { ApiError } from '../../core/swagger/swagger.decorator';
+import { REFRESH_COOKIE_NAME, REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
-import { Public } from './auth.decorator';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { Public, UserAgent } from './auth.decorator';
+import { AuthResponse, LoginDto, RegisterDto } from './auth.dto';
 
-const REFRESH_COOKIE_NAME = 'refresh_token';
 const REFRESH_COOKIE_PATH = '/api/auth';
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -15,46 +24,70 @@ const COOKIE_OPTIONS = {
   sameSite: 'strict',
   path: REFRESH_COOKIE_PATH,
 } as const;
+const SESSION_TEXT = `Also sets the httpOnly cookie "${REFRESH_COOKIE_NAME}" with the refresh token.`;
+const INVALID_BODY_TEXT = 'The request body is invalid';
 
+@ApiTags(API_TAGS.auth)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @ApiOperation({ summary: 'Create an account and sign in', description: SESSION_TEXT })
+  @ApiCreatedResponse({ type: AuthResponse })
+  @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
+  @ApiError(HttpStatus.CONFLICT, 'User with this email already exists')
   @Public()
   @Post('register')
   async register(
     @Body() dto: RegisterDto,
-    @Headers('user-agent') userAgent: string | undefined,
+    @UserAgent() userAgent: string | null,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    return this.sendSession(await this.authService.register(dto, userAgent ?? null), response);
+    return this.sendSession(await this.authService.register(dto, userAgent), response);
   }
 
+  @ApiOperation({ summary: 'Sign in', description: SESSION_TEXT })
+  @ApiOkResponse({ type: AuthResponse })
+  @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
+  @ApiError(HttpStatus.UNAUTHORIZED, 'Invalid email or password')
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() dto: LoginDto,
-    @Headers('user-agent') userAgent: string | undefined,
+    @UserAgent() userAgent: string | null,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    return this.sendSession(await this.authService.login(dto, userAgent ?? null), response);
+    return this.sendSession(await this.authService.login(dto, userAgent), response);
   }
 
+  @ApiOperation({
+    summary: 'Get a new access token',
+    description: `Reads the refresh token from the cookie and replaces it with a new one. ${SESSION_TEXT}`,
+  })
+  @ApiCookieAuth()
+  @ApiOkResponse({ type: AuthResponse })
+  @ApiError(HttpStatus.UNAUTHORIZED, 'Refresh token is missing or invalid')
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(
     @Req() request: Request,
-    @Headers('user-agent') userAgent: string | undefined,
+    @UserAgent() userAgent: string | null,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
     return this.sendSession(
-      await this.authService.refresh(this.extractRefreshToken(request), userAgent ?? null),
+      await this.authService.refresh(this.extractRefreshToken(request), userAgent),
       response,
     );
   }
 
+  @ApiOperation({
+    summary: 'Sign out',
+    description: 'Revokes the refresh token from the cookie and clears the cookie.',
+  })
+  @ApiCookieAuth()
+  @ApiNoContentResponse({ description: 'The session is closed' })
   @Public()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)

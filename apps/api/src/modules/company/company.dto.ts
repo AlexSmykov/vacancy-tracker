@@ -20,7 +20,7 @@ export class CompanyValidatedDto implements CompanyRequestDto {
   logoUrl!: string | null;
 }
 
-export class CompanyResponse implements CompanyDto {
+export class CompanyResponseDto implements CompanyDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 

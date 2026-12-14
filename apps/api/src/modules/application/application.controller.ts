@@ -27,12 +27,12 @@ import {
 import { CurrentUser } from '../auth/auth.decorator';
 import { AuthenticatedUser } from '../auth/auth.type';
 import { ApiSearch } from '../../core/search/search.decorator';
-import { SearchDto } from '../../core/search/search.dto';
+import { SearchValidatedDto } from '../../core/search/search.dto';
 import { ApiError, ApiIdParam, ApiProtected } from '../../core/swagger/swagger.decorator';
 import { ApplicationService } from './application.service';
 import {
-  ApplicationFullResponse,
-  ApplicationResponse,
+  ApplicationFullResponseDto,
+  ApplicationResponseDto,
   ApplicationStatusChangeValidatedDto,
   ApplicationValidatedDto,
 } from './application.dto';
@@ -51,13 +51,13 @@ export class ApplicationController {
   @ApiSearch({
     summary: 'Find applications',
     fields: APPLICATION_SEARCH_FIELDS,
-    item: ApplicationResponse,
+    item: ApplicationResponseDto,
   })
   @Post('search')
   @HttpCode(HttpStatus.OK)
   search(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() search: SearchDto,
+    @Body() search: SearchValidatedDto,
   ): Promise<PageDto<ApplicationDto>> {
     return this.applicationService.search(user.sub, search);
   }
@@ -66,7 +66,7 @@ export class ApplicationController {
     summary: 'Add an application',
     description: 'The new application starts in the status "found".',
   })
-  @ApiCreatedResponse({ type: ApplicationResponse })
+  @ApiCreatedResponse({ type: ApplicationResponseDto })
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @ApiError(HttpStatus.NOT_FOUND, 'Company not found')
   @ApiError(HttpStatus.CONFLICT, LINK_EXISTS_TEXT)
@@ -80,7 +80,7 @@ export class ApplicationController {
 
   @ApiOperation({ summary: 'Get an application with its status history' })
   @ApiIdParam(ID_DESCRIPTION)
-  @ApiOkResponse({ type: ApplicationFullResponse })
+  @ApiOkResponse({ type: ApplicationFullResponseDto })
   @ApiError(HttpStatus.NOT_FOUND, NOT_FOUND_TEXT)
   @Get(':id')
   get(
@@ -95,7 +95,7 @@ export class ApplicationController {
     description: 'The status is changed by a separate request.',
   })
   @ApiIdParam(ID_DESCRIPTION)
-  @ApiOkResponse({ type: ApplicationResponse })
+  @ApiOkResponse({ type: ApplicationResponseDto })
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @ApiError(HttpStatus.NOT_FOUND, 'Application or company not found')
   @ApiError(HttpStatus.CONFLICT, LINK_EXISTS_TEXT)
@@ -113,7 +113,7 @@ export class ApplicationController {
     description: 'Adds a record to the status history of the application.',
   })
   @ApiIdParam(ID_DESCRIPTION)
-  @ApiOkResponse({ type: ApplicationResponse })
+  @ApiOkResponse({ type: ApplicationResponseDto })
   @ApiError(
     HttpStatus.BAD_REQUEST,
     'The body is invalid, the status is the same, or the reject reason does not fit the status',

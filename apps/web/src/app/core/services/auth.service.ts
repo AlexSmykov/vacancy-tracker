@@ -1,12 +1,12 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { AuthResponseDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
+import { AuthSessionDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { catchError, map, Observable, of, share, tap } from 'rxjs';
 import { AuthApiService } from '../api/auth/auth-api.service';
 
 @Service({ autoProvided: true })
 export class AuthService {
   readonly #authApi = inject(AuthApiService);
-  readonly #session = signal<AuthResponseDto | null>(null);
+  readonly #session = signal<AuthSessionDto | null>(null);
 
   readonly #refresh$ = this.#authApi.refresh().pipe(
     tap({
@@ -20,15 +20,15 @@ export class AuthService {
   readonly accessToken = computed(() => this.#session()?.accessToken ?? null);
   readonly isAuthenticated = computed(() => this.#session() !== null);
 
-  login(credentials: LoginRequestDto): Observable<AuthResponseDto> {
+  login(credentials: LoginRequestDto): Observable<AuthSessionDto> {
     return this.#authApi.login(credentials).pipe(tap((session) => this.#session.set(session)));
   }
 
-  register(credentials: RegisterRequestDto): Observable<AuthResponseDto> {
+  register(credentials: RegisterRequestDto): Observable<AuthSessionDto> {
     return this.#authApi.register(credentials).pipe(tap((session) => this.#session.set(session)));
   }
 
-  refresh(): Observable<AuthResponseDto> {
+  refresh(): Observable<AuthSessionDto> {
     return this.#refresh$;
   }
 

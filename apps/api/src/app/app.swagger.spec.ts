@@ -5,7 +5,7 @@ import {
   ApiTokenFirstDto,
   APPLICATION_STATUSES,
   ApplicationFullDto,
-  AuthResponseDto,
+  AuthSessionDto,
   EDITOR_TYPES,
   NAME_MAX_LENGTH,
   PageDto,
@@ -85,7 +85,7 @@ const application: ApplicationFullDto = {
   ],
 };
 
-const session: AuthResponseDto = {
+const session: AuthSessionDto = {
   accessToken: 'access-token',
   user: { id: 'user-id', email: 'alex@example.com', firstName: null, lastName: null },
 };
@@ -222,7 +222,7 @@ describe('Swagger', () => {
   });
 
   it('describes the page number and the page size as integers', () => {
-    const pagination = getSchema('PaginationDto');
+    const pagination = getSchema('PaginationValidatedDto');
 
     expect(pagination.properties?.page.type).toBe('integer');
     expect(pagination.properties?.pageSize.type).toBe('integer');
@@ -233,23 +233,23 @@ describe('Swagger', () => {
     const { statusHistory, ...summary } = application;
     const { token, ...savedToken } = apiToken;
 
-    expect(getFields('ApplicationResponse')).toEqual(toFields(summary));
-    expect(getFields('ApplicationFullResponse')).toEqual(toFields(application));
-    expect(getFields('ApplicationStatusResponse')).toEqual(toFields(statusHistory[0]));
-    expect(getFields('CompanyResponse')).toEqual(toFields(application.company));
-    expect(getFields('EditorResponse')).toEqual(toFields(editor));
-    expect(getFields('AuthResponse')).toEqual(toFields(session));
-    expect(getFields('AuthUserResponse')).toEqual(toFields(session.user));
-    expect(getFields('ApiTokenResponse')).toEqual(toFields(savedToken));
-    expect(getFields('ApiTokenFirstResponse')).toEqual(toFields(apiToken));
-    expect(getFields('PageResponse')).toEqual(toFields(page));
+    expect(getFields('ApplicationResponseDto')).toEqual(toFields(summary));
+    expect(getFields('ApplicationFullResponseDto')).toEqual(toFields(application));
+    expect(getFields('ApplicationStatusResponseDto')).toEqual(toFields(statusHistory[0]));
+    expect(getFields('CompanyResponseDto')).toEqual(toFields(application.company));
+    expect(getFields('EditorResponseDto')).toEqual(toFields(editor));
+    expect(getFields('AuthResponseDto')).toEqual(toFields(session));
+    expect(getFields('AuthUserResponseDto')).toEqual(toFields(session.user));
+    expect(getFields('ApiTokenResponseDto')).toEqual(toFields(savedToken));
+    expect(getFields('ApiTokenFirstResponseDto')).toEqual(toFields(apiToken));
+    expect(getFields('PageResponseDto')).toEqual(toFields(page));
     expect(token).toBeDefined();
   });
 
   it('marks every field of a response as required and nullable ones as nullable', () => {
-    const schema = getSchema('ApplicationResponse');
+    const schema = getSchema('ApplicationResponseDto');
 
-    expect(schema.required?.sort()).toEqual(getFields('ApplicationResponse'));
+    expect(schema.required?.sort()).toEqual(getFields('ApplicationResponseDto'));
     expect(schema.properties?.note.nullable).toBe(true);
     expect(schema.properties?.rejectReasonCode.nullable).toBe(true);
     expect(schema.properties?.position.nullable).toBeUndefined();
@@ -257,39 +257,41 @@ describe('Swagger', () => {
 
   it('links responses of routes to their schemas', () => {
     expect(getResponseSchema('/application', 'post', HttpStatus.CREATED)).toEqual(
-      toRef('ApplicationResponse'),
+      toRef('ApplicationResponseDto'),
     );
     expect(getResponseSchema('/application/{id}', 'get', HttpStatus.OK)).toEqual(
-      toRef('ApplicationFullResponse'),
+      toRef('ApplicationFullResponseDto'),
     );
     expect(getResponseSchema('/api-token/list', 'get', HttpStatus.OK)).toEqual({
       type: 'array',
-      items: toRef('ApiTokenResponse'),
+      items: toRef('ApiTokenResponseDto'),
     });
-    expect(getResponseSchema('/auth/login', 'post', HttpStatus.OK)).toEqual(toRef('AuthResponse'));
+    expect(getResponseSchema('/auth/login', 'post', HttpStatus.OK)).toEqual(
+      toRef('AuthResponseDto'),
+    );
     expect(getResponseSchema('/application', 'post', HttpStatus.CONFLICT)).toEqual(
-      toRef('ErrorResponse'),
+      toRef('ErrorResponseDto'),
     );
   });
 
   it('describes a page of a search as the page fields plus the items', () => {
     const schema = getResponseSchema('/application/search', 'post', HttpStatus.OK);
 
-    expect(schema.allOf?.[0]).toEqual(toRef('PageResponse'));
+    expect(schema.allOf?.[0]).toEqual(toRef('PageResponseDto'));
     expect(schema.allOf?.[1].properties?.items).toEqual({
       type: 'array',
-      items: toRef('ApplicationResponse'),
+      items: toRef('ApplicationResponseDto'),
     });
 
     expect(
       getResponseSchema('/company/search', 'post', HttpStatus.OK).allOf?.[1].properties?.items
         .items,
-    ).toEqual(toRef('CompanyResponse'));
+    ).toEqual(toRef('CompanyResponseDto'));
   });
 
   it('takes the limits of request fields from the validation decorators', () => {
     const applicationBody = getSchema('ApplicationValidatedDto');
-    const registerBody = getSchema('RegisterDto');
+    const registerBody = getSchema('RegisterValidatedDto');
 
     expect(applicationBody.properties?.position.maxLength).toBe(TEXT_MAX_LENGTH);
     expect(applicationBody.properties?.sourceCode.enum).toEqual(Object.values(SOURCE_CODES));
@@ -305,11 +307,14 @@ describe('Swagger', () => {
   });
 
   it('describes the search request with nested pagination, sorting and filters', () => {
-    const search = getSchema('SearchDto');
+    const search = getSchema('SearchValidatedDto');
 
     expect(search.required).toEqual(['sorting']);
-    expect(search.properties?.pagination).toEqual(toRef('PaginationDto'));
-    expect(search.properties?.sorting).toEqual(toRef('SortingDto'));
-    expect(search.properties?.filters).toEqual({ type: 'array', items: toRef('FilterDto') });
+    expect(search.properties?.pagination).toEqual(toRef('PaginationValidatedDto'));
+    expect(search.properties?.sorting).toEqual(toRef('SortingValidatedDto'));
+    expect(search.properties?.filters).toEqual({
+      type: 'array',
+      items: toRef('FilterValidatedDto'),
+    });
   });
 });

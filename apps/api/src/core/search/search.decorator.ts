@@ -8,7 +8,7 @@ import {
 } from '@nestjs/swagger';
 import { DEFAULT_PAGE_SIZE, Search, START_PAGE } from '@vacancy-tracker/core';
 import { ApiError } from '../swagger/swagger.decorator';
-import { PageResponse, SearchDto } from './search.dto';
+import { PageResponseDto, SearchValidatedDto } from './search.dto';
 
 type ApiSearchOptions = {
   summary: string;
@@ -26,11 +26,11 @@ function toExample(fields: string[]): Search {
 
 export const ApiPageResponse = (item: Type<unknown>) =>
   applyDecorators(
-    ApiExtraModels(PageResponse, item),
+    ApiExtraModels(PageResponseDto, item),
     ApiOkResponse({
       schema: {
         allOf: [
-          { $ref: getSchemaPath(PageResponse) },
+          { $ref: getSchemaPath(PageResponseDto) },
           {
             type: 'object',
             required: ['items'],
@@ -47,7 +47,7 @@ export const ApiSearch = ({ summary, fields, item }: ApiSearchOptions) =>
       summary,
       description: `Sorting and filters accept the fields: ${fields.join(', ')}.`,
     }),
-    ApiBody({ type: SearchDto, examples: { default: { value: toExample(fields) } } }),
+    ApiBody({ type: SearchValidatedDto, examples: { default: { value: toExample(fields) } } }),
     ApiPageResponse(item),
     ApiError(HttpStatus.BAD_REQUEST, 'The search is invalid or uses an unknown field'),
   );

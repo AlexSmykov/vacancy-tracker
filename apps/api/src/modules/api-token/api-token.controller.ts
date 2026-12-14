@@ -24,8 +24,8 @@ import { AccessTokenPayload } from '../auth/auth.type';
 import { ApiTokenService } from './api-token.service';
 import {
   ApiTokenCreateValidatedDto,
-  ApiTokenFirstResponse,
-  ApiTokenResponse,
+  ApiTokenFirstResponseDto,
+  ApiTokenResponseDto,
 } from './api-token.dto';
 
 @ApiTags(API_TAGS.apiToken)
@@ -40,7 +40,7 @@ export class ApiTokenController {
     summary: 'Create a personal API token',
     description: 'The token is returned only in this response.',
   })
-  @ApiCreatedResponse({ type: ApiTokenFirstResponse })
+  @ApiCreatedResponse({ type: ApiTokenFirstResponseDto })
   @ApiError(HttpStatus.BAD_REQUEST, 'The request body is invalid')
   @Post()
   create(
@@ -51,7 +51,7 @@ export class ApiTokenController {
   }
 
   @ApiOperation({ summary: 'Get the API tokens of the user' })
-  @ApiOkResponse({ type: [ApiTokenResponse] })
+  @ApiOkResponse({ type: [ApiTokenResponseDto] })
   @Get('list')
   getList(@CurrentUser() user: AccessTokenPayload): Promise<ApiTokenDto[]> {
     return this.apiTokenService.getList(user.sub);

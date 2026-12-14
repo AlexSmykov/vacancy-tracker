@@ -17,7 +17,7 @@ export type RegisterRequestDto = {
   password: string;
 };
 
-export type AuthResponseDto = {
+export type AuthSessionDto = {
   accessToken: string;
   user: AuthUserDto;
 };

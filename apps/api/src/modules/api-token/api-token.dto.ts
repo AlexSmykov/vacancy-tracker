@@ -12,7 +12,7 @@ export class ApiTokenCreateValidatedDto implements ApiTokenCreateDto {
   name!: string;
 }
 
-export class ApiTokenResponse implements ApiTokenDto {
+export class ApiTokenResponseDto implements ApiTokenDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -26,7 +26,7 @@ export class ApiTokenResponse implements ApiTokenDto {
   createdAt!: number;
 }
 
-export class ApiTokenFirstResponse extends ApiTokenResponse implements ApiTokenFirstDto {
+export class ApiTokenFirstResponseDto extends ApiTokenResponseDto implements ApiTokenFirstDto {
   @ApiProperty({
     description: 'The token itself. It is returned only here, the server keeps just its hash',
     example: 'vt_…',

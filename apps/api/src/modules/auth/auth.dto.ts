@@ -1,5 +1,5 @@
 import {
-  AuthResponseDto,
+  AuthSessionDto,
   AuthUserDto,
   LoginRequestDto,
   PASSWORD_MAX_LENGTH,
@@ -12,7 +12,7 @@ import { Email, PersonName, Trim } from '../../core/validation/validation.decora
 
 const PASSWORD_EXAMPLE = 'correct-horse-battery';
 
-export class RegisterDto implements RegisterRequestDto {
+export class RegisterValidatedDto implements RegisterRequestDto {
   @ApiProperty({ example: 'Alex' })
   @Trim()
   @PersonName()
@@ -37,7 +37,7 @@ export class RegisterDto implements RegisterRequestDto {
   password!: string;
 }
 
-export class LoginDto implements LoginRequestDto {
+export class LoginValidatedDto implements LoginRequestDto {
   @Email()
   email!: string;
 
@@ -46,7 +46,7 @@ export class LoginDto implements LoginRequestDto {
   password!: string;
 }
 
-export class AuthUserResponse implements AuthUserDto {
+export class AuthUserResponseDto implements AuthUserDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -60,10 +60,10 @@ export class AuthUserResponse implements AuthUserDto {
   lastName!: string | null;
 }
 
-export class AuthResponse implements AuthResponseDto {
+export class AuthResponseDto implements AuthSessionDto {
   @ApiProperty({ description: 'JWT for the Authorization header, lives 15 minutes' })
   accessToken!: string;
 
-  @ApiProperty({ type: AuthUserResponse })
-  user!: AuthUserResponse;
+  @ApiProperty({ type: AuthUserResponseDto })
+  user!: AuthUserResponseDto;
 }

@@ -6,12 +6,12 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { AuthResponseDto } from '@vacancy-tracker/core';
+import { AuthSessionDto } from '@vacancy-tracker/core';
 import LoginComponent from './login.component';
 
 const credentials = { email: 'user@example.com', password: 'secret-password' };
 
-const session: AuthResponseDto = {
+const session: AuthSessionDto = {
   accessToken: 'token-1',
   user: { id: 'user-1', email: 'user@example.com', firstName: null, lastName: null },
 };

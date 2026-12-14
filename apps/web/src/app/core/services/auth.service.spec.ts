@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AuthResponseDto } from '@vacancy-tracker/core';
+import { AuthSessionDto } from '@vacancy-tracker/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 
 const credentials = { email: 'user@example.com', password: 'secret-password' };
 const registration = { firstName: 'Ada', lastName: 'Lovelace', ...credentials };
 
-const session: AuthResponseDto = {
+const session: AuthSessionDto = {
   accessToken: 'token-1',
   user: { id: 'user-1', email: 'user@example.com', firstName: null, lastName: null },
 };

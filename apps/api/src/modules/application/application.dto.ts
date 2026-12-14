@@ -1,7 +1,7 @@
-import { EditorResponse } from '../../core/editor/editor.dto';
+import { EditorResponseDto } from '../../core/editor/editor.dto';
 import { ApiTimestamp } from '../../core/swagger/swagger.decorator';
 import { CatalogCode, Text } from '../../core/validation/validation.decorator';
-import { CompanyResponse } from '../company/company.dto';
+import { CompanyResponseDto } from '../company/company.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsUrl, IsUUID } from 'class-validator';
 import {
@@ -85,21 +85,21 @@ export class ApplicationStatusChangeValidatedDto implements ApplicationStatusCha
   comment!: string | null;
 }
 
-export class ApplicationStatusResponse implements ApplicationStatusDto {
+export class ApplicationStatusResponseDto implements ApplicationStatusDto {
   @ApiProperty({ enum: Object.values(APPLICATION_STATUSES) })
   status!: ApplicationStatus;
 
   @ApiTimestamp()
   editedAt!: number;
 
-  @ApiProperty({ type: EditorResponse })
-  editedBy!: EditorResponse;
+  @ApiProperty({ type: EditorResponseDto })
+  editedBy!: EditorResponseDto;
 
   @ApiProperty({ type: String, nullable: true, example: 'Sent the resume' })
   comment!: string | null;
 }
 
-export class ApplicationResponse implements ApplicationDto {
+export class ApplicationResponseDto implements ApplicationDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
@@ -123,8 +123,8 @@ export class ApplicationResponse implements ApplicationDto {
   @ApiProperty({ type: String, nullable: true, example: 'Remote, B2B contract' })
   note!: string | null;
 
-  @ApiProperty({ type: CompanyResponse })
-  company!: CompanyResponse;
+  @ApiProperty({ type: CompanyResponseDto })
+  company!: CompanyResponseDto;
 
   @ApiProperty({ enum: Object.values(SOURCE_CODES) })
   sourceCode!: Source;
@@ -135,8 +135,8 @@ export class ApplicationResponse implements ApplicationDto {
   @ApiTimestamp()
   updatedAt!: number;
 
-  @ApiProperty({ type: EditorResponse, description: 'Who made the last change' })
-  editedBy!: EditorResponse;
+  @ApiProperty({ type: EditorResponseDto, description: 'Who made the last change' })
+  editedBy!: EditorResponseDto;
 
   @ApiProperty({
     enum: Object.values(REJECT_REASON_CODES),
@@ -150,7 +150,10 @@ export class ApplicationResponse implements ApplicationDto {
   rejectComment!: string | null;
 }
 
-export class ApplicationFullResponse extends ApplicationResponse implements ApplicationFullDto {
-  @ApiProperty({ type: [ApplicationStatusResponse] })
-  statusHistory!: ApplicationStatusResponse[];
+export class ApplicationFullResponseDto
+  extends ApplicationResponseDto
+  implements ApplicationFullDto
+{
+  @ApiProperty({ type: [ApplicationStatusResponseDto] })
+  statusHistory!: ApplicationStatusResponseDto[];
 }

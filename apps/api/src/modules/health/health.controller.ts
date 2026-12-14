@@ -9,7 +9,7 @@ import { API_TAGS } from '../../core/swagger/swagger.const';
 import { HealthStatusType } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Public } from '../auth/auth.decorator';
-import { HealthStatusResponse } from './health.dto';
+import { HealthStatusResponseDto } from './health.dto';
 
 @ApiTags(API_TAGS.health)
 @Controller('health')
@@ -17,9 +17,9 @@ export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
   @ApiOperation({ summary: 'Check that the API reaches the database' })
-  @ApiOkResponse({ type: HealthStatusResponse })
+  @ApiOkResponse({ type: HealthStatusResponseDto })
   @ApiServiceUnavailableResponse({
-    type: HealthStatusResponse,
+    type: HealthStatusResponseDto,
     description: 'The database does not respond',
   })
   @Public()

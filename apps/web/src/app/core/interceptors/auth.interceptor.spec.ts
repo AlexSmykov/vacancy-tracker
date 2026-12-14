@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AuthResponseDto } from '@vacancy-tracker/core';
+import { AuthSessionDto } from '@vacancy-tracker/core';
 import { firstValueFrom } from 'rxjs';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from '../services/auth.service';
 
 const unauthorized = { status: 401, statusText: 'Unauthorized' };
 
-function createSession(accessToken: string): AuthResponseDto {
+function createSession(accessToken: string): AuthSessionDto {
   return {
     accessToken,
     user: { id: 'user-1', email: 'user@example.com', firstName: null, lastName: null },

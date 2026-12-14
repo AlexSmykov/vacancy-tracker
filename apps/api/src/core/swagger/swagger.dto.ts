@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-export class ErrorResponse {
+export class ErrorResponseDto {
   @ApiProperty({ example: HttpStatus.BAD_REQUEST })
   statusCode!: number;
 

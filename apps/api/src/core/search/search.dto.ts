@@ -29,7 +29,7 @@ import { Nested } from '../validation/validation.decorator';
 
 const RANGE_BOUND_SCHEMA = [{ type: 'number' }, { type: 'string' }];
 
-export class PaginationDto implements Pagination {
+export class PaginationValidatedDto implements Pagination {
   @ApiPropertyOptional({ type: 'integer', minimum: START_PAGE, default: START_PAGE })
   @IsInt()
   @Min(START_PAGE)
@@ -47,7 +47,7 @@ export class PaginationDto implements Pagination {
   pageSize = DEFAULT_PAGE_SIZE;
 }
 
-export class SortingDto implements Sorting {
+export class SortingValidatedDto implements Sorting {
   @ApiProperty()
   @IsString()
   sortBy!: string;
@@ -57,7 +57,7 @@ export class SortingDto implements Sorting {
   sortOrder!: SortOrder;
 }
 
-export class FilterDto {
+export class FilterValidatedDto {
   @ApiProperty()
   @IsString()
   field!: string;
@@ -88,22 +88,22 @@ export class FilterDto {
   to?: number | string;
 }
 
-export class SearchDto implements Search {
+export class SearchValidatedDto implements Search {
   @ApiPropertyOptional()
-  @Nested(() => PaginationDto)
-  pagination = new PaginationDto();
+  @Nested(() => PaginationValidatedDto)
+  pagination = new PaginationValidatedDto();
 
-  @Nested(() => SortingDto)
-  sorting!: SortingDto;
+  @Nested(() => SortingValidatedDto)
+  sorting!: SortingValidatedDto;
 
-  @ApiPropertyOptional({ type: [FilterDto] })
+  @ApiPropertyOptional({ type: [FilterValidatedDto] })
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => FilterDto)
+  @Type(() => FilterValidatedDto)
   filters: SearchFilter[] = [];
 }
 
-export class PageResponse implements Omit<PageDto<unknown>, 'items'> {
+export class PageResponseDto implements Omit<PageDto<unknown>, 'items'> {
   @ApiProperty({ description: 'How many items match the search in total', example: 1 })
   total!: number;
 

@@ -6,12 +6,12 @@ import {
   ApiPropertyOptions,
   ApiResponse,
 } from '@nestjs/swagger';
-import { ErrorResponse } from './swagger.dto';
+import { ErrorResponseDto } from './swagger.dto';
 
 const TIMESTAMP_EXAMPLE = Date.UTC(2026, 11, 14, 10);
 
 export const ApiError = (status: HttpStatus, description: string) =>
-  ApiResponse({ status, description, type: ErrorResponse });
+  ApiResponse({ status, description, type: ErrorResponseDto });
 
 export const ApiProtected = () =>
   applyDecorators(

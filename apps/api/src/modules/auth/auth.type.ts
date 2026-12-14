@@ -1,4 +1,4 @@
-import { AuthResponseDto, EditorDto } from '@vacancy-tracker/core';
+import { AuthSessionDto, EditorDto } from '@vacancy-tracker/core';
 import type { Request } from 'express';
 
 export type AccessTokenPayload = {
@@ -10,7 +10,7 @@ export type AuthenticatedUser = AccessTokenPayload & {
   editor: EditorDto;
 };
 
-export type AuthResult = AuthResponseDto & {
+export type AuthResult = AuthSessionDto & {
   refreshToken: string;
 };
 

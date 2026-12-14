@@ -8,14 +8,14 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { API_TAGS } from '../../core/swagger/swagger.const';
-import { AuthResponseDto } from '@vacancy-tracker/core';
+import { AuthSessionDto } from '@vacancy-tracker/core';
 import type { Request, Response } from 'express';
 import { ApiError } from '../../core/swagger/swagger.decorator';
 import { REFRESH_COOKIE_NAME, REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
 import { Public, UserAgent } from './auth.decorator';
-import { AuthResponse, LoginDto, RegisterDto } from './auth.dto';
+import { AuthResponseDto, LoginValidatedDto, RegisterValidatedDto } from './auth.dto';
 
 const REFRESH_COOKIE_PATH = '/api/auth';
 const COOKIE_OPTIONS = {
@@ -33,31 +33,31 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @ApiOperation({ summary: 'Create an account and sign in', description: SESSION_TEXT })
-  @ApiCreatedResponse({ type: AuthResponse })
+  @ApiCreatedResponse({ type: AuthResponseDto })
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @ApiError(HttpStatus.CONFLICT, 'User with this email already exists')
   @Public()
   @Post('register')
   async register(
-    @Body() dto: RegisterDto,
+    @Body() dto: RegisterValidatedDto,
     @UserAgent() userAgent: string | null,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<AuthResponseDto> {
+  ): Promise<AuthSessionDto> {
     return this.sendSession(await this.authService.register(dto, userAgent), response);
   }
 
   @ApiOperation({ summary: 'Sign in', description: SESSION_TEXT })
-  @ApiOkResponse({ type: AuthResponse })
+  @ApiOkResponse({ type: AuthResponseDto })
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @ApiError(HttpStatus.UNAUTHORIZED, 'Invalid email or password')
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body() dto: LoginDto,
+    @Body() dto: LoginValidatedDto,
     @UserAgent() userAgent: string | null,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<AuthResponseDto> {
+  ): Promise<AuthSessionDto> {
     return this.sendSession(await this.authService.login(dto, userAgent), response);
   }
 
@@ -66,7 +66,7 @@ export class AuthController {
     description: `Reads the refresh token from the cookie and replaces it with a new one. ${SESSION_TEXT}`,
   })
   @ApiCookieAuth()
-  @ApiOkResponse({ type: AuthResponse })
+  @ApiOkResponse({ type: AuthResponseDto })
   @ApiError(HttpStatus.UNAUTHORIZED, 'Refresh token is missing or invalid')
   @Public()
   @Post('refresh')
@@ -75,7 +75,7 @@ export class AuthController {
     @Req() request: Request,
     @UserAgent() userAgent: string | null,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<AuthResponseDto> {
+  ): Promise<AuthSessionDto> {
     return this.sendSession(
       await this.authService.refresh(this.extractRefreshToken(request), userAgent),
       response,
@@ -105,7 +105,7 @@ export class AuthController {
     return typeof refreshToken === 'string' ? refreshToken : null;
   }
 
-  private sendSession(result: AuthResult, response: Response): AuthResponseDto {
+  private sendSession(result: AuthResult, response: Response): AuthSessionDto {
     const { refreshToken, ...session } = result;
 
     response.cookie(REFRESH_COOKIE_NAME, refreshToken, {

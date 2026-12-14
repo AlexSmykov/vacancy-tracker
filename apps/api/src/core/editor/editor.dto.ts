@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { EDITOR_TYPES, EditorDto, EditorType } from '@vacancy-tracker/core';
 
-export class EditorResponse implements EditorDto {
+export class EditorResponseDto implements EditorDto {
   @ApiProperty({ enum: Object.values(EDITOR_TYPES) })
   type!: EditorType;
 

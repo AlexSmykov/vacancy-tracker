@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { AuthResponseDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
+import { AuthSessionDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
 import { Observable } from 'rxjs';
 import { SKIP_ERROR_NOTIFICATION } from '../../constants/http-context.const';
 
@@ -8,16 +8,16 @@ import { SKIP_ERROR_NOTIFICATION } from '../../constants/http-context.const';
 export class AuthApiService {
   readonly #httpClient = inject(HttpClient);
 
-  register(body: RegisterRequestDto): Observable<AuthResponseDto> {
-    return this.#httpClient.post<AuthResponseDto>('/api/auth/register', body);
+  register(body: RegisterRequestDto): Observable<AuthSessionDto> {
+    return this.#httpClient.post<AuthSessionDto>('/api/auth/register', body);
   }
 
-  login(body: LoginRequestDto): Observable<AuthResponseDto> {
-    return this.#httpClient.post<AuthResponseDto>('/api/auth/login', body);
+  login(body: LoginRequestDto): Observable<AuthSessionDto> {
+    return this.#httpClient.post<AuthSessionDto>('/api/auth/login', body);
   }
 
-  refresh(): Observable<AuthResponseDto> {
-    return this.#httpClient.post<AuthResponseDto>('/api/auth/refresh', null, {
+  refresh(): Observable<AuthSessionDto> {
+    return this.#httpClient.post<AuthSessionDto>('/api/auth/refresh', null, {
       context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
     });
   }

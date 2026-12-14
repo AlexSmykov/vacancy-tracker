@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, linkedSignal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  ElementRef,
+  inject,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -48,6 +55,8 @@ export default class ApiTokenListComponent {
   readonly createdToken = this.#store.selectSignal(apiTokenListFeature.selectCreatedToken);
   readonly loading = this.#store.selectSignal(apiTokenListFeature.selectLoading);
 
+  readonly createdSection = viewChild<ElementRef<HTMLElement>>('createdSection');
+
   readonly isTokenVisible = linkedSignal({
     source: this.createdToken,
     computation: () => false,
@@ -55,6 +64,15 @@ export default class ApiTokenListComponent {
 
   constructor() {
     this.#store.dispatch(ApiTokenListPageActions.opened());
+
+    afterRenderEffect(() => {
+      if (this.createdToken()) {
+        this.createdSection()?.nativeElement.scrollIntoView({
+          block: 'nearest',
+          behavior: 'smooth',
+        });
+      }
+    });
   }
 
   create(): void {

@@ -35,6 +35,7 @@ const state: ApiTokenListState = {
 describe('ApiTokenListComponent', () => {
   const clipboardMock = { copy: vi.fn() };
   const notificationServiceMock = { showSuccess: vi.fn(), showError: vi.fn() };
+  const scrollIntoViewMock = vi.fn();
   let fixture: ComponentFixture<ApiTokenListComponent>;
   let loader: HarnessLoader;
   let store: MockStore;
@@ -74,6 +75,8 @@ describe('ApiTokenListComponent', () => {
     clipboardMock.copy.mockReset().mockReturnValue(true);
     notificationServiceMock.showSuccess.mockReset();
     notificationServiceMock.showError.mockReset();
+    scrollIntoViewMock.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoViewMock;
 
     await TestBed.configureTestingModule({
       imports: [ApiTokenListComponent],
@@ -130,6 +133,33 @@ describe('ApiTokenListComponent', () => {
 
   it('does not show the token value until a token is created', () => {
     expect(getElement().querySelector('.created')).toBeNull();
+  });
+
+  it('puts the created token between the guide and the table', async () => {
+    await setState({ createdToken });
+
+    const blocks = Array.from(getElement().querySelectorAll(':scope > .content > *'), (block) =>
+      block.tagName.toLowerCase(),
+    );
+
+    expect(blocks).toEqual(['vt-api-token-mcp-guide', 'section', 'div']);
+  });
+
+  it('scrolls to the created token so that it is not missed', async () => {
+    expect(scrollIntoViewMock).not.toHaveBeenCalled();
+
+    await setState({ createdToken });
+
+    expect(scrollIntoViewMock.mock.contexts[0]).toBe(getElement().querySelector('.created'));
+  });
+
+  it('scrolls again when another token is created', async () => {
+    await setState({ createdToken });
+    scrollIntoViewMock.mockClear();
+
+    await setState({ createdToken: { ...createdToken, id: 'api-token-3', token: 'vt_other' } });
+
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
   });
 
   it('hides the value of the created token behind the mask', async () => {

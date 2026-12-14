@@ -1,15 +1,48 @@
 # Vacancy Tracker
 
-A job application tracker: a list and a kanban board of applications, status history, companies and sources.
+A job application tracker: a list and a kanban board of applications, status history, companies and sources. It is also an MCP server, so an AI assistant can keep the tracker up to date right from a chat.
 
 Live: https://vacancy-tracker.online
 
 ## Stack
 
 - **Frontend:** Angular 22, NgRx, Angular Material, signal forms
-- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, JWT with refresh tokens
+- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, JWT with refresh tokens, personal API tokens
+- **AI:** MCP server on `@nestjs/mcp` with Zod schemas, Streamable HTTP
 - **Tooling:** Nx monorepo, Jest, Vitest, ESLint, Prettier
 - **Infrastructure:** Docker, nginx, Let's Encrypt, GitLab CI/CD
+
+## AI assistant (MCP)
+
+The API is also an [MCP](https://modelcontextprotocol.io) server. An assistant that supports MCP, Claude for example, can find, add and update applications without opening the site: “Add this vacancy and mark it as applied”.
+
+### Connect
+
+1. Open **API tokens** in the app, create a token and copy it. It is shown only once.
+2. In the settings of the assistant, add a custom connector (an MCP server) with the address `https://vacancy-tracker.online/api/mcp`.
+3. As the sign-in method, choose an API key sent as a Bearer token, and paste the token.
+
+Any other client works the same way: Streamable HTTP at that address with the header `Authorization: Bearer <token>`.
+
+### Tools
+
+| Tool                      | What it does                                                               |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `searchCompanies`         | Finds companies by a part of the name                                      |
+| `createCompany`           | Adds a company                                                             |
+| `searchApplications`      | Finds applications by job title, company, statuses and dates, page by page |
+| `createApplication`       | Adds an application                                                        |
+| `getApplication`          | Returns an application with its status history                             |
+| `updateApplication`       | Changes the data of an application                                         |
+| `changeApplicationStatus` | Moves an application to another status and adds a record to its history    |
+| `deleteApplication`       | Deletes an application                                                     |
+
+### How it is built
+
+- **Same rules as the site.** The tools call the same services as the REST controllers, and the tools that change data validate their input with the same classes, so an assistant cannot save anything the forms would reject.
+- **One guard for both.** A request to `/api/mcp` passes the same guard as the rest of the API. It accepts a personal API token, and a token sees only the data of its owner.
+- **Only a hash of a token is stored.** The database keeps a SHA-256 hash, and the token itself is shown once, right after it is created. Tokens are managed only from a signed-in session, so a token cannot create or delete tokens.
+- **Every change has an author.** The application and each record of its status history remember who made the change, the user or a token with its name. The application page shows it as `via API token "Claude"`.
 
 ## Local development
 
@@ -25,6 +58,12 @@ npm run start:all
 ```
 
 The web app runs on http://localhost:4203 and proxies `/api` to the API on port 3000.
+
+The MCP server is at http://localhost:3000/api/mcp. Assistants that run in the cloud cannot reach `localhost`, so use a client that runs on your machine, for example Claude Code:
+
+```bash
+claude mcp add --transport http vacancy-tracker http://localhost:3000/api/mcp --header "Authorization: Bearer <token>"
+```
 
 Run all checks the same way CI does:
 

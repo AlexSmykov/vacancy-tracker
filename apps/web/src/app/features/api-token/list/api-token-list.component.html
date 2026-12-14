@@ -12,8 +12,10 @@
 </vt-page-header>
 
 <div class="content">
+  <vt-api-token-mcp-guide />
+
   @if (createdToken(); as created) {
-    <section class="created" aria-live="polite">
+    <section #createdSection class="created" aria-live="polite">
       <div class="created-heading">
         <mat-icon class="created-icon">key</mat-icon>
 
@@ -41,8 +43,6 @@
       </vt-copy-field>
     </section>
   }
-
-  <vt-api-token-mcp-guide />
 
   <div class="table-container">
     @if (loading()) {

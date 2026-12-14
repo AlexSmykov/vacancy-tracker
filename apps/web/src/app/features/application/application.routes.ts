@@ -11,10 +11,8 @@ import {
 import { applicationFormFeature } from './form/store/application-form.reducer';
 import {
   createApplicationForm,
-  deleteApplicationForm,
   loadApplicationForm,
   navigateAfterApplicationCreated,
-  navigateAfterApplicationDeleted,
   notifyAfterApplicationUpdated,
   updateApplicationForm,
 } from './form/store/application-form.effects';
@@ -25,6 +23,8 @@ import {
 import { applicationBoardFeature } from './board/store/application-board.reducer';
 import {
   changeApplicationDetailsStatus,
+  deleteApplicationDetails,
+  leaveAfterApplicationDeleted,
   loadApplicationDetails,
   notifyAfterApplicationStatusChanged,
 } from './details/store/application-details.effects';
@@ -66,8 +66,6 @@ const applicationRoutes: Route[] = [
       provideEffects({
         loadApplicationForm,
         updateApplicationForm,
-        deleteApplicationForm,
-        applicationDeleted: navigateAfterApplicationDeleted,
         applicationUpdated: notifyAfterApplicationUpdated,
       }),
     ],
@@ -81,7 +79,9 @@ const applicationRoutes: Route[] = [
       provideEffects({
         loadApplicationDetails,
         changeApplicationDetailsStatus,
+        deleteApplicationDetails,
         applicationStatusChanged: notifyAfterApplicationStatusChanged,
+        applicationDeleted: leaveAfterApplicationDeleted,
       }),
     ],
     loadComponent: () => import('./details/application-details.component'),

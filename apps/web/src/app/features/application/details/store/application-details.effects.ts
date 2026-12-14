@@ -1,8 +1,10 @@
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, of, switchMap, tap } from 'rxjs';
 import { ApplicationApiService } from '../../../../core/api/application/application-api.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { APPLICATION_ROUTE_PATHS, getApplicationRouteLink } from '../../application.link';
 import {
   ApplicationDetailsApiActions,
   ApplicationDetailsPageActions,
@@ -38,6 +40,36 @@ export const changeApplicationDetailsStatus = createEffect(
       ),
     ),
   { functional: true },
+);
+
+export const deleteApplicationDetails = createEffect(
+  (actions$ = inject(Actions), applicationApiService = inject(ApplicationApiService)) =>
+    actions$.pipe(
+      ofType(ApplicationDetailsPageActions.deleteConfirmed),
+      exhaustMap(({ id }) =>
+        applicationApiService.delete(id).pipe(
+          map(() => ApplicationDetailsApiActions.deleteSuccess()),
+          catchError(() => of(ApplicationDetailsApiActions.deleteFailure())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const leaveAfterApplicationDeleted = createEffect(
+  (
+    actions$ = inject(Actions),
+    router = inject(Router),
+    notificationService = inject(NotificationService),
+  ) =>
+    actions$.pipe(
+      ofType(ApplicationDetailsApiActions.deleteSuccess),
+      tap(() => {
+        notificationService.showSuccess('Application deleted');
+        void router.navigate(getApplicationRouteLink(APPLICATION_ROUTE_PATHS.list));
+      }),
+    ),
+  { functional: true, dispatch: false },
 );
 
 export const notifyAfterApplicationStatusChanged = createEffect(

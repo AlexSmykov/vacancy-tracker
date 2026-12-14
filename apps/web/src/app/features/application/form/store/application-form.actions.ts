@@ -8,7 +8,6 @@ export const ApplicationFormActions = createActionGroup({
     opened: props<{ id: string | null }>(),
     createClicked: props<{ application: ApplicationForm }>(),
     updateClicked: props<{ id: string; application: ApplicationForm }>(),
-    deleteClicked: props<{ id: string }>(),
   },
 });
 
@@ -18,7 +17,6 @@ export const ApplicationFormApiActions = createActionGroup({
     loaded: props<{ application: ApplicationDto }>(),
     created: props<{ id: string }>(),
     updated: emptyProps(),
-    deleted: emptyProps(),
     requestFailure: emptyProps(),
   },
 });

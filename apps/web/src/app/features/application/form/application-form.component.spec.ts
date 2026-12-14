@@ -113,7 +113,6 @@ describe('ApplicationFormComponent', () => {
       expect(store.dispatch).toHaveBeenCalledWith(ApplicationFormActions.opened({ id: null }));
       expect(getElement().querySelector('h1')?.textContent?.trim()).toBe('New application');
       expect(getFieldValues()).toEqual(['', '', '', '', '']);
-      expect(getButton('Delete')).toBeUndefined();
     });
 
     it('links back to the list', () => {
@@ -212,37 +211,10 @@ describe('ApplicationFormComponent', () => {
       );
     });
 
-    it('deletes the application after confirmation', async () => {
+    it('leaves the deletion to the page of the application', async () => {
       await setState({ application });
 
-      getButton('Delete')?.click();
-      await fixture.whenStable();
-
-      expect(document.querySelector('mat-dialog-container h2')?.textContent).toBe(
-        'Delete application?',
-      );
-
-      Array.from(document.querySelectorAll<HTMLButtonElement>('mat-dialog-container button'))
-        .find((button) => button.textContent?.trim() === 'Delete')
-        ?.click();
-
-      await vi.waitFor(() =>
-        expect(store.dispatch).toHaveBeenLastCalledWith(
-          ApplicationFormActions.deleteClicked({ id: APPLICATION_ID }),
-        ),
-      );
-    });
-
-    it('keeps the application when the deletion is cancelled', async () => {
-      await setState({ application });
-
-      getButton('Delete')?.click();
-      await fixture.whenStable();
-
-      getButton('Cancel')?.click();
-      await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).toBeNull());
-
-      expect(store.dispatch).toHaveBeenCalledTimes(1);
+      expect(getButton('Delete')).toBeUndefined();
     });
 
     it('says that the application is not found when nothing is loaded', () => {

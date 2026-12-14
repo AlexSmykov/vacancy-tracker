@@ -1,7 +1,6 @@
 import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Store } from '@ngrx/store';
 import {
@@ -9,8 +8,6 @@ import {
   applyTextRules,
   applyUrlRules,
 } from '../../../core/utils/form-rules.utils';
-import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.type';
 import { FormComponent } from '../../../shared/components/forms/form/form.component';
 import { FormSelectFieldComponent } from '../../../shared/components/forms/controls/select-field/form-select-field.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
@@ -25,12 +22,6 @@ import { toApplicationForm, toApplicationFormDraft } from './application-form.ut
 import { CompanyFieldComponent } from './company-field/company-field.component';
 import { ApplicationFormActions } from './store/application-form.actions';
 import { applicationFormFeature } from './store/application-form.reducer';
-
-const DELETE_DIALOG_DATA: ConfirmDialogData = {
-  title: 'Delete application?',
-  message: 'The application and its history will be removed for good.',
-  confirmLabel: 'Delete',
-};
 
 @Component({
   selector: 'vt-application-form',
@@ -48,7 +39,6 @@ const DELETE_DIALOG_DATA: ConfirmDialogData = {
 })
 export default class ApplicationFormComponent {
   readonly #store = inject(Store);
-  readonly #dialog = inject(MatDialog);
 
   readonly applicationId = input<string>();
 
@@ -90,25 +80,6 @@ export default class ApplicationFormComponent {
 
       untracked(() => this.#store.dispatch(ApplicationFormActions.opened({ id })));
     });
-  }
-
-  confirmDelete(): void {
-    const id = this.applicationId();
-
-    if (!id) {
-      return;
-    }
-
-    this.#dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: DELETE_DIALOG_DATA,
-      })
-      .afterClosed()
-      .subscribe((isConfirmed) => {
-        if (isConfirmed) {
-          this.#store.dispatch(ApplicationFormActions.deleteClicked({ id }));
-        }
-      });
   }
 
   #save(): void {

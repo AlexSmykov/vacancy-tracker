@@ -232,6 +232,56 @@ describe('ApplicationDetailsComponent', () => {
     expect(store.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it('puts the deletion next to the editing', async () => {
+    await setState({ application });
+
+    const actions = Array.from(getElement().querySelectorAll('[vtPageHeaderActions]'), (action) =>
+      action.textContent?.trim(),
+    );
+
+    expect(actions).toEqual(['Delete', 'Edit', 'Change status']);
+  });
+
+  it('asks before deleting and deletes the application after confirmation', async () => {
+    await setState({ application });
+
+    getButton('Delete')?.click();
+    await fixture.whenStable();
+
+    expect(document.querySelector('mat-dialog-container h2')?.textContent).toBe(
+      'Delete application?',
+    );
+    expect(store.dispatch).toHaveBeenCalledTimes(1);
+
+    Array.from(document.querySelectorAll<HTMLButtonElement>('mat-dialog-container button'))
+      .find((button) => button.textContent?.trim() === 'Delete')
+      ?.click();
+
+    await vi.waitFor(() =>
+      expect(store.dispatch).toHaveBeenLastCalledWith(
+        ApplicationDetailsPageActions.deleteConfirmed({ id: APPLICATION_ID }),
+      ),
+    );
+  });
+
+  it('keeps the application when the deletion is cancelled', async () => {
+    await setState({ application });
+
+    getButton('Delete')?.click();
+    await fixture.whenStable();
+
+    getButton('Cancel')?.click();
+    await vi.waitFor(() => expect(document.querySelector('mat-dialog-container')).toBeNull());
+
+    expect(store.dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not let delete while a request is in progress', async () => {
+    await setState({ application, loading: true });
+
+    expect(getButton('Delete')?.disabled).toBe(true);
+  });
+
   it('says that the application is not found when nothing is loaded', () => {
     expect(getText('.missing')).toContain('Application not found');
     expect(getElement().querySelector('.missing .back')?.getAttribute('href')).toBe(

@@ -15,6 +15,17 @@
       <vt-application-status-chip [status]="application.status" />
     </div>
 
+    <button
+      vtPageHeaderActions
+      class="delete"
+      matButton
+      type="button"
+      [disabled]="loading()"
+      (click)="confirmDelete()"
+    >
+      Delete
+    </button>
+
     <a vtPageHeaderActions matButton="outlined" [routerLink]="formLink()">Edit</a>
 
     <button

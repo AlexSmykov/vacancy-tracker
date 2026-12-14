@@ -7,19 +7,6 @@
 } @else {
   <vt-page-header [backLink]="backLink()">
     {{ applicationId() ? 'Edit application' : 'New application' }}
-
-    @if (applicationId()) {
-      <button
-        vtPageHeaderActions
-        class="delete"
-        matButton
-        type="button"
-        [disabled]="loading()"
-        (click)="confirmDelete()"
-      >
-        Delete
-      </button>
-    }
   </vt-page-header>
 
   <div class="card">

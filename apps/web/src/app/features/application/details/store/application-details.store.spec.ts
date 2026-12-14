@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore, Store } from '@ngrx/store';
 import {
@@ -65,9 +66,11 @@ describe('application details store', () => {
   const applicationApiServiceMock = {
     get: vi.fn(),
     changeStatus: vi.fn(),
+    delete: vi.fn(),
   };
   const notificationServiceMock = { showSuccess: vi.fn() };
   let store: Store;
+  let router: Router;
 
   function getState() {
     return store.selectSignal(applicationDetailsFeature.selectApplicationDetailsState)();
@@ -85,6 +88,7 @@ describe('application details store', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideStore(),
         provideEffects(),
         provideState(applicationDetailsFeature),
@@ -95,6 +99,9 @@ describe('application details store', () => {
     });
 
     store = TestBed.inject(Store);
+    router = TestBed.inject(Router);
+
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
   });
 
   describe('opening', () => {
@@ -199,6 +206,51 @@ describe('application details store', () => {
       );
 
       expect(applicationApiServiceMock.changeStatus).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleting', () => {
+    it('deletes the application, says so and opens the list', () => {
+      open();
+      applicationApiServiceMock.delete.mockReturnValue(of(undefined));
+
+      store.dispatch(ApplicationDetailsPageActions.deleteConfirmed({ id: 'application-1' }));
+
+      expect(applicationApiServiceMock.delete).toHaveBeenCalledWith('application-1');
+      expect(notificationServiceMock.showSuccess).toHaveBeenCalledWith('Application deleted');
+      expect(router.navigate).toHaveBeenCalledWith(['/', 'application', 'list']);
+      expect(getState().loading).toBe(false);
+    });
+
+    it('is loading and keeps the application on the screen while it is being deleted', () => {
+      open();
+      applicationApiServiceMock.delete.mockReturnValue(new Subject());
+
+      store.dispatch(ApplicationDetailsPageActions.deleteConfirmed({ id: 'application-1' }));
+
+      expect(getState()).toEqual({ application, loading: true });
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('stays on the page without a success message when the deletion fails', () => {
+      open();
+      applicationApiServiceMock.delete.mockReturnValue(throwError(() => new Error('failure')));
+
+      store.dispatch(ApplicationDetailsPageActions.deleteConfirmed({ id: 'application-1' }));
+
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(notificationServiceMock.showSuccess).not.toHaveBeenCalled();
+      expect(getState()).toEqual({ application, loading: false });
+    });
+
+    it('does not send a second deletion while the first one is in progress', () => {
+      open();
+      applicationApiServiceMock.delete.mockReturnValue(new Subject());
+
+      store.dispatch(ApplicationDetailsPageActions.deleteConfirmed({ id: 'application-1' }));
+      store.dispatch(ApplicationDetailsPageActions.deleteConfirmed({ id: 'application-1' }));
+
+      expect(applicationApiServiceMock.delete).toHaveBeenCalledTimes(1);
     });
   });
 });

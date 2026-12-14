@@ -36,13 +36,6 @@ export const applicationFormFeature = createFeature({
       }),
     ),
     on(
-      ApplicationFormActions.deleteClicked,
-      (state): ApplicationFormState => ({
-        ...state,
-        loading: true,
-      }),
-    ),
-    on(
       ApplicationFormApiActions.loaded,
       (state, { application }): ApplicationFormState => ({ ...state, application, loading: false }),
     ),
@@ -52,10 +45,6 @@ export const applicationFormFeature = createFeature({
     ),
     on(
       ApplicationFormApiActions.updated,
-      (state): ApplicationFormState => ({ ...state, loading: false }),
-    ),
-    on(
-      ApplicationFormApiActions.deleted,
       (state): ApplicationFormState => ({ ...state, loading: false }),
     ),
     on(

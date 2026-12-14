@@ -6,11 +6,7 @@ import { catchError, exhaustMap, filter, map, of, switchMap, tap } from 'rxjs';
 import { ApplicationFormActions, ApplicationFormApiActions } from './application-form.actions';
 import { toApplicationRequestDto } from '../application-form.utils';
 import { Router } from '@angular/router';
-import {
-  APPLICATION_ROUTE_PATHS,
-  getApplicationDetailsRouteLink,
-  getApplicationRouteLink,
-} from '../../application.link';
+import { getApplicationDetailsRouteLink } from '../../application.link';
 
 export const loadApplicationForm = createEffect(
   (actions$ = inject(Actions), applicationApiService = inject(ApplicationApiService)) =>
@@ -56,34 +52,11 @@ export const updateApplicationForm = createEffect(
   { functional: true },
 );
 
-export const deleteApplicationForm = createEffect(
-  (actions$ = inject(Actions), applicationApiService = inject(ApplicationApiService)) =>
-    actions$.pipe(
-      ofType(ApplicationFormActions.deleteClicked),
-      exhaustMap(({ id }) =>
-        applicationApiService.delete(id).pipe(
-          map(() => ApplicationFormApiActions.deleted()),
-          catchError(() => of(ApplicationFormApiActions.requestFailure())),
-        ),
-      ),
-    ),
-  { functional: true },
-);
-
 export const navigateAfterApplicationCreated = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(ApplicationFormApiActions.created),
       tap(({ id }) => void router.navigate(getApplicationDetailsRouteLink(id))),
-    ),
-  { functional: true, dispatch: false },
-);
-
-export const navigateAfterApplicationDeleted = createEffect(
-  (actions$ = inject(Actions), router = inject(Router)) =>
-    actions$.pipe(
-      ofType(ApplicationFormApiActions.deleted),
-      tap(() => void router.navigate(getApplicationRouteLink(APPLICATION_ROUTE_PATHS.list))),
     ),
   { functional: true, dispatch: false },
 );

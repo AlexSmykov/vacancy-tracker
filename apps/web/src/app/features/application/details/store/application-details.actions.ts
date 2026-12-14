@@ -6,6 +6,7 @@ export const ApplicationDetailsPageActions = createActionGroup({
   events: {
     opened: props<{ id: string }>(),
     statusChangeSubmitted: props<{ id: string; change: ApplicationStatusChangeDto }>(),
+    deleteConfirmed: props<{ id: string }>(),
   },
 });
 
@@ -16,5 +17,7 @@ export const ApplicationDetailsApiActions = createActionGroup({
     loadFailure: emptyProps(),
     statusChangeSuccess: props<{ id: string }>(),
     statusChangeFailure: props<{ id: string }>(),
+    deleteSuccess: emptyProps(),
+    deleteFailure: emptyProps(),
   },
 });

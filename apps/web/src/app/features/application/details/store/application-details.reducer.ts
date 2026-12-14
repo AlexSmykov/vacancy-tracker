@@ -25,6 +25,7 @@ export const applicationDetailsFeature = createFeature({
     ),
     on(
       ApplicationDetailsPageActions.statusChangeSubmitted,
+      ApplicationDetailsPageActions.deleteConfirmed,
       (state): ApplicationDetailsState => ({ ...state, loading: true }),
     ),
     on(
@@ -37,6 +38,8 @@ export const applicationDetailsFeature = createFeature({
     ),
     on(
       ApplicationDetailsApiActions.loadFailure,
+      ApplicationDetailsApiActions.deleteSuccess,
+      ApplicationDetailsApiActions.deleteFailure,
       (state): ApplicationDetailsState => ({ ...state, loading: false }),
     ),
   ),

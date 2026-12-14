@@ -47,7 +47,6 @@ describe('application form store', () => {
     get: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
-    delete: vi.fn(),
   };
   const notificationServiceMock = { showSuccess: vi.fn() };
   let store: Store;
@@ -189,26 +188,6 @@ describe('application form store', () => {
       );
 
       expect(notificationServiceMock.showSuccess).not.toHaveBeenCalled();
-      expect(getState().loading).toBe(false);
-    });
-  });
-
-  describe('deleting', () => {
-    it('deletes the application and opens the list', () => {
-      applicationApiServiceMock.delete.mockReturnValue(of(undefined));
-
-      store.dispatch(ApplicationFormActions.deleteClicked({ id: 'application-1' }));
-
-      expect(applicationApiServiceMock.delete).toHaveBeenCalledWith('application-1');
-      expect(router.navigate).toHaveBeenCalledWith(['/', 'application', 'list']);
-    });
-
-    it('stays on the page when the deletion fails', () => {
-      applicationApiServiceMock.delete.mockReturnValue(throwError(() => new Error('failure')));
-
-      store.dispatch(ApplicationFormActions.deleteClicked({ id: 'application-1' }));
-
-      expect(router.navigate).not.toHaveBeenCalled();
       expect(getState().loading).toBe(false);
     });
   });

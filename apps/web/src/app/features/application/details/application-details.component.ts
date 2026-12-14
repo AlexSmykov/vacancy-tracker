@@ -6,6 +6,8 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ApplicationStatusChangeDto } from '@vacancy-tracker/core';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.type';
 import { EditedByComponent } from '../../../shared/components/edited-by/edited-by.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { REJECT_REASON_LABELS, SOURCE_LABELS } from '../application.consts';
@@ -19,6 +21,12 @@ import { ApplicationStatusDialogComponent } from '../status-dialog/application-s
 import { ApplicationStatusDialogData } from '../status-dialog/application-status-dialog.type';
 import { ApplicationDetailsPageActions } from './store/application-details.actions';
 import { applicationDetailsFeature } from './store/application-details.reducer';
+
+const DELETE_DIALOG_DATA: ConfirmDialogData = {
+  title: 'Delete application?',
+  message: 'The application and its history will be removed for good.',
+  confirmLabel: 'Delete',
+};
 
 @Component({
   selector: 'vt-application-details',
@@ -67,6 +75,21 @@ export default class ApplicationDetailsComponent {
 
       untracked(() => this.#store.dispatch(ApplicationDetailsPageActions.opened({ id })));
     });
+  }
+
+  confirmDelete(): void {
+    const id = this.applicationId();
+
+    this.#dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data: DELETE_DIALOG_DATA,
+      })
+      .afterClosed()
+      .subscribe((isConfirmed) => {
+        if (isConfirmed) {
+          this.#store.dispatch(ApplicationDetailsPageActions.deleteConfirmed({ id }));
+        }
+      });
   }
 
   changeStatus(): void {

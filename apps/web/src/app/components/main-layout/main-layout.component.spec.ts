@@ -70,13 +70,13 @@ describe('MainLayoutComponent', () => {
     expect(links).toEqual([
       ['Dashboard', '/dashboard'],
       ['Applications', '/application/list'],
-      ['Board', '/application/board'],
+      ['Board', '/board'],
       ['API tokens', '/token'],
     ]);
   });
 
   it('marks the section of the opened page', async () => {
-    await router.navigateByUrl('/application/board');
+    await router.navigateByUrl('/board');
     await fixture.whenStable();
 
     const active = Array.from(

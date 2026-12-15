@@ -3,7 +3,6 @@ import { APP_ROUTE_PATHS, getAppRouteLink } from '../../app.link';
 
 export const APPLICATION_ROUTE_PATHS = {
   list: 'list',
-  board: 'board',
   new: 'new',
 } as const;
 

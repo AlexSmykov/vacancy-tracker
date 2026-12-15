@@ -11,8 +11,8 @@ const applications: MainLayoutNavItem = {
 const board: MainLayoutNavItem = {
   label: 'Board',
   icon: 'view_kanban',
-  link: ['/', 'application', 'board'],
-  root: ['/', 'application', 'board'],
+  link: ['/', 'board'],
+  root: ['/', 'board'],
 };
 
 describe('getActiveNavItem', () => {
@@ -20,7 +20,7 @@ describe('getActiveNavItem', () => {
 
   it('chooses the item whose page is open', () => {
     expect(getActiveNavItem('/application/list', items)).toBe(applications);
-    expect(getActiveNavItem('/application/board', items)).toBe(board);
+    expect(getActiveNavItem('/board', items)).toBe(board);
   });
 
   it('keeps the section active on its inner pages', () => {
@@ -28,16 +28,12 @@ describe('getActiveNavItem', () => {
     expect(getActiveNavItem('/application/application-1/edit', items)).toBe(applications);
   });
 
-  it('prefers the most specific item', () => {
-    expect(getActiveNavItem('/application/board', [board, applications])).toBe(board);
-  });
-
   it('ignores the query and the fragment', () => {
-    expect(getActiveNavItem('/application/board?view=compact#top', items)).toBe(board);
+    expect(getActiveNavItem('/board?view=compact#top', items)).toBe(board);
   });
 
   it('does not match a page that only starts with the same letters', () => {
-    expect(getActiveNavItem('/application/boarding', items)).toBe(applications);
+    expect(getActiveNavItem('/boarding', items)).toBeNull();
     expect(getActiveNavItem('/applications', items)).toBeNull();
   });
 

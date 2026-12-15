@@ -6,6 +6,7 @@ export const APP_ROUTE_PATHS = {
   auth: 'auth',
   dashboard: 'dashboard',
   application: 'application',
+  board: 'board',
   apiToken: 'token',
 } as const;
 

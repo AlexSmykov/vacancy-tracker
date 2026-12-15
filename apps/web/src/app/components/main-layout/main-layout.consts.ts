@@ -23,8 +23,8 @@ export const MAIN_LAYOUT_NAV_ITEMS: MainLayoutNavItem[] = [
   {
     label: 'Board',
     icon: 'view_kanban',
-    link: getApplicationRouteLink(APPLICATION_ROUTE_PATHS.board),
-    root: getApplicationRouteLink(APPLICATION_ROUTE_PATHS.board),
+    link: getAppRouteLink(APP_ROUTE_PATHS.board),
+    root: getAppRouteLink(APP_ROUTE_PATHS.board),
   },
   {
     label: 'API tokens',

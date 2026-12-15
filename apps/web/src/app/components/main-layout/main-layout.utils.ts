@@ -11,14 +11,11 @@ export function getActiveNavItem(
 ): MainLayoutNavItem | null {
   const path = url.split(/[?#]/)[0];
 
-  const matches = items.filter((item) => {
+  const activeItem = items.find((item) => {
     const root = toPath(item.root);
 
     return path === root || path.startsWith(`${root}/`);
   });
 
-  return matches.reduce<MainLayoutNavItem | null>(
-    (best, item) => (best && best.root.length >= item.root.length ? best : item),
-    null,
-  );
+  return activeItem ?? null;
 }

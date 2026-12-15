@@ -17,11 +17,6 @@ import {
   updateApplicationForm,
 } from './form/store/application-form.effects';
 import {
-  changeApplicationBoardStatus,
-  loadApplicationBoard,
-} from './board/store/application-board.effects';
-import { applicationBoardFeature } from './board/store/application-board.reducer';
-import {
   changeApplicationDetailsStatus,
   deleteApplicationDetails,
   leaveAfterApplicationDeleted,
@@ -36,15 +31,6 @@ const applicationRoutes: Route[] = [
     title: 'Applications · Vacancy Tracker',
     providers: [provideState(applicationListFeature), provideEffects({ loadApplicationList })],
     loadComponent: () => import('./list/application-list.component'),
-  },
-  {
-    path: APPLICATION_ROUTE_PATHS.board,
-    title: 'Board · Vacancy Tracker',
-    providers: [
-      provideState(applicationBoardFeature),
-      provideEffects({ loadApplicationBoard, changeApplicationBoardStatus }),
-    ],
-    loadComponent: () => import('./board/application-board.component'),
   },
   {
     path: APPLICATION_ROUTE_PATHS.new,

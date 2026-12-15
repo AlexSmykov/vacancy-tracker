@@ -1,0 +1,38 @@
+<vt-card heading="Activity" [hint]="hint()">
+  <div vtCardActions class="legend">
+    <span class="legend-item found">Added</span>
+    <span class="legend-item applied">Sent</span>
+  </div>
+
+  <ol class="columns" [class.compact]="isCompact()" [class.dense]="isDense()">
+    @for (column of columns(); track column.date) {
+      <li class="column" [matTooltip]="column.text">
+        <div class="bars" aria-hidden="true">
+          <div class="bar-column">
+            @if (!isDense()) {
+              <span class="value">{{ column.found || '' }}</span>
+            }
+
+            <span class="bar found" [style.--bar-size]="column.foundSize / 100"></span>
+          </div>
+
+          <div class="bar-column">
+            @if (!isDense()) {
+              <span class="value">{{ column.applied || '' }}</span>
+            }
+
+            <span class="bar applied" [style.--bar-size]="column.appliedSize / 100"></span>
+          </div>
+        </div>
+
+        @if (column.hasLabel) {
+          <span class="date" aria-hidden="true" [class.extra]="column.isExtraLabel">
+            {{ column.date | date: 'MMM d' : 'UTC' }}
+          </span>
+        }
+
+        <span class="column-text">{{ column.text }}</span>
+      </li>
+    }
+  </ol>
+</vt-card>

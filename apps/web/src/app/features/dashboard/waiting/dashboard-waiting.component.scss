@@ -1,0 +1,62 @@
+:host {
+  display: grid;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.position {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.company,
+.days,
+.more,
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.company {
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-small);
+}
+
+.days {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.more,
+.empty {
+  margin: 0;
+}

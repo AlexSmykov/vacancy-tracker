@@ -16,7 +16,11 @@ export const appRoutes: Route[] = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: APP_ROUTE_PATHS.application,
+        redirectTo: APP_ROUTE_PATHS.dashboard,
+      },
+      {
+        path: APP_ROUTE_PATHS.dashboard,
+        loadChildren: () => import('./features/dashboard/dashboard.routes'),
       },
       {
         path: APP_ROUTE_PATHS.application,

@@ -1,14 +1,10 @@
 import { ApplicationStatus } from './application.type';
 import { ApplicationRejectCode } from './reject-reason.type';
 import { Source } from './source.type';
-import { ObjectValues } from './common.type';
-import { DASHBOARD_PERIODS } from '../enums';
+import { Search } from './search.type';
 
-export type DashboardPeriod = ObjectValues<typeof DASHBOARD_PERIODS>;
-
-export type DashboardRequestDto = {
-  period: DashboardPeriod;
-  sourceCodes: Source[];
+export type DashboardRequestDto = Pick<Search, 'filters'> & {
+  timeZone: string;
 };
 
 export type DashboardStatusDto = {
@@ -34,8 +30,8 @@ export type DashboardRejectReasonDto = {
   count: number;
 };
 
-export type DashboardWeekDto = {
-  weekStart: number;
+export type DashboardActivityDto = {
+  date: number;
   found: number;
   applied: number;
 };
@@ -53,7 +49,7 @@ export type DashboardDto = {
   funnel: DashboardFunnelDto;
   sources: DashboardSourceDto[];
   rejectReasons: DashboardRejectReasonDto[];
-  weeks: DashboardWeekDto[];
+  activity: DashboardActivityDto[];
   waiting: DashboardWaitingDto[];
   waitingTotal: number;
 };

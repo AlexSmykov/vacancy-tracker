@@ -1,0 +1,10 @@
+<div class="header">
+  <h2 class="heading">{{ heading() }}</h2>
+  <ng-content select="[vtCardActions]" />
+</div>
+
+@if (hint(); as text) {
+  <p class="hint">{{ text }}</p>
+}
+
+<ng-content />

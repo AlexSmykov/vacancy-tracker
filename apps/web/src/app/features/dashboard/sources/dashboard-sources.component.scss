@@ -1,0 +1,84 @@
+:host {
+  display: grid;
+}
+
+.clear {
+  --mat-button-text-container-height: 28px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 104px) minmax(0, 1fr) 32px 72px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+
+  &.selected {
+    border-color: var(--mat-sys-primary);
+    background: color-mix(in srgb, var(--mat-sys-primary) 6%, var(--mat-sys-surface));
+  }
+}
+
+.check {
+  width: 20px;
+  height: 20px;
+  color: var(--mat-sys-outline);
+  font-size: 20px;
+}
+
+.selected .check {
+  color: var(--mat-sys-primary);
+}
+
+.track {
+  display: flex;
+  height: 10px;
+}
+
+.bar {
+  border-radius: 5px;
+  background: var(--mat-sys-primary);
+  transition: width 200ms ease;
+}
+
+.value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.share {
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}

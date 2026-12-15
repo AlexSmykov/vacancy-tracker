@@ -68,6 +68,7 @@ describe('MainLayoutComponent', () => {
     ]);
 
     expect(links).toEqual([
+      ['Dashboard', '/dashboard'],
       ['Applications', '/application/list'],
       ['Board', '/application/board'],
       ['API tokens', '/token'],

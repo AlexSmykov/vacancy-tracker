@@ -1,0 +1,67 @@
+<vt-page-header>
+  Dashboard
+
+  @if (!isEmpty()) {
+    <vt-dashboard-period
+      vtPageHeaderActions
+      [period]="store.period()"
+      (changed)="store.setPeriod($event)"
+    />
+  }
+</vt-page-header>
+
+<div class="container">
+  @if (store.loading()) {
+    <mat-progress-bar class="progress" mode="indeterminate" />
+  }
+
+  @if (store.failed()) {
+    <section class="message">
+      <mat-icon>error</mat-icon>
+      <h2 class="message-title">Couldn't load the statistics</h2>
+      <button matButton="filled" type="button" (click)="store.reload()">Try again</button>
+    </section>
+  } @else if (isEmpty()) {
+    <section class="message">
+      <mat-icon>work</mat-icon>
+      <h2 class="message-title">Add your first application</h2>
+      <p class="message-text">The statistics of your job search will appear here.</p>
+      <a matButton="filled" [routerLink]="newLink">New application</a>
+    </section>
+  } @else if (store.dashboard(); as dashboard) {
+    <div class="content" [class.outdated]="store.loading()">
+      <dl class="metrics">
+        @for (metric of metrics(); track metric.label) {
+          <div class="metric">
+            <dt class="metric-label">{{ metric.label }}</dt>
+            <dd class="metric-value">{{ metric.value }}</dd>
+            <dd class="metric-hint">{{ metric.hint }}</dd>
+          </div>
+        }
+      </dl>
+
+      <div class="columns">
+        <vt-dashboard-sources
+          [selected]="store.sourceCodes()"
+          [sources]="dashboard.sources"
+          (cleared)="store.clearSources()"
+          (toggled)="store.toggleSource($event)"
+        />
+
+        <vt-card heading="Pipeline now">
+          <vt-dashboard-bars [bars]="statusBars()" />
+        </vt-card>
+      </div>
+
+      <vt-dashboard-activity [days]="dashboard.activity" />
+
+      <div class="columns">
+        <vt-dashboard-waiting [items]="dashboard.waiting" [total]="dashboard.waitingTotal" />
+
+        <vt-card heading="Reject reasons">
+          <vt-dashboard-bars emptyText="No rejections" [bars]="rejectReasonBars()" />
+        </vt-card>
+      </div>
+    </div>
+  }
+</div>

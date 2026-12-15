@@ -1,52 +1,40 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, TransformFnParams } from 'class-transformer';
-import { ArrayUnique, IsArray, IsIn, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import { IsTimeZone } from 'class-validator';
 import {
   APPLICATION_STATUSES,
   ApplicationRejectCode,
   ApplicationStatus,
-  DASHBOARD_PERIODS,
   DASHBOARD_WAITING_DAYS,
   DASHBOARD_WAITING_LIMIT,
-  DASHBOARD_WEEK_COUNT,
+  DashboardActivityDto,
   DashboardDto,
   DashboardFunnelDto,
-  DashboardPeriod,
   DashboardRejectReasonDto,
   DashboardRequestDto,
   DashboardSourceDto,
   DashboardStatusDto,
   DashboardWaitingDto,
-  DashboardWeekDto,
   REJECT_REASON_CODES,
   Source,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
+import { SearchValidatedDto } from '../../core/search/search.dto';
 import { ApiTimestamp } from '../../core/swagger/swagger.decorator';
-import { CatalogCode } from '../../core/validation/validation.decorator';
+import { DASHBOARD_DEFAULT_TIME_ZONE, DASHBOARD_MAX_DAYS } from './dashboard.const';
 
 const COUNT = { type: 'integer', minimum: 0 } as const;
 
-export class DashboardValidatedDto implements DashboardRequestDto {
+export class DashboardValidatedDto
+  extends PickType(SearchValidatedDto, ['filters'])
+  implements DashboardRequestDto
+{
   @ApiPropertyOptional({
-    default: DASHBOARD_PERIODS.all,
-    description: 'Takes only the applications added during the period',
+    default: DASHBOARD_DEFAULT_TIME_ZONE,
+    example: 'Europe/Berlin',
+    description: 'IANA time zone, decides which day a moment belongs to',
   })
-  @IsOptional()
-  @CatalogCode(DASHBOARD_PERIODS)
-  period: DashboardPeriod = DASHBOARD_PERIODS.all;
-
-  @ApiPropertyOptional({
-    enum: Object.values(SOURCE_CODES),
-    isArray: true,
-    description: 'Takes only the applications from these sources, empty means every source',
-  })
-  @IsOptional()
-  @Transform(({ value }: TransformFnParams): unknown => (Array.isArray(value) ? value : [value]))
-  @IsArray()
-  @ArrayUnique()
-  @IsIn(Object.values(SOURCE_CODES), { each: true })
-  sourceCodes: Source[] = [];
+  @IsTimeZone()
+  timeZone = DASHBOARD_DEFAULT_TIME_ZONE;
 }
 
 export class DashboardStatusResponseDto implements DashboardStatusDto {
@@ -94,14 +82,14 @@ export class DashboardRejectReasonResponseDto implements DashboardRejectReasonDt
   count!: number;
 }
 
-export class DashboardWeekResponseDto implements DashboardWeekDto {
-  @ApiTimestamp({ description: 'Monday 00:00 UTC of the week, Unix time in milliseconds' })
-  weekStart!: number;
+export class DashboardActivityResponseDto implements DashboardActivityDto {
+  @ApiTimestamp({ description: 'The date as 00:00 UTC, Unix time in milliseconds' })
+  date!: number;
 
-  @ApiProperty({ ...COUNT, description: 'Applications added during the week', example: 7 })
+  @ApiProperty({ ...COUNT, description: 'Applications added during the day', example: 3 })
   found!: number;
 
-  @ApiProperty({ ...COUNT, description: 'Applications sent during the week', example: 5 })
+  @ApiProperty({ ...COUNT, description: 'Applications sent during the day', example: 2 })
   applied!: number;
 }
 
@@ -146,10 +134,10 @@ export class DashboardResponseDto implements DashboardDto {
   rejectReasons!: DashboardRejectReasonResponseDto[];
 
   @ApiProperty({
-    type: [DashboardWeekResponseDto],
-    description: `The last ${DASHBOARD_WEEK_COUNT} weeks including the current one, the oldest first`,
+    type: [DashboardActivityResponseDto],
+    description: `Every day of the period with zeros, the oldest first. Without the start of the period goes from the first activity, without the end up to today, the last ${DASHBOARD_MAX_DAYS} days at most`,
   })
-  weeks!: DashboardWeekResponseDto[];
+  activity!: DashboardActivityResponseDto[];
 
   @ApiProperty({
     type: [DashboardWaitingResponseDto],

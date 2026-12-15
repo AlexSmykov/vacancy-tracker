@@ -1,0 +1,43 @@
+<mat-button-toggle-group
+  aria-label="Period"
+  hideSingleSelectionIndicator
+  [value]="selectedPreset()"
+  (change)="selectPreset($event.value)"
+>
+  @for (preset of presets; track preset.days) {
+    <mat-button-toggle [value]="preset">
+      @if (preset.days === null) {
+        All time
+      } @else {
+        {{ preset.days }}<span class="unit"> days</span>
+      }
+    </mat-button-toggle>
+  }
+</mat-button-toggle-group>
+
+<mat-form-field class="range" appearance="outline" subscriptSizing="dynamic">
+  <mat-date-range-input #rangeInput [max]="today" [rangePicker]="picker">
+    <input
+      matStartDate
+      aria-label="Start date"
+      placeholder="Start date"
+      readonly
+      [value]="draft().start"
+      (click)="picker.open()"
+      (dateChange)="changeRange(rangeInput.value)"
+    />
+
+    <input
+      matEndDate
+      aria-label="End date"
+      placeholder="End date"
+      readonly
+      [value]="draft().end"
+      (click)="picker.open()"
+      (dateChange)="changeRange(rangeInput.value)"
+    />
+  </mat-date-range-input>
+
+  <mat-datepicker-toggle matIconSuffix [for]="picker" />
+  <mat-date-range-picker #picker (closed)="dropUnfinishedRange()" />
+</mat-form-field>

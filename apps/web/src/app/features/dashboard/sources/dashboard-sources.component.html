@@ -1,0 +1,41 @@
+<vt-card heading="Sources" hint="The share of sent applications that got to an interview">
+  @if (selected().length > 0) {
+    <button vtCardActions class="clear" matButton type="button" (click)="cleared.emit()">
+      Clear
+    </button>
+  }
+
+  <div class="rows">
+    @for (row of rows(); track row.sourceCode) {
+      <button
+        class="row"
+        type="button"
+        [class.selected]="row.isSelected"
+        [attr.aria-pressed]="row.isSelected"
+        (click)="toggled.emit(row.sourceCode)"
+      >
+        <mat-icon class="check">
+          {{ row.isSelected ? 'check_box' : 'check_box_outline_blank' }}
+        </mat-icon>
+
+        <span class="label">{{ row.label }}</span>
+
+        <span class="track">
+          <span class="bar" [style.width.%]="row.size"></span>
+        </span>
+
+        <span class="value">{{ row.total }}</span>
+
+        <span class="share">
+          @if (row.percent === null) {
+            None sent
+          } @else {
+            {{ row.percent }}%
+          }
+        </span>
+      </button>
+    } @empty {
+      <p class="empty">No applications in this period</p>
+    }
+  </div>
+</vt-card>

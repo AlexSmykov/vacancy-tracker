@@ -58,7 +58,7 @@ const ROUTES: Record<string, string[]> = {
   '/application/{id}/status-change': ['put'],
   '/company/search': ['post'],
   '/company': ['post'],
-  '/dashboard': ['get'],
+  '/dashboard/search': ['post'],
   '/api-token': ['post'],
   '/api-token/list': ['get'],
   '/api-token/{id}': ['delete'],
@@ -109,7 +109,7 @@ const dashboard: DashboardDto = {
   funnel: { applied: 0, interview: 0, offer: 0 },
   sources: [{ sourceCode: SOURCE_CODES.telegram, total: 1, applied: 0, interview: 0 }],
   rejectReasons: [{ rejectReasonCode: REJECT_REASON_CODES.noResponse, count: 1 }],
-  weeks: [{ weekStart: 0, found: 1, applied: 0 }],
+  activity: [{ date: 0, found: 1, applied: 0 }],
   waiting: [
     { id: 'application-id', position: 'Frontend developer', companyName: 'Acme', appliedAt: 0 },
   ],
@@ -271,17 +271,17 @@ describe('Swagger', () => {
     expect(getFields('DashboardRejectReasonResponseDto')).toEqual(
       toFields(dashboard.rejectReasons[0]),
     );
-    expect(getFields('DashboardWeekResponseDto')).toEqual(toFields(dashboard.weeks[0]));
+    expect(getFields('DashboardActivityResponseDto')).toEqual(toFields(dashboard.activity[0]));
     expect(getFields('DashboardWaitingResponseDto')).toEqual(toFields(dashboard.waiting[0]));
 
-    expect(getResponseSchema('/dashboard', 'get', HttpStatus.OK)).toEqual(
+    expect(getResponseSchema('/dashboard/search', 'post', HttpStatus.OK)).toEqual(
       toRef('DashboardResponseDto'),
     );
     expect(getSchema('DashboardResponseDto').properties?.total.type).toBe('integer');
-    expect(getSchema('DashboardResponseDto').properties?.weeks).toEqual({
+    expect(getSchema('DashboardResponseDto').properties?.activity).toEqual({
       type: 'array',
       description: expect.any(String),
-      items: toRef('DashboardWeekResponseDto'),
+      items: toRef('DashboardActivityResponseDto'),
     });
   });
 

@@ -1,8 +1,10 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   APPLICATION_STATUSES,
-  DASHBOARD_PERIODS,
+  DASHBOARD_FILTER_FIELDS,
   DashboardRequestDto,
+  FILTER_TYPE,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -12,7 +14,7 @@ import { DashboardApplication } from './dashboard.type';
 
 const NOW = new Date('2026-12-16T12:00:00.000Z');
 const USER_ID = 'user-id';
-const ALL: DashboardRequestDto = { period: DASHBOARD_PERIODS.all, sourceCodes: [] };
+const ALL: DashboardRequestDto = { filters: [], timeZone: 'UTC' };
 
 const application: DashboardApplication = {
   id: 'application-id',
@@ -55,7 +57,7 @@ describe('DashboardService', () => {
   it('reads only the applications of the user and only the fields it needs', async () => {
     prisma.application.findMany.mockResolvedValue([]);
 
-    await dashboardService.get(USER_ID, ALL);
+    await dashboardService.search(USER_ID, ALL);
 
     expect(prisma.application.findMany).toHaveBeenCalledTimes(1);
     expect(prisma.application.findMany).toHaveBeenCalledWith({
@@ -64,12 +66,23 @@ describe('DashboardService', () => {
     });
   });
 
-  it('reads every application whatever the filters are, the weeks and the sources need them', async () => {
+  it('reads every application whatever the filters are, the waiting list and the sources need them', async () => {
     prisma.application.findMany.mockResolvedValue([application]);
 
-    const dashboard = await dashboardService.get(USER_ID, {
-      period: DASHBOARD_PERIODS.days30,
-      sourceCodes: [SOURCE_CODES.telegram],
+    const dashboard = await dashboardService.search(USER_ID, {
+      timeZone: 'UTC',
+      filters: [
+        {
+          field: DASHBOARD_FILTER_FIELDS.createdAt,
+          type: FILTER_TYPE.Range,
+          from: '2026-12-01T00:00:00.000Z',
+        },
+        {
+          field: DASHBOARD_FILTER_FIELDS.source,
+          type: FILTER_TYPE.In,
+          values: [SOURCE_CODES.telegram],
+        },
+      ],
     });
 
     expect(prisma.application.findMany).toHaveBeenCalledWith({
@@ -83,6 +96,35 @@ describe('DashboardService', () => {
     expect(dashboard.waitingTotal).toBe(0);
   });
 
+  it('limits the statistics by the date the application was added', async () => {
+    prisma.application.findMany.mockResolvedValue([application]);
+
+    const dashboard = await dashboardService.search(USER_ID, {
+      timeZone: 'UTC',
+      filters: [
+        {
+          field: DASHBOARD_FILTER_FIELDS.createdAt,
+          type: FILTER_TYPE.Range,
+          from: '2026-12-01T00:00:00.000Z',
+        },
+      ],
+    });
+
+    expect(dashboard.total).toBe(0);
+    expect(dashboard.sources).toEqual([]);
+  });
+
+  it('does not read the applications when a filter is wrong', async () => {
+    await expect(
+      dashboardService.search(USER_ID, {
+        timeZone: 'UTC',
+        filters: [{ field: 'userId', type: FILTER_TYPE.In, values: ['other-id'] }],
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(prisma.application.findMany).not.toHaveBeenCalled();
+  });
+
   it('reads the status history from the oldest record', () => {
     expect(DASHBOARD_SELECT.statusHistories.orderBy).toEqual({ createdAt: 'asc' });
   });
@@ -90,11 +132,11 @@ describe('DashboardService', () => {
   it('counts the statistics for the current moment', async () => {
     prisma.application.findMany.mockResolvedValue([application]);
 
-    const dashboard = await dashboardService.get(USER_ID, ALL);
+    const dashboard = await dashboardService.search(USER_ID, ALL);
 
     expect(dashboard.total).toBe(1);
     expect(dashboard.funnel).toEqual({ applied: 1, interview: 0, offer: 0 });
-    expect(dashboard.weeks[dashboard.weeks.length - 1].weekStart).toBe(Date.UTC(2026, 11, 14));
+    expect(dashboard.activity[dashboard.activity.length - 1].date).toBe(Date.UTC(2026, 11, 16));
     expect(dashboard.waiting).toEqual([
       {
         id: 'application-id',

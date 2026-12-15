@@ -1,0 +1,13 @@
+@for (row of rows(); track row.code) {
+  <div class="row">
+    <span class="label">{{ row.label }}</span>
+
+    <span class="track">
+      <span class="bar" [style.background]="row.color" [style.width.%]="row.size"></span>
+    </span>
+
+    <span class="value">{{ row.value }}</span>
+  </div>
+} @empty {
+  <p class="empty">{{ emptyText() }}</p>
+}

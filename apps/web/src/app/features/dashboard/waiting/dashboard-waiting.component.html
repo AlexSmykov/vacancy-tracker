@@ -1,0 +1,20 @@
+<vt-card heading="Waiting for a reply" [hint]="hint">
+  <div class="rows">
+    @for (row of rows(); track row.id) {
+      <a class="row" [routerLink]="row.link">
+        <span class="text">
+          <span class="position">{{ row.position }}</span>
+          <span class="company">{{ row.companyName }}</span>
+        </span>
+
+        <span class="days">{{ row.days }} days</span>
+      </a>
+    } @empty {
+      <p class="empty">No one keeps you waiting that long</p>
+    }
+  </div>
+
+  @if (hiddenCount() > 0) {
+    <p class="more">And {{ hiddenCount() }} more</p>
+  }
+</vt-card>

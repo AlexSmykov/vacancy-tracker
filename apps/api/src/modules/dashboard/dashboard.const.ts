@@ -15,6 +15,9 @@ export const DASHBOARD_SELECT = {
   },
 } satisfies Prisma.ApplicationSelect;
 
+export const DASHBOARD_DEFAULT_TIME_ZONE = 'UTC';
+export const DASHBOARD_MAX_DAYS = 365 * 5;
+
 export const DASHBOARD_STAGE_RANKS: Record<ApplicationStatus, number> = {
   found: 0,
   rejected: 0,

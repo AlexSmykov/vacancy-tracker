@@ -4,6 +4,7 @@ export const APP_ROOT = '/';
 
 export const APP_ROUTE_PATHS = {
   auth: 'auth',
+  dashboard: 'dashboard',
   application: 'application',
   apiToken: 'token',
 } as const;

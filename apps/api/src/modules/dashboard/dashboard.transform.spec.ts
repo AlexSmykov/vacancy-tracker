@@ -1,24 +1,23 @@
 import {
   APPLICATION_STATUSES,
   ApplicationStatus,
-  DASHBOARD_PERIODS,
   DASHBOARD_WAITING_DAYS,
   DASHBOARD_WAITING_LIMIT,
-  DASHBOARD_WEEK_COUNT,
-  DashboardRequestDto,
   DAY_MS,
+  HOUR_MS,
   REJECT_REASON_CODES,
   SOURCE_CODES,
   WEEK_MS,
 } from '@vacancy-tracker/core';
-import { getWeekStart, toDashboardDto } from './dashboard.transform';
-import { DashboardApplication } from './dashboard.type';
+import { DASHBOARD_MAX_DAYS } from './dashboard.const';
+import { createDayGetter, toDashboardDto } from './dashboard.transform';
+import { DashboardApplication, DashboardFilter } from './dashboard.type';
 
 const NOW = Date.UTC(2026, 11, 16, 12);
 const THIS_WEEK = Date.UTC(2026, 11, 14);
+const TODAY = Date.UTC(2026, 11, 16);
 const LAST_WEEK = THIS_WEEK - WEEK_MS;
-const LONG_AGO = THIS_WEEK - DASHBOARD_WEEK_COUNT * WEEK_MS;
-const ALL: DashboardRequestDto = { period: DASHBOARD_PERIODS.all, sourceCodes: [] };
+const ALL: DashboardFilter = { from: null, to: null, sourceCodes: [], timeZone: 'UTC' };
 
 let lastId = 0;
 
@@ -52,7 +51,7 @@ describe('toDashboardDto', () => {
     expect(dashboard.funnel).toEqual({ applied: 0, interview: 0, offer: 0 });
     expect(dashboard.sources).toEqual([]);
     expect(dashboard.rejectReasons).toEqual([]);
-    expect(dashboard.weeks).toHaveLength(DASHBOARD_WEEK_COUNT);
+    expect(dashboard.activity).toEqual([{ date: TODAY, found: 0, applied: 0 }]);
     expect(dashboard.waiting).toEqual([]);
     expect(dashboard.waitingTotal).toBe(0);
   });
@@ -190,63 +189,119 @@ describe('toDashboardDto', () => {
     ]);
   });
 
-  describe('weeks', () => {
-    it('returns the last weeks from the oldest to the current one', () => {
-      const { weeks } = toDashboardDto([], ALL, NOW);
+  describe('activity', () => {
+    const getActivity = (applications: DashboardApplication[], filter: Partial<DashboardFilter>) =>
+      toDashboardDto(applications, { ...ALL, ...filter }, NOW).activity;
 
-      expect(weeks[weeks.length - 1].weekStart).toBe(THIS_WEEK);
-      expect(weeks[0].weekStart).toBe(THIS_WEEK - (DASHBOARD_WEEK_COUNT - 1) * WEEK_MS);
-      expect(weeks[1].weekStart - weeks[0].weekStart).toBe(WEEK_MS);
-    });
-
-    it('puts an application into the week it was added and the week it was sent', () => {
-      const { weeks } = toDashboardDto(
+    it('goes day by day from the first activity to today without the period', () => {
+      const activity = getActivity(
         [
+          createApplication([['found', NOW]]),
           createApplication([
-            ['found', LAST_WEEK],
-            ['applied', THIS_WEEK + DAY_MS],
+            ['found', TODAY - 3 * DAY_MS],
+            ['applied', TODAY - 2 * DAY_MS],
           ]),
-          createApplication([['found', THIS_WEEK]]),
         ],
-        ALL,
-        NOW,
+        {},
       );
 
-      expect(weeks[weeks.length - 2]).toEqual({ weekStart: LAST_WEEK, found: 1, applied: 0 });
-      expect(weeks[weeks.length - 1]).toEqual({ weekStart: THIS_WEEK, found: 1, applied: 1 });
+      expect(activity).toEqual([
+        { date: TODAY - 3 * DAY_MS, found: 1, applied: 0 },
+        { date: TODAY - 2 * DAY_MS, found: 0, applied: 1 },
+        { date: TODAY - DAY_MS, found: 0, applied: 0 },
+        { date: TODAY, found: 1, applied: 0 },
+      ]);
+    });
+
+    it('covers the whole period even before the first activity', () => {
+      const activity = getActivity([createApplication([['found', NOW]])], {
+        from: TODAY - 364 * DAY_MS,
+        to: NOW,
+      });
+
+      expect(activity).toHaveLength(365);
+      expect(activity[0]).toEqual({ date: TODAY - 364 * DAY_MS, found: 0, applied: 0 });
+      expect(activity[364]).toEqual({ date: TODAY, found: 1, applied: 0 });
+    });
+
+    it('adds up what happened on the same day', () => {
+      const activity = getActivity(
+        [
+          createApplication([
+            ['found', TODAY],
+            ['applied', NOW],
+          ]),
+          createApplication([['found', NOW]]),
+        ],
+        {},
+      );
+
+      expect(activity).toEqual([{ date: TODAY, found: 2, applied: 1 }]);
+    });
+
+    it('counts only what happened during the period', () => {
+      const activity = getActivity(
+        [
+          createApplication([
+            ['found', LAST_WEEK - 1],
+            ['applied', LAST_WEEK],
+          ]),
+          createApplication([
+            ['found', LAST_WEEK + DAY_MS],
+            ['applied', LAST_WEEK + 2 * DAY_MS],
+          ]),
+        ],
+        { from: LAST_WEEK, to: LAST_WEEK + 2 * DAY_MS - 1 },
+      );
+
+      expect(activity).toEqual([
+        { date: LAST_WEEK, found: 0, applied: 1 },
+        { date: LAST_WEEK + DAY_MS, found: 1, applied: 0 },
+      ]);
+    });
+
+    it('stops today when the period ends in the future', () => {
+      const activity = getActivity([], { from: THIS_WEEK, to: NOW + 10 * WEEK_MS });
+
+      expect(activity.map(({ date }) => date)).toEqual([THIS_WEEK, THIS_WEEK + DAY_MS, TODAY]);
+    });
+
+    it('is empty when the period ends before it starts', () => {
+      expect(getActivity([], { from: NOW, to: LAST_WEEK })).toEqual([]);
+    });
+
+    it('limits the number of days and keeps the latest', () => {
+      const activity = getActivity([], { from: 0 });
+
+      expect(activity).toHaveLength(DASHBOARD_MAX_DAYS);
+      expect(activity[activity.length - 1].date).toBe(TODAY);
+    });
+
+    it('splits the days at midnight of the time zone', () => {
+      const midnightInTbilisi = TODAY - 4 * HOUR_MS;
+
+      const activity = getActivity([createApplication([['found', midnightInTbilisi]])], {
+        from: midnightInTbilisi,
+        timeZone: 'Asia/Tbilisi',
+      });
+
+      expect(activity).toEqual([{ date: TODAY, found: 1, applied: 0 }]);
     });
 
     it('counts only the first time the application was sent', () => {
-      const { weeks } = toDashboardDto(
+      const activity = getActivity(
         [
           createApplication([
-            ['found', LAST_WEEK],
-            ['applied', LAST_WEEK],
             ['found', THIS_WEEK],
             ['applied', THIS_WEEK],
+            ['found', TODAY],
+            ['applied', TODAY],
           ]),
         ],
-        ALL,
-        NOW,
+        {},
       );
 
-      expect(weeks[weeks.length - 2].applied).toBe(1);
-      expect(weeks[weeks.length - 1].applied).toBe(0);
-    });
-
-    it('leaves out what happened before the first week', () => {
-      const { weeks } = toDashboardDto(
-        [
-          createApplication([
-            ['found', LONG_AGO],
-            ['applied', LONG_AGO],
-          ]),
-        ],
-        ALL,
-        NOW,
-      );
-
-      expect(weeks.every((week) => week.found === 0 && week.applied === 0)).toBe(true);
+      expect(activity.map(({ applied }) => applied)).toEqual([1, 0, 0]);
     });
   });
 
@@ -322,9 +377,8 @@ describe('toDashboardDto', () => {
 });
 
 describe('toDashboardDto with a period', () => {
-  const MONTH: DashboardRequestDto = { period: DASHBOARD_PERIODS.days30, sourceCodes: [] };
-  const QUARTER: DashboardRequestDto = { period: DASHBOARD_PERIODS.days90, sourceCodes: [] };
   const MONTH_START = NOW - 30 * DAY_MS;
+  const MONTH: DashboardFilter = { ...ALL, from: MONTH_START, to: NOW };
 
   const recent = createApplication([
     ['found', MONTH_START],
@@ -352,12 +406,19 @@ describe('toDashboardDto with a period', () => {
     ]);
   });
 
-  it('takes a longer period when asked', () => {
-    expect(toDashboardDto([recent, old], QUARTER, NOW).total).toBe(2);
+  it('takes every application without the period', () => {
     expect(toDashboardDto([recent, old], ALL, NOW).total).toBe(2);
   });
 
-  it('keeps the weeks and the waiting list independent of the period', () => {
+  it('takes a period open on one side and includes its border', () => {
+    const since = toDashboardDto([recent, old], { ...ALL, from: MONTH_START }, NOW);
+    const until = toDashboardDto([recent, old], { ...ALL, to: MONTH_START - 1 }, NOW);
+
+    expect(since.sources.map(({ sourceCode }) => sourceCode)).toEqual([SOURCE_CODES.linkedin]);
+    expect(until.sources.map(({ sourceCode }) => sourceCode)).toEqual([SOURCE_CODES.telegram]);
+  });
+
+  it('keeps the waiting list independent of the period', () => {
     const waiting = createApplication([
       ['found', NOW - 100 * DAY_MS],
       ['applied', NOW - 6 * DAY_MS - DASHBOARD_WAITING_DAYS * DAY_MS],
@@ -367,7 +428,6 @@ describe('toDashboardDto with a period', () => {
 
     expect(dashboard.total).toBe(0);
     expect(dashboard.waitingTotal).toBe(1);
-    expect(dashboard.weeks.reduce((sum, week) => sum + week.applied, 0)).toBe(1);
   });
 });
 
@@ -392,8 +452,8 @@ describe('toDashboardDto with chosen sources', () => {
 
   const applications = [linkedin, telegram, referral];
 
-  const chosen = (...sourceCodes: DashboardRequestDto['sourceCodes']): DashboardRequestDto => ({
-    period: DASHBOARD_PERIODS.all,
+  const chosen = (...sourceCodes: DashboardFilter['sourceCodes']): DashboardFilter => ({
+    ...ALL,
     sourceCodes,
   });
 
@@ -403,8 +463,9 @@ describe('toDashboardDto with chosen sources', () => {
     expect(dashboard.total).toBe(1);
     expect(dashboard.funnel).toEqual({ applied: 1, interview: 0, offer: 0 });
     expect(dashboard.waiting.map(({ id }) => id)).toEqual([telegram.id]);
-    expect(dashboard.weeks[dashboard.weeks.length - 1].found).toBe(0);
-    expect(dashboard.weeks[dashboard.weeks.length - 2].found).toBe(1);
+    expect(dashboard.activity.filter(({ found }) => found > 0)).toEqual([
+      { date: LAST_WEEK, found: 1, applied: 0 },
+    ]);
   });
 
   it('adds up several chosen sources', () => {
@@ -442,15 +503,21 @@ describe('toDashboardDto with chosen sources', () => {
   });
 });
 
-describe('getWeekStart', () => {
-  it('returns Monday midnight in UTC for any day of the week', () => {
-    expect(getWeekStart(Date.UTC(2026, 11, 14))).toBe(THIS_WEEK);
-    expect(getWeekStart(Date.UTC(2026, 11, 16, 12))).toBe(THIS_WEEK);
-    expect(getWeekStart(Date.UTC(2026, 11, 20, 23, 59))).toBe(THIS_WEEK);
-    expect(getWeekStart(Date.UTC(2026, 11, 13, 23, 59))).toBe(LAST_WEEK);
+describe('createDayGetter', () => {
+  it('returns the date in the time zone as midnight in UTC', () => {
+    const moment = Date.UTC(2026, 11, 15, 21);
+
+    expect(createDayGetter('UTC')(moment)).toBe(Date.UTC(2026, 11, 15));
+    expect(createDayGetter('Asia/Tbilisi')(moment)).toBe(Date.UTC(2026, 11, 16));
   });
 
-  it('crosses the border of a month and a year', () => {
-    expect(getWeekStart(Date.UTC(2027, 0, 1))).toBe(Date.UTC(2026, 11, 28));
+  it('follows the clock change', () => {
+    const getDay = createDayGetter('Europe/Berlin');
+    const winterDay = Date.UTC(2026, 2, 23);
+    const summerDay = Date.UTC(2026, 2, 30);
+
+    expect(getDay(winterDay - HOUR_MS)).toBe(winterDay);
+    expect(getDay(summerDay - 2 * HOUR_MS)).toBe(summerDay);
+    expect(getDay(summerDay - 2 * HOUR_MS - 1)).toBe(summerDay - DAY_MS);
   });
 });

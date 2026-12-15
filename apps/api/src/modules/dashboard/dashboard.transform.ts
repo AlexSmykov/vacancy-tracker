@@ -1,39 +1,41 @@
 import {
   APPLICATION_STATUSES,
   ApplicationRejectCode,
-  DASHBOARD_PERIOD_DAYS,
   DASHBOARD_WAITING_DAYS,
   DASHBOARD_WAITING_LIMIT,
-  DASHBOARD_WEEK_COUNT,
+  DashboardActivityDto,
   DashboardDto,
   DashboardFunnelDto,
   DashboardRejectReasonDto,
-  DashboardRequestDto,
   DashboardSourceDto,
   DashboardStatusDto,
   DashboardWaitingDto,
-  DashboardWeekDto,
   DAY_MS,
   Source,
-  WEEK_MS,
 } from '@vacancy-tracker/core';
-import { DASHBOARD_STAGE_RANKS } from './dashboard.const';
-import { DashboardApplication, DashboardRow, DashboardStage } from './dashboard.type';
+import { DASHBOARD_MAX_DAYS, DASHBOARD_STAGE_RANKS } from './dashboard.const';
+import {
+  DashboardApplication,
+  DashboardFilter,
+  DashboardRow,
+  DashboardStage,
+} from './dashboard.type';
 
 export function toDashboardDto(
   applications: DashboardApplication[],
-  request: DashboardRequestDto,
+  filter: DashboardFilter,
   now: number,
 ): DashboardDto {
-  const periodDays = DASHBOARD_PERIOD_DAYS[request.period];
-  const periodStart = periodDays === null ? null : now - periodDays * DAY_MS;
+  const { from, to, sourceCodes } = filter;
 
-  const isInPeriod = ({ application }: DashboardRow) =>
-    periodStart === null || application.createdAt.getTime() >= periodStart;
+  const isInPeriod = ({ application }: DashboardRow) => {
+    const createdAt = application.createdAt.getTime();
+
+    return (from === null || createdAt >= from) && (to === null || createdAt <= to);
+  };
 
   const isFromSource = ({ application }: DashboardRow) =>
-    request.sourceCodes.length === 0 ||
-    request.sourceCodes.includes(application.source.code as Source);
+    sourceCodes.length === 0 || sourceCodes.includes(application.source.code as Source);
 
   const allRows = applications.map(toDashboardRow);
   const periodRows = allRows.filter(isInPeriod);
@@ -45,19 +47,29 @@ export function toDashboardDto(
     total: rows.length,
     statuses: toStatuses(rows),
     funnel: toFunnel(rows),
-    sources: toSources(periodRows, request.sourceCodes),
+    sources: toSources(periodRows, sourceCodes),
     rejectReasons: toRejectReasons(rows),
-    weeks: toWeeks(sourceRows, now),
+    activity: toActivity(sourceRows, filter, now),
     waiting: waiting.slice(0, DASHBOARD_WAITING_LIMIT),
     waitingTotal: waiting.length,
   };
 }
 
-export function getWeekStart(time: number): number {
-  const date = new Date(time);
-  const daysFromMonday = (date.getUTCDay() + 6) % 7;
+export function createDayGetter(timeZone: string): (time: number) => number {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
 
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - daysFromMonday);
+  return (time) => {
+    const parts = formatter.formatToParts(time);
+    const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((part) => part.type === type)?.value);
+
+    return Date.UTC(getPart('year'), getPart('month') - 1, getPart('day'));
+  };
 }
 
 function toDashboardRow(application: DashboardApplication): DashboardRow {
@@ -133,20 +145,44 @@ function toRejectReasons(rows: DashboardRow[]): DashboardRejectReasonDto[] {
     .sort((a, b) => b.count - a.count || a.rejectReasonCode.localeCompare(b.rejectReasonCode));
 }
 
-function toWeeks(rows: DashboardRow[], now: number): DashboardWeekDto[] {
-  const currentWeekStart = getWeekStart(now);
+function toActivity(
+  rows: DashboardRow[],
+  { from, to, timeZone }: DashboardFilter,
+  now: number,
+): DashboardActivityDto[] {
+  const end = Math.min(to ?? now, now);
+  const isInPeriod = (time: number | null): time is number =>
+    time !== null && (from === null || time >= from) && time <= end;
 
-  return Array.from({ length: DASHBOARD_WEEK_COUNT }, (_, index) => {
-    const weekStart = currentWeekStart - (DASHBOARD_WEEK_COUNT - 1 - index) * WEEK_MS;
-    const isInWeek = (time: number | null) =>
-      time !== null && time >= weekStart && time < weekStart + WEEK_MS;
+  const found = rows.map(({ application }) => application.createdAt.getTime()).filter(isInPeriod);
+  const applied = rows.map(({ reachedAt }) => reachedAt.applied).filter(isInPeriod);
+  const start = from ?? Math.min(end, ...found, ...applied);
+
+  const getDay = createDayGetter(timeZone);
+  const firstDay = getDay(Math.max(start, end - (DASHBOARD_MAX_DAYS - 1) * DAY_MS));
+  const length = Math.max(0, (getDay(end) - firstDay) / DAY_MS + 1);
+  const foundCounts = countValues(found.map(getDay));
+  const appliedCounts = countValues(applied.map(getDay));
+
+  return Array.from({ length }, (_, index) => {
+    const date = firstDay + index * DAY_MS;
 
     return {
-      weekStart,
-      found: rows.filter(({ application }) => isInWeek(application.createdAt.getTime())).length,
-      applied: rows.filter(({ reachedAt }) => isInWeek(reachedAt.applied)).length,
+      date,
+      found: foundCounts.get(date) ?? 0,
+      applied: appliedCounts.get(date) ?? 0,
     };
   });
+}
+
+function countValues(values: number[]): Map<number, number> {
+  const counts = new Map<number, number>();
+
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+
+  return counts;
 }
 
 function toWaiting(rows: DashboardRow[], now: number): DashboardWaitingDto[] {

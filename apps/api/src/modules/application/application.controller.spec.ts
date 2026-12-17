@@ -7,6 +7,7 @@ import {
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { ApplicationService } from './application.service';
 import { AppModule } from '../../app/app.module';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
@@ -66,6 +67,8 @@ describe('ApplicationController', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(RedisService)
       .useValue({})
       .overrideProvider(ApplicationService)
       .useValue(serviceMock)

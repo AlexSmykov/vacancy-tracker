@@ -11,6 +11,7 @@ import {
   Search,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
+import { CacheService } from '../../cache/cache.service';
 import { Prisma, StatusHistory } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -110,11 +111,19 @@ describe('ApplicationService', () => {
     },
   };
 
+  const cache = {
+    invalidate: jest.fn(),
+  };
+
   beforeEach(async () => {
     jest.resetAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ApplicationService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ApplicationService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: CacheService, useValue: cache },
+      ],
     }).compile();
 
     applicationService = module.get<ApplicationService>(ApplicationService);

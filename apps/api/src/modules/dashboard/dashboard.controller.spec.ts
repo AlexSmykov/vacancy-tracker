@@ -6,6 +6,7 @@ import request from 'supertest';
 import { AppModule } from '../../app/app.module';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { DashboardService } from './dashboard.service';
 
 const SEARCH_URL = `/${GLOBAL_PREFIX}/dashboard/search`;
@@ -47,6 +48,8 @@ describe('DashboardController', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(RedisService)
       .useValue({})
       .overrideProvider(DashboardService)
       .useValue(serviceMock)

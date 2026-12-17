@@ -21,12 +21,17 @@ import { APPLICATION_INCLUDE } from './application.const';
 import { toApplicationData, toApplicationDto, toApplicationFullDto } from './application.transform';
 import { isNotFoundError, toHttpError } from '../../prisma/prisma.utils';
 import { toEditorData } from '../../core/editor/editor.utils';
+import { CACHE_VALUES_KEYS } from '../../cache/cache.const';
+import { CacheService } from '../../cache/cache.service';
 
 const VACANCY_LINK_EXISTS_TEXT = 'Application with this vacancy link already exists';
 
 @Injectable()
 export class ApplicationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cacheService: CacheService,
+  ) {}
 
   async search(userId: string, search: Search): Promise<PageDto<ApplicationDto>> {
     const page = await searchPage(this.prisma.application, search, APPLICATION_SEARCH_FIELDS, {
@@ -56,7 +61,7 @@ export class ApplicationService {
     editor: EditorDto,
   ): Promise<ApplicationDto> {
     try {
-      return toApplicationDto(
+      const applicationDto = toApplicationDto(
         await this.prisma.application.create({
           data: {
             ...toApplicationData(userId, dto),
@@ -74,6 +79,10 @@ export class ApplicationService {
           include: APPLICATION_INCLUDE,
         }),
       );
+
+      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
+
+      return applicationDto;
     } catch (error) {
       throw toHttpError(error, { notFound: 'Company not found', unique: VACANCY_LINK_EXISTS_TEXT });
     }
@@ -91,6 +100,8 @@ export class ApplicationService {
         data: { ...toApplicationData(userId, dto), ...toEditorData(editor) },
         include: APPLICATION_INCLUDE,
       });
+
+      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
 
       return toApplicationDto(application);
     } catch (error) {
@@ -119,7 +130,7 @@ export class ApplicationService {
     }
 
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const applicationDto = await this.prisma.$transaction(async (tx) => {
         const current = await tx.application.findUnique({
           where: { id: applicationId, userId },
         });
@@ -159,6 +170,10 @@ export class ApplicationService {
 
         return toApplicationDto(application);
       });
+
+      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
+
+      return applicationDto;
     } catch (error) {
       if (isNotFoundError(error)) {
         throw new ConflictException('Status is changed after reading');
@@ -171,6 +186,8 @@ export class ApplicationService {
   async delete(userId: string, id: string): Promise<void> {
     try {
       await this.prisma.application.delete({ where: { id, userId } });
+
+      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
     } catch (error) {
       throw toHttpError(error, { notFound: 'Application not found' });
     }

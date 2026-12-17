@@ -7,7 +7,9 @@ import {
   FILTER_TYPE,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
+import { CacheService } from '../../cache/cache.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { DASHBOARD_SELECT } from './dashboard.const';
 import { DashboardService } from './dashboard.service';
 import { DashboardApplication } from './dashboard.type';
@@ -39,12 +41,22 @@ describe('DashboardService', () => {
     },
   };
 
+  const redis = {
+    get: async () => null,
+    set: async () => undefined,
+  };
+
   beforeEach(async () => {
     jest.resetAllMocks();
     jest.useFakeTimers({ now: NOW });
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [DashboardService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        DashboardService,
+        CacheService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: RedisService, useValue: redis },
+      ],
     }).compile();
 
     dashboardService = module.get<DashboardService>(DashboardService);

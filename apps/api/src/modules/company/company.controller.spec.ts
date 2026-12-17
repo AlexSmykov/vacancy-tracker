@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CompanyDto, CompanyRequestDto, EDITOR_TYPES, EditorDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { CompanyService } from './company.service';
 import { AppModule } from '../../app/app.module';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
@@ -39,6 +40,8 @@ describe('CompanyController', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(RedisService)
       .useValue({})
       .overrideProvider(CompanyService)
       .useValue(serviceMock)

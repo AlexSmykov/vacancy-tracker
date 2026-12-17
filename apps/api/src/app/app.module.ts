@@ -8,10 +8,14 @@ import { CompanyModule } from '../modules/company/company.module';
 import { ApiTokenModule } from '../modules/api-token/api-token.module';
 import { McpServerModule } from '../modules/mcp-server/mcp-server.module';
 import { DashboardModule } from '../modules/dashboard/dashboard.module';
+import { RedisModule } from '../redis/redis.module';
+import { CacheModule } from '../cache/cache.module';
 
 @Module({
   imports: [
     PrismaModule,
+    RedisModule,
+    CacheModule,
     HealthModule,
     AuthModule,
     ApplicationModule,

@@ -21,6 +21,7 @@ import request from 'supertest';
 import { AppModule } from '../../app/app.module';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { ApiTokenService } from '../api-token/api-token.service';
 import { ApplicationService } from '../application/application.service';
 import { CompanyService } from '../company/company.service';
@@ -102,6 +103,8 @@ describe('McpServerModule', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(RedisService)
       .useValue({})
       .overrideProvider(ApplicationService)
       .useValue(applicationService)

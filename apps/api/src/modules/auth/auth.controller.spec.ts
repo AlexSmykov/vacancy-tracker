@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 
 const REFRESH_TOKEN = 'refresh-token';
@@ -30,6 +31,8 @@ describe('AuthController', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(RedisService)
       .useValue({})
       .overrideProvider(AuthService)
       .useValue(authService)

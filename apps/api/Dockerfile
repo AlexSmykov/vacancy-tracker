@@ -17,4 +17,6 @@ COPY prisma.config.ts ./
 COPY apps/api/prisma ./apps/api/prisma
 USER node
 EXPOSE 3000
+ARG BUILD_ID=local
+ENV BUILD_ID=$BUILD_ID
 CMD ["node", "main.js"]

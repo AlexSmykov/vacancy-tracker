@@ -16,6 +16,7 @@ import {
 } from '@vacancy-tracker/core';
 import request from 'supertest';
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
 import { AppModule } from './app.module';
 import { GLOBAL_PREFIX, setupApp } from './app.setup';
 import { DOCS_JSON_PATH, DOCS_PATH, setupSwagger } from './app.swagger';
@@ -149,6 +150,8 @@ describe('Swagger', () => {
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
+      .useValue({})
+      .overrideProvider(RedisService)
       .useValue({})
       .compile();
 

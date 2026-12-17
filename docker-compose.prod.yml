@@ -15,6 +15,17 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command:
+      ['redis-server', '--save', '', '--maxmemory', '64mb', '--maxmemory-policy', 'volatile-lru']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   migrate:
     image: registry.gitlab.com/diablo_x/vacancy-tracker/api:latest
     command: ['sh', '-c', 'npx prisma migrate deploy && node seed.js']
@@ -31,6 +42,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET}
+      REDIS_URL: ${REDIS_URL}
     depends_on:
       migrate:
         condition: service_completed_successfully

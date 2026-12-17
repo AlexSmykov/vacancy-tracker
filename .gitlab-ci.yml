@@ -38,7 +38,7 @@ build-images:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker build -f apps/api/Dockerfile -t "$CI_REGISTRY_IMAGE/api:latest" .
+    - docker build -f apps/api/Dockerfile --build-arg BUILD_ID="$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE/api:latest" .
     - docker build -f apps/web/Dockerfile -t "$CI_REGISTRY_IMAGE/web:latest" .
     - docker push "$CI_REGISTRY_IMAGE/api:latest"
     - docker push "$CI_REGISTRY_IMAGE/web:latest"

@@ -9,3 +9,4 @@ export * from './reject-reason.type';
 export * from './api-token.type';
 export * from './editor.type';
 export * from './dashboard.type';
+export * from './app-event.type';

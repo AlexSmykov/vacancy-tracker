@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  APP_EVENT_TYPES,
+  AppEvent,
   APPLICATION_SEARCH_FIELDS,
   APPLICATION_STATUSES,
   ApplicationDto,
@@ -61,8 +63,8 @@ export class ApplicationService {
     editor: EditorDto,
   ): Promise<ApplicationDto> {
     try {
-      const applicationDto = toApplicationDto(
-        await this.prisma.application.create({
+      const applicationDto = await this.prisma.$transaction(async (tx) => {
+        const applicationDto = await tx.application.create({
           data: {
             ...toApplicationData(userId, dto),
             ...toEditorData(editor),
@@ -77,8 +79,25 @@ export class ApplicationService {
             },
           },
           include: APPLICATION_INCLUDE,
-        }),
-      );
+        });
+
+        const event: AppEvent = {
+          type: APP_EVENT_TYPES.applicationCreated,
+          payload: {
+            userId: userId,
+            applicationId: applicationDto.id,
+            position: applicationDto.position,
+            companyName: applicationDto.company.name,
+            editor: editor,
+          },
+        };
+
+        await tx.outboxEvent.create({
+          data: event,
+        });
+
+        return toApplicationDto(applicationDto);
+      });
 
       await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
 
@@ -158,7 +177,7 @@ export class ApplicationService {
           include: APPLICATION_INCLUDE,
         });
 
-        await tx.statusHistory.create({
+        const statusUpdateEvent = await tx.statusHistory.create({
           data: {
             applicationId,
             fromStatus: current.status,
@@ -166,6 +185,23 @@ export class ApplicationService {
             comment: dto.comment,
             ...toEditorData(editor),
           },
+        });
+
+        const event: AppEvent = {
+          type: APP_EVENT_TYPES.applicationStatusChanged,
+          payload: {
+            userId: userId,
+            applicationId: application.id,
+            position: application.position,
+            companyName: application.company.name,
+            editor: editor,
+            fromStatus: current.status,
+            toStatus: dto.status,
+          },
+        };
+
+        await tx.outboxEvent.create({
+          data: event,
         });
 
         return toApplicationDto(application);

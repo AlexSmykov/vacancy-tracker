@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  APP_EVENT_TYPES,
   APPLICATION_STATUSES,
   ApplicationDto,
   ApplicationRequestDto,
@@ -93,9 +94,13 @@ describe('ApplicationService', () => {
   const tx = {
     application: {
       findUnique: jest.fn(),
+      create: jest.fn(),
       update: jest.fn(),
     },
     statusHistory: {
+      create: jest.fn(),
+    },
+    outboxEvent: {
       create: jest.fn(),
     },
   };
@@ -106,7 +111,6 @@ describe('ApplicationService', () => {
       findMany: jest.fn(),
       count: jest.fn(),
       findUnique: jest.fn(),
-      create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
     },
@@ -118,6 +122,9 @@ describe('ApplicationService', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    prisma.$transaction.mockImplementation((callback: (client: typeof tx) => unknown) =>
+      callback(tx),
+    );
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -255,48 +262,48 @@ describe('ApplicationService', () => {
 
   describe('create', () => {
     it('binds the application to the user', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await applicationService.create(USER_ID, dto, USER_EDITOR);
 
-      const { data } = prisma.application.create.mock.calls[0][0];
+      const { data } = tx.application.create.mock.calls[0][0];
 
       expect(data.user).toEqual({ connect: { id: USER_ID } });
     });
 
     it('connects only a company of the user', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await applicationService.create(USER_ID, dto, USER_EDITOR);
 
-      const { data } = prisma.application.create.mock.calls[0][0];
+      const { data } = tx.application.create.mock.calls[0][0];
 
       expect(data.company).toEqual({ connect: { id: COMPANY_ID, userId: USER_ID } });
     });
 
     it('connects the source by its code', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await applicationService.create(USER_ID, dto, USER_EDITOR);
 
-      const { data } = prisma.application.create.mock.calls[0][0];
+      const { data } = tx.application.create.mock.calls[0][0];
 
       expect(data.source).toEqual({ connect: { code: SOURCE_CODES.telegram } });
     });
 
     it('records who created the application and its first status', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await applicationService.create(USER_ID, dto, TOKEN_EDITOR);
 
-      const { data } = prisma.application.create.mock.calls[0][0];
+      const { data } = tx.application.create.mock.calls[0][0];
 
       expect(data).toMatchObject(TOKEN_EDITOR_DATA);
       expect(data.statusHistories.create).toMatchObject(TOKEN_EDITOR_DATA);
     });
 
     it('returns who edited the application last', async () => {
-      prisma.application.create.mockResolvedValue({ ...application, ...TOKEN_EDITOR_DATA });
+      tx.application.create.mockResolvedValue({ ...application, ...TOKEN_EDITOR_DATA });
 
       const result = await applicationService.create(USER_ID, dto, TOKEN_EDITOR);
 
@@ -304,11 +311,11 @@ describe('ApplicationService', () => {
     });
 
     it('writes the first status history record together with the application', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await applicationService.create(USER_ID, dto, USER_EDITOR);
 
-      const { data } = prisma.application.create.mock.calls[0][0];
+      const { data } = tx.application.create.mock.calls[0][0];
 
       expect(data.statusHistories).toEqual({
         create: {
@@ -322,15 +329,44 @@ describe('ApplicationService', () => {
     });
 
     it('returns the application in the public form', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).resolves.toEqual(
         applicationDto,
       );
     });
 
+    it('writes the event about the new application in the same transaction', async () => {
+      tx.application.create.mockResolvedValue(application);
+
+      await applicationService.create(USER_ID, dto, TOKEN_EDITOR);
+
+      expect(tx.outboxEvent.create).toHaveBeenCalledTimes(1);
+      expect(tx.outboxEvent.create).toHaveBeenCalledWith({
+        data: {
+          type: APP_EVENT_TYPES.applicationCreated,
+          payload: {
+            userId: USER_ID,
+            applicationId: APPLICATION_ID,
+            position: 'Frontend developer',
+            companyName: 'Company',
+            editor: TOKEN_EDITOR,
+          },
+        },
+      });
+    });
+
+    it('does not create the application when the event can not be written', async () => {
+      const error = new Error('Connection lost');
+
+      tx.application.create.mockResolvedValue(application);
+      tx.outboxEvent.create.mockRejectedValue(error);
+
+      await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBe(error);
+    });
+
     it('throws 404 when the company is not found', async () => {
-      prisma.application.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
+      tx.application.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
       await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBeInstanceOf(
         NotFoundException,
@@ -338,7 +374,7 @@ describe('ApplicationService', () => {
     });
 
     it('throws 409 when the vacancy link is already used', async () => {
-      prisma.application.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.unique));
+      tx.application.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.unique));
 
       await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBeInstanceOf(
         ConflictException,
@@ -348,7 +384,7 @@ describe('ApplicationService', () => {
     it('passes other errors as they are', async () => {
       const error = new Error('Connection lost');
 
-      prisma.application.create.mockRejectedValue(error);
+      tx.application.create.mockRejectedValue(error);
 
       await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBe(error);
     });
@@ -435,9 +471,6 @@ describe('ApplicationService', () => {
     };
 
     beforeEach(() => {
-      prisma.$transaction.mockImplementation((callback: (client: typeof tx) => unknown) =>
-        callback(tx),
-      );
       tx.application.findUnique.mockResolvedValue(application);
       tx.application.update.mockResolvedValue({
         ...application,
@@ -484,6 +517,26 @@ describe('ApplicationService', () => {
           comment: 'Sent CV',
           editedBy: EDITOR_TYPES.user,
           editedByTokenName: null,
+        },
+      });
+    });
+
+    it('writes the event about the new status in the same transaction', async () => {
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, TOKEN_EDITOR);
+
+      expect(tx.outboxEvent.create).toHaveBeenCalledTimes(1);
+      expect(tx.outboxEvent.create).toHaveBeenCalledWith({
+        data: {
+          type: APP_EVENT_TYPES.applicationStatusChanged,
+          payload: {
+            userId: USER_ID,
+            applicationId: APPLICATION_ID,
+            position: 'Frontend developer',
+            companyName: 'Company',
+            editor: TOKEN_EDITOR,
+            fromStatus: APPLICATION_STATUSES.found,
+            toStatus: APPLICATION_STATUSES.applied,
+          },
         },
       });
     });
@@ -669,7 +722,7 @@ describe('ApplicationService', () => {
     const error = new Error('Connection lost');
 
     it('is reset after an application is created', async () => {
-      prisma.application.create.mockResolvedValue(application);
+      tx.application.create.mockResolvedValue(application);
 
       await applicationService.create(USER_ID, dto, USER_EDITOR);
 
@@ -696,7 +749,6 @@ describe('ApplicationService', () => {
     });
 
     it('is not reset when nothing was written', async () => {
-      prisma.application.create.mockRejectedValue(error);
       prisma.application.update.mockRejectedValue(error);
       prisma.application.delete.mockRejectedValue(error);
       prisma.$transaction.mockRejectedValue(error);

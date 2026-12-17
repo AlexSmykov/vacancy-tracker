@@ -11,6 +11,7 @@ import {
   Search,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
+import { CACHE_VALUES_KEYS } from '../../cache/cache.const';
 import { CacheService } from '../../cache/cache.service';
 import { Prisma, StatusHistory } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
@@ -593,6 +594,39 @@ describe('ApplicationService', () => {
         applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
       ).rejects.toBe(error);
     });
+
+    it('does not reset the cache when the transaction fails', async () => {
+      tx.application.update.mockResolvedValue({
+        ...application,
+        status: APPLICATION_STATUSES.applied,
+      });
+      tx.statusHistory.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
+
+      await expect(
+        applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(cache.invalidate).not.toHaveBeenCalled();
+    });
+
+    it('resets the dashboard cache only after the transaction is complete', async () => {
+      const events: string[] = [];
+
+      prisma.$transaction.mockImplementation(
+        async (callback: (client: typeof tx) => Promise<unknown>) => {
+          const result = await callback(tx);
+          events.push('commit');
+
+          return result;
+        },
+      );
+      cache.invalidate.mockImplementation(async () => {
+        events.push('invalidate');
+      });
+
+      await applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR);
+
+      expect(events).toEqual(['commit', 'invalidate']);
+    });
   });
 
   describe('remove', () => {
@@ -628,6 +662,60 @@ describe('ApplicationService', () => {
       await expect(applicationService.delete(USER_ID, APPLICATION_ID)).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('dashboard cache', () => {
+    const error = new Error('Connection lost');
+
+    it('is reset after an application is created', async () => {
+      prisma.application.create.mockResolvedValue(application);
+
+      await applicationService.create(USER_ID, dto, USER_EDITOR);
+
+      expect(cache.invalidate).toHaveBeenCalledTimes(1);
+      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_VALUES_KEYS.dashboard, USER_ID);
+    });
+
+    it('is reset after an application is updated', async () => {
+      prisma.application.update.mockResolvedValue(application);
+
+      await applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR);
+
+      expect(cache.invalidate).toHaveBeenCalledTimes(1);
+      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_VALUES_KEYS.dashboard, USER_ID);
+    });
+
+    it('is reset after an application is deleted', async () => {
+      prisma.application.delete.mockResolvedValue(application);
+
+      await applicationService.delete(USER_ID, APPLICATION_ID);
+
+      expect(cache.invalidate).toHaveBeenCalledTimes(1);
+      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_VALUES_KEYS.dashboard, USER_ID);
+    });
+
+    it('is not reset when nothing was written', async () => {
+      prisma.application.create.mockRejectedValue(error);
+      prisma.application.update.mockRejectedValue(error);
+      prisma.application.delete.mockRejectedValue(error);
+      prisma.$transaction.mockRejectedValue(error);
+
+      await expect(applicationService.create(USER_ID, dto, USER_EDITOR)).rejects.toBe(error);
+      await expect(
+        applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR),
+      ).rejects.toBe(error);
+      await expect(applicationService.delete(USER_ID, APPLICATION_ID)).rejects.toBe(error);
+      await expect(
+        applicationService.changeStatus(
+          USER_ID,
+          APPLICATION_ID,
+          { status: APPLICATION_STATUSES.applied, rejectReasonCode: null, comment: null },
+          USER_EDITOR,
+        ),
+      ).rejects.toBe(error);
+
+      expect(cache.invalidate).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CompanyDto, CompanyRequestDto, EDITOR_TYPES, EditorDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
+import { KafkaService } from '../../kafka/kafka.service';
+import { OutboxService } from '../../outbox/outbox.service';
 import { RedisService } from '../../redis/redis.service';
 import { CompanyService } from './company.service';
 import { AppModule } from '../../app/app.module';
@@ -42,6 +44,10 @@ describe('CompanyController', () => {
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
+      .useValue({})
+      .overrideProvider(KafkaService)
+      .useValue({})
+      .overrideProvider(OutboxService)
       .useValue({})
       .overrideProvider(CompanyService)
       .useValue(serviceMock)

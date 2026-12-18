@@ -16,6 +16,8 @@ import {
 } from '@vacancy-tracker/core';
 import request from 'supertest';
 import { PrismaService } from '../prisma/prisma.service';
+import { KafkaService } from '../kafka/kafka.service';
+import { OutboxService } from '../outbox/outbox.service';
 import { RedisService } from '../redis/redis.service';
 import { AppModule } from './app.module';
 import { GLOBAL_PREFIX, setupApp } from './app.setup';
@@ -152,6 +154,10 @@ describe('Swagger', () => {
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
+      .useValue({})
+      .overrideProvider(KafkaService)
+      .useValue({})
+      .overrideProvider(OutboxService)
       .useValue({})
       .compile();
 

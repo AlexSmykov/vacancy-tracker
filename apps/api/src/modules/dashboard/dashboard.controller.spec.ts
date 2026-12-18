@@ -6,6 +6,8 @@ import request from 'supertest';
 import { AppModule } from '../../app/app.module';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { PrismaService } from '../../prisma/prisma.service';
+import { KafkaService } from '../../kafka/kafka.service';
+import { OutboxService } from '../../outbox/outbox.service';
 import { RedisService } from '../../redis/redis.service';
 import { DashboardService } from './dashboard.service';
 
@@ -50,6 +52,10 @@ describe('DashboardController', () => {
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
+      .useValue({})
+      .overrideProvider(KafkaService)
+      .useValue({})
+      .overrideProvider(OutboxService)
       .useValue({})
       .overrideProvider(DashboardService)
       .useValue(serviceMock)

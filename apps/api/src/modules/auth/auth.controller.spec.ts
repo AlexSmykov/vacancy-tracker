@@ -6,6 +6,8 @@ import { AuthService } from './auth.service';
 import { AuthResult } from './auth.type';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { PrismaService } from '../../prisma/prisma.service';
+import { KafkaService } from '../../kafka/kafka.service';
+import { OutboxService } from '../../outbox/outbox.service';
 import { RedisService } from '../../redis/redis.service';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 
@@ -33,6 +35,10 @@ describe('AuthController', () => {
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
+      .useValue({})
+      .overrideProvider(KafkaService)
+      .useValue({})
+      .overrideProvider(OutboxService)
       .useValue({})
       .overrideProvider(AuthService)
       .useValue(authService)

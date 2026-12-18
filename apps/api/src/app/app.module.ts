@@ -10,12 +10,16 @@ import { McpServerModule } from '../modules/mcp-server/mcp-server.module';
 import { DashboardModule } from '../modules/dashboard/dashboard.module';
 import { RedisModule } from '../redis/redis.module';
 import { CacheModule } from '../cache/cache.module';
+import { KafkaModule } from '../kafka/kafka.module';
+import { OutboxModule } from '../outbox/outbox.module';
 
 @Module({
   imports: [
     PrismaModule,
     RedisModule,
     CacheModule,
+    KafkaModule,
+    OutboxModule,
     HealthModule,
     AuthModule,
     ApplicationModule,

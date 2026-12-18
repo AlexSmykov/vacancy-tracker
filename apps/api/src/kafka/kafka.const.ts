@@ -1,0 +1,2 @@
+export const KAFKA_MESSAGE_TIMEOUT_MS = 5000;
+export const KAFKA_TOPIC_PARTITION_COUNT = 3;

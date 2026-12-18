@@ -21,6 +21,8 @@ import request from 'supertest';
 import { AppModule } from '../../app/app.module';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { PrismaService } from '../../prisma/prisma.service';
+import { KafkaService } from '../../kafka/kafka.service';
+import { OutboxService } from '../../outbox/outbox.service';
 import { RedisService } from '../../redis/redis.service';
 import { ApiTokenService } from '../api-token/api-token.service';
 import { ApplicationService } from '../application/application.service';
@@ -105,6 +107,10 @@ describe('McpServerModule', () => {
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
+      .useValue({})
+      .overrideProvider(KafkaService)
+      .useValue({})
+      .overrideProvider(OutboxService)
       .useValue({})
       .overrideProvider(ApplicationService)
       .useValue(applicationService)

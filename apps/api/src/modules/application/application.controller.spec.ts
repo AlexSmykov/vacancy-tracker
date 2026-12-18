@@ -7,6 +7,8 @@ import {
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
+import { KafkaService } from '../../kafka/kafka.service';
+import { OutboxService } from '../../outbox/outbox.service';
 import { RedisService } from '../../redis/redis.service';
 import { ApplicationService } from './application.service';
 import { AppModule } from '../../app/app.module';
@@ -69,6 +71,10 @@ describe('ApplicationController', () => {
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
+      .useValue({})
+      .overrideProvider(KafkaService)
+      .useValue({})
+      .overrideProvider(OutboxService)
       .useValue({})
       .overrideProvider(ApplicationService)
       .useValue(serviceMock)

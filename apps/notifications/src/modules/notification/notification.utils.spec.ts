@@ -1,5 +1,10 @@
 import { APP_EVENT_TYPES, AppEventMessage, EDITOR_TYPES } from '@vacancy-tracker/core';
-import { parseAppEventMessage, toNotificationMail, toProcessedKey } from './notification.utils';
+import {
+  parseAppEventMessage,
+  toDeadLetterMessage,
+  toNotificationMail,
+  toProcessedKey,
+} from './notification.utils';
 
 const PAYLOAD = {
   userId: 'user-id',
@@ -59,6 +64,38 @@ describe('parseAppEventMessage', () => {
 describe('toProcessedKey', () => {
   it('builds a key of the notifications service from the event id', () => {
     expect(toProcessedKey('event-id')).toBe('notifications:processed:event-id');
+  });
+});
+
+describe('toDeadLetterMessage', () => {
+  const message = { key: 'application-application-id', value: JSON.stringify(CREATED) };
+
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(1797685496720);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('keeps the key so the message stays with its application', () => {
+    expect(toDeadLetterMessage(message, new Error('Rejected')).key).toBe(message.key);
+  });
+
+  it('keeps the original message untouched next to the reason and the time', () => {
+    const deadLetter = JSON.parse(toDeadLetterMessage(message, new Error('Rejected')).value);
+
+    expect(deadLetter).toEqual({
+      reason: 'Rejected',
+      failedAt: 1797685496720,
+      message: message.value,
+    });
+  });
+
+  it('describes a reason that is not an error', () => {
+    const deadLetter = JSON.parse(toDeadLetterMessage(message, 'plain text').value);
+
+    expect(deadLetter.reason).toBe('plain text');
   });
 });
 

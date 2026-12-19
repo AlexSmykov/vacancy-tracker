@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { MAIL_TIMEOUT_MS, RESEND_API_URL } from './mail.const';
+import { MailProviderError } from './mail.error';
 import { MailMessage } from './mail.type';
 
 @Injectable()
@@ -29,7 +30,7 @@ export class MailService {
     });
 
     if (!response.ok) {
-      throw new Error(`Mail provider answered ${response.status}: ${await response.text()}`);
+      throw new MailProviderError(response.status, await response.text());
     }
   }
 }

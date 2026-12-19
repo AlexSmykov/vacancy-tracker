@@ -3,9 +3,19 @@ import { APP_EVENT_TOPIC, EDITOR_TYPES } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
 import { KafkaMessage } from '../../kafka/kafka.type';
 import { MailService } from '../../mail/mail.service';
+import { isMailRejected } from '../../mail/mail.utils';
 import { RedisService } from '../../redis/redis.service';
-import { NOTIFICATION_GROUP_ID, NOTIFICATION_PROCESSED_TTL_SECONDS } from './notification.const';
-import { parseAppEventMessage, toNotificationMail, toProcessedKey } from './notification.utils';
+import {
+  NOTIFICATION_DEAD_LETTER_TOPIC,
+  NOTIFICATION_GROUP_ID,
+  NOTIFICATION_PROCESSED_TTL_SECONDS,
+} from './notification.const';
+import {
+  parseAppEventMessage,
+  toDeadLetterMessage,
+  toNotificationMail,
+  toProcessedKey,
+} from './notification.utils';
 
 @Injectable()
 export class NotificationService implements OnModuleInit {
@@ -40,7 +50,21 @@ export class NotificationService implements OnModuleInit {
       return;
     }
 
-    await this.mailService.send(toNotificationMail(event));
+    try {
+      await this.mailService.send(toNotificationMail(event));
+
+      this.logger.log(`Mail about the event ${event.id} is sent`);
+    } catch (error) {
+      if (!isMailRejected(error)) {
+        throw error;
+      }
+
+      await this.kafka.send(NOTIFICATION_DEAD_LETTER_TOPIC, [toDeadLetterMessage(message, error)]);
+
+      this.logger.warn(
+        `Mail about the event ${event.id} is rejected with status ${error.status}, the message is moved to the dead letter topic`,
+      );
+    }
 
     await this.redis.setWithTtl(processedKey, NOTIFICATION_PROCESSED_TTL_SECONDS);
   }

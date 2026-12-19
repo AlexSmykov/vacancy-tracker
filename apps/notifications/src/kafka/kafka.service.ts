@@ -1,8 +1,9 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { KafkaJS } from '@confluentinc/kafka-javascript';
 import { APP_EVENT_TOPIC_PARTITION_COUNT } from '@vacancy-tracker/core';
-import { KAFKA_HANDLER_RETRY_DELAY_MS, KAFKA_RECONNECT_DELAY_MS } from './kafka.const';
-import { KafkaMessageHandler } from './kafka.type';
+import { KAFKA_MESSAGE_TIMEOUT_MS, KAFKA_RECONNECT_DELAY_MS } from './kafka.const';
+import { KafkaMessage, KafkaMessageHandler } from './kafka.type';
+import { toRetryDelay } from './kafka.utils';
 
 @Injectable()
 export class KafkaService implements OnModuleDestroy {
@@ -17,22 +18,34 @@ export class KafkaService implements OnModuleDestroy {
 
   private readonly consumers = new Set<KafkaJS.Consumer>();
   private readonly timers = new Set<NodeJS.Timeout>();
+  private readonly wakeUps = new Set<() => void>();
+  private readonly topics = new Set<string>();
+  private producer: Promise<KafkaJS.Producer> | null = null;
   private isStopped = false;
   private isOffline = false;
-  private isHandlerFailing = false;
+  private handlerFailureCount = 0;
 
   async onModuleDestroy() {
     this.isStopped = true;
     this.timers.forEach((timer) => clearTimeout(timer));
+    this.wakeUps.forEach((wakeUp) => wakeUp());
 
     await Promise.all([...this.consumers].map((consumer) => consumer.disconnect()));
+    await this.producer?.then((producer) => producer.disconnect()).catch(() => undefined);
   }
 
   consume(topic: string, groupId: string, handler: KafkaMessageHandler): void {
-    void this.connect(topic, groupId, handler);
+    void this.connectConsumer(topic, groupId, handler);
   }
 
-  private async connect(
+  async send(topic: string, messages: KafkaMessage[]): Promise<void> {
+    const producer = await this.getProducer();
+
+    await this.ensureTopic(topic);
+    await producer.send({ topic, messages });
+  }
+
+  private async connectConsumer(
     topic: string,
     groupId: string,
     handler: KafkaMessageHandler,
@@ -45,7 +58,7 @@ export class KafkaService implements OnModuleDestroy {
     this.consumers.add(consumer);
 
     try {
-      await this.createTopic(topic);
+      await this.ensureTopic(topic);
       await consumer.connect();
       await consumer.subscribe({ topic });
       await consumer.run({
@@ -63,7 +76,7 @@ export class KafkaService implements OnModuleDestroy {
       this.consumers.delete(consumer);
       await consumer.disconnect().catch(() => undefined);
 
-      this.retryLater(() => this.connect(topic, groupId, handler));
+      this.retryLater(() => this.connectConsumer(topic, groupId, handler));
     }
   }
 
@@ -77,20 +90,55 @@ export class KafkaService implements OnModuleDestroy {
         value: message.value?.toString() ?? '',
       });
 
-      this.isHandlerFailing = false;
+      if (this.handlerFailureCount > 0) {
+        this.handlerFailureCount = 0;
+        this.logger.log('Kafka message handling is restored');
+      }
     } catch (error) {
-      if (!this.isHandlerFailing) {
-        this.isHandlerFailing = true;
+      if (this.handlerFailureCount === 0) {
         this.logger.warn(`Kafka message handling failed, retrying: ${error}`);
       }
 
-      await new Promise((resolve) => setTimeout(resolve, KAFKA_HANDLER_RETRY_DELAY_MS));
+      this.handlerFailureCount += 1;
+
+      await this.sleep(toRetryDelay(this.handlerFailureCount));
 
       throw error;
     }
   }
 
-  private async createTopic(topic: string): Promise<void> {
+  private getProducer(): Promise<KafkaJS.Producer> {
+    this.producer ??= this.connectProducer().catch((error) => {
+      this.producer = null;
+
+      throw error;
+    });
+
+    return this.producer;
+  }
+
+  private async connectProducer(): Promise<KafkaJS.Producer> {
+    const producer = this.kafka.producer({
+      kafkaJS: { acks: -1, idempotent: true },
+      'message.timeout.ms': KAFKA_MESSAGE_TIMEOUT_MS,
+    });
+
+    try {
+      await producer.connect();
+
+      return producer;
+    } catch (error) {
+      await producer.disconnect().catch(() => undefined);
+
+      throw error;
+    }
+  }
+
+  private async ensureTopic(topic: string): Promise<void> {
+    if (this.topics.has(topic)) {
+      return;
+    }
+
     const admin = this.kafka.admin();
 
     await admin.connect();
@@ -105,9 +153,28 @@ export class KafkaService implements OnModuleDestroy {
           },
         ],
       });
+
+      this.topics.add(topic);
     } finally {
       await admin.disconnect();
     }
+  }
+
+  private sleep(delayMs: number): Promise<void> {
+    if (this.isStopped) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+      const wakeUp = () => {
+        clearTimeout(timer);
+        this.wakeUps.delete(wakeUp);
+        resolve();
+      };
+      const timer = setTimeout(wakeUp, delayMs);
+
+      this.wakeUps.add(wakeUp);
+    });
   }
 
   private retryLater(connect: () => Promise<void>): void {

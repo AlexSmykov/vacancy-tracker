@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { RESEND_API_URL } from './mail.const';
+import { MailProviderError } from './mail.error';
 import { MailService } from './mail.service';
 import { MailMessage } from './mail.type';
 
@@ -80,6 +81,15 @@ describe('MailService', () => {
     fetchMock.mockResolvedValue(new Response('rate limit', { status: 429 }));
 
     await expect(mailService.send(MESSAGE)).rejects.toThrow('429');
+  });
+
+  it('tells the status and the answer of the provider in the error', async () => {
+    fetchMock.mockResolvedValue(new Response('invalid address', { status: 422 }));
+
+    const error = await mailService.send(MESSAGE).catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(MailProviderError);
+    expect(error).toMatchObject({ status: 422, body: 'invalid address' });
   });
 
   it('fails when the provider is unreachable', async () => {

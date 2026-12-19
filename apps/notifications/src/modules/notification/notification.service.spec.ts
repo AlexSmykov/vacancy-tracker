@@ -8,9 +8,14 @@ import {
 } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
 import { KafkaMessage, KafkaMessageHandler } from '../../kafka/kafka.type';
+import { MailProviderError } from '../../mail/mail.error';
 import { MailService } from '../../mail/mail.service';
 import { RedisService } from '../../redis/redis.service';
-import { NOTIFICATION_GROUP_ID, NOTIFICATION_PROCESSED_TTL_SECONDS } from './notification.const';
+import {
+  NOTIFICATION_DEAD_LETTER_TOPIC,
+  NOTIFICATION_GROUP_ID,
+  NOTIFICATION_PROCESSED_TTL_SECONDS,
+} from './notification.const';
 import { NotificationService } from './notification.service';
 import { toNotificationMail } from './notification.utils';
 
@@ -39,9 +44,11 @@ describe('NotificationService', () => {
   let notificationService: NotificationService;
   let calls: string[];
   let warn: jest.SpyInstance;
+  let log: jest.SpyInstance;
 
   const kafka = {
     consume: jest.fn(),
+    send: jest.fn(),
   };
 
   const mail = {
@@ -65,6 +72,9 @@ describe('NotificationService', () => {
     mail.send.mockImplementation(async () => {
       calls.push('send');
     });
+    kafka.send.mockImplementation(async () => {
+      calls.push('dead letter');
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -76,10 +86,12 @@ describe('NotificationService', () => {
     }).compile();
 
     notificationService = module.get<NotificationService>(NotificationService);
+    log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
     warn.mockRestore();
+    log.mockRestore();
   });
 
   describe('onModuleInit', () => {
@@ -124,6 +136,20 @@ describe('NotificationService', () => {
       expect(calls).toEqual(['send', 'mark']);
     });
 
+    it('logs the sent mail by the event id, without the address', async () => {
+      await notificationService.handle(toMessage(EVENT));
+
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith('Mail about the event event-id is sent');
+    });
+
+    it('logs nothing when the mail is not sent', async () => {
+      mail.send.mockRejectedValue(new Error('Mail provider is down'));
+
+      await expect(notificationService.handle(toMessage(EVENT))).rejects.toThrow();
+      expect(log).not.toHaveBeenCalled();
+    });
+
     it('waits until the event is remembered', async () => {
       let finishMarking: () => void = () => undefined;
       redis.setWithTtl.mockImplementation(
@@ -163,6 +189,84 @@ describe('NotificationService', () => {
 
       await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
       expect(redis.setWithTtl).not.toHaveBeenCalled();
+      expect(kafka.send).not.toHaveBeenCalled();
+    });
+
+    describe('when the provider refuses this mail', () => {
+      const refusal = new MailProviderError(422, 'Invalid `to` field');
+
+      beforeEach(() => {
+        mail.send.mockRejectedValue(refusal);
+      });
+
+      it.each([400, 409, 422])('does not fail on the status %i', async (status) => {
+        mail.send.mockRejectedValue(new MailProviderError(status, 'refused'));
+
+        await expect(notificationService.handle(toMessage(EVENT))).resolves.toBeUndefined();
+      });
+
+      it('moves the original message with the reason to the dead letter topic', async () => {
+        const message = toMessage(EVENT);
+
+        await notificationService.handle(message);
+
+        expect(kafka.send).toHaveBeenCalledTimes(1);
+        const [topic, [deadLetter]] = kafka.send.mock.calls[0];
+
+        expect(topic).toBe(NOTIFICATION_DEAD_LETTER_TOPIC);
+        expect(topic).toBe('application-events.notifications.dead-letter');
+        expect(deadLetter.key).toBe(message.key);
+        expect(JSON.parse(deadLetter.value)).toMatchObject({
+          reason: 'Mail provider answered 422: Invalid `to` field',
+          message: message.value,
+        });
+      });
+
+      it('remembers the event only after the message is in the dead letter topic', async () => {
+        await notificationService.handle(toMessage(EVENT));
+
+        expect(redis.setWithTtl).toHaveBeenCalledWith(
+          PROCESSED_KEY,
+          NOTIFICATION_PROCESSED_TTL_SECONDS,
+        );
+        expect(calls).toEqual(['dead letter', 'mark']);
+      });
+
+      it('warns with the event id and the status, without the answer of the provider', async () => {
+        await notificationService.handle(toMessage(EVENT));
+
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0][0]).toContain('event-id');
+        expect(warn.mock.calls[0][0]).toContain('422');
+        expect(warn.mock.calls[0][0]).not.toContain('Invalid');
+        expect(log).not.toHaveBeenCalled();
+      });
+
+      it('fails and does not remember the event when the dead letter topic is unavailable', async () => {
+        const error = new Error('Kafka is down');
+        kafka.send.mockRejectedValue(error);
+
+        await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
+        expect(redis.setWithTtl).not.toHaveBeenCalled();
+      });
+    });
+
+    it.each([401, 403, 429, 500, 503])(
+      'fails and keeps the message in the line when the provider answers %i',
+      async (status) => {
+        const error = new MailProviderError(status, 'failed');
+        mail.send.mockRejectedValue(error);
+
+        await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
+        expect(kafka.send).not.toHaveBeenCalled();
+        expect(redis.setWithTtl).not.toHaveBeenCalled();
+      },
+    );
+
+    it('does not use the dead letter topic when the mail is sent', async () => {
+      await notificationService.handle(toMessage(EVENT));
+
+      expect(kafka.send).not.toHaveBeenCalled();
     });
 
     it('fails without sending the mail when the storage is unavailable', async () => {

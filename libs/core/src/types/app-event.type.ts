@@ -21,3 +21,8 @@ export type AppEvent =
       type: typeof APP_EVENT_TYPES.applicationStatusChanged;
       payload: ApplicationStatusChangedPayload;
     };
+
+export type AppEventMessage = AppEvent & {
+  id: string;
+  createdAt: number;
+};

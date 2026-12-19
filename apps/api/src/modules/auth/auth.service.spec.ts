@@ -22,6 +22,7 @@ const user: User = {
   passwordHash: 'passwordHash',
   firstName: 'firstName',
   lastName: 'lastName',
+  emailNotifications: false,
   lastLoginAt: null,
   createdAt: NOW,
   updatedAt: NOW,

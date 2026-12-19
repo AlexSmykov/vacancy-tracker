@@ -14,7 +14,10 @@ module.exports = {
       target: 'node',
       compiler: 'tsc',
       main: './src/main.ts',
-      additionalEntryPoints: [{ entryName: 'seed', entryPath: './prisma/seeds/initial-data.ts' }],
+      additionalEntryPoints: [
+        { entryName: 'seed', entryPath: './prisma/seeds/initial-data.ts' },
+        { entryName: 'worker', entryPath: './src/worker.ts' },
+      ],
       tsConfig: './tsconfig.app.json',
       assets: ['./src/assets'],
       optimization: false,

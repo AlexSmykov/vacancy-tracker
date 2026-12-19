@@ -1,8 +1,10 @@
 import { APP_EVENT_TYPES, AppEventMessage, EDITOR_TYPES } from '@vacancy-tracker/core';
-import { parseAppEventMessage, toNotificationMail } from './notification.utils';
+import { parseAppEventMessage, toNotificationMail, toProcessedKey } from './notification.utils';
 
 const PAYLOAD = {
   userId: 'user-id',
+  userEmail: 'user@example.com',
+  emailNotifications: true,
   applicationId: 'application-id',
   position: 'Frontend developer',
   companyName: 'Acme',
@@ -38,8 +40,12 @@ describe('parseAppEventMessage', () => {
     ['an event without an id', JSON.stringify({ ...CREATED, id: undefined })],
     ['an event without a payload', JSON.stringify({ ...CREATED, payload: undefined })],
     [
-      'an event without a user',
-      JSON.stringify({ ...CREATED, payload: { ...PAYLOAD, userId: undefined } }),
+      'an event without the user email',
+      JSON.stringify({ ...CREATED, payload: { ...PAYLOAD, userEmail: undefined } }),
+    ],
+    [
+      'an event without the notifications flag',
+      JSON.stringify({ ...CREATED, payload: { ...PAYLOAD, emailNotifications: undefined } }),
     ],
     [
       'an event without an editor',
@@ -47,6 +53,12 @@ describe('parseAppEventMessage', () => {
     ],
   ])('returns null for %s', (_, value) => {
     expect(parseAppEventMessage(value)).toBeNull();
+  });
+});
+
+describe('toProcessedKey', () => {
+  it('builds a key of the notifications service from the event id', () => {
+    expect(toProcessedKey('event-id')).toBe('notifications:processed:event-id');
   });
 });
 
@@ -65,39 +77,39 @@ describe('toNotificationMail', () => {
     }
   });
 
-  it('addresses the mail to the given recipient', () => {
-    expect(toNotificationMail(CREATED, 'user@example.com').to).toBe('user@example.com');
+  it('addresses the mail to the user from the event', () => {
+    expect(toNotificationMail(CREATED).to).toBe('user@example.com');
   });
 
   it('uses the event id as the idempotency key', () => {
-    expect(toNotificationMail(CREATED, 'user@example.com').idempotencyKey).toBe('event-id');
+    expect(toNotificationMail(CREATED).idempotencyKey).toBe('event-id');
   });
 
   it('describes a created application', () => {
-    const mail = toNotificationMail(CREATED, 'user@example.com');
+    const mail = toNotificationMail(CREATED);
 
     expect(mail.subject).toBe('Claude added a new application: Frontend developer at Acme');
     expect(mail.text).toContain('"Claude" added a new application: Frontend developer at Acme.');
   });
 
   it('describes a status change', () => {
-    const mail = toNotificationMail(STATUS_CHANGED, 'user@example.com');
+    const mail = toNotificationMail(STATUS_CHANGED);
 
     expect(mail.subject).toBe('Claude moved Frontend developer at Acme from "found" to "applied"');
   });
 
   it('links to the application page', () => {
-    const mail = toNotificationMail(CREATED, 'user@example.com');
-
-    expect(mail.text).toContain('https://tracker.example.com/application/application-id');
+    expect(toNotificationMail(CREATED).text).toContain(
+      'https://tracker.example.com/application/application-id',
+    );
   });
 
   it('uses the local address when the app url is not set', () => {
     delete process.env.APP_URL;
 
-    const mail = toNotificationMail(CREATED, 'user@example.com');
-
-    expect(mail.text).toContain('http://localhost:4200/application/application-id');
+    expect(toNotificationMail(CREATED).text).toContain(
+      'http://localhost:4200/application/application-id',
+    );
   });
 
   it('uses a generic name when the token has no name', () => {
@@ -106,6 +118,6 @@ describe('toNotificationMail', () => {
       payload: { ...PAYLOAD, editor: { type: EDITOR_TYPES.apiToken, tokenName: null } },
     };
 
-    expect(toNotificationMail(event, 'user@example.com').subject).toContain('API token added');
+    expect(toNotificationMail(event).subject).toContain('API token added');
   });
 });

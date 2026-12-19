@@ -2,10 +2,10 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { APP_EVENT_TOPIC, EDITOR_TYPES } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
 import { KafkaMessage } from '../../kafka/kafka.type';
-import { NOTIFICATION_GROUP_ID } from './notification.const';
-import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../../mail/mail.service';
-import { parseAppEventMessage, toNotificationMail } from './notification.utils';
+import { RedisService } from '../../redis/redis.service';
+import { NOTIFICATION_GROUP_ID, NOTIFICATION_PROCESSED_TTL_SECONDS } from './notification.const';
+import { parseAppEventMessage, toNotificationMail, toProcessedKey } from './notification.utils';
 
 @Injectable()
 export class NotificationService implements OnModuleInit {
@@ -13,7 +13,7 @@ export class NotificationService implements OnModuleInit {
 
   constructor(
     private readonly kafka: KafkaService,
-    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
     private readonly mailService: MailService,
   ) {}
 
@@ -22,33 +22,26 @@ export class NotificationService implements OnModuleInit {
   }
 
   async handle(message: KafkaMessage): Promise<void> {
-    const parsedMessage = parseAppEventMessage(message.value);
+    const event = parseAppEventMessage(message.value);
 
-    if (!parsedMessage) {
+    if (!event) {
       this.logger.warn(`Kafka message is skipped, unknown format: ${message.value}`);
 
       return;
     }
 
-    if (parsedMessage.payload.editor.type !== EDITOR_TYPES.apiToken) {
+    if (event.payload.editor.type !== EDITOR_TYPES.apiToken || !event.payload.emailNotifications) {
       return;
     }
 
-    const user = await this.prisma.user.findUnique({ where: { id: parsedMessage.payload.userId } });
+    const processedKey = toProcessedKey(event.id);
 
-    if (
-      !user?.emailNotifications ||
-      (await this.prisma.processedEvent.findUnique({ where: { eventId: parsedMessage.id } }))
-    ) {
+    if (await this.redis.exists(processedKey)) {
       return;
     }
 
-    await this.mailService.send(toNotificationMail(parsedMessage, user.email));
+    await this.mailService.send(toNotificationMail(event));
 
-    await this.prisma.processedEvent.create({
-      data: {
-        eventId: parsedMessage.id,
-      },
-    });
+    await this.redis.setWithTtl(processedKey, NOTIFICATION_PROCESSED_TTL_SECONDS);
   }
 }

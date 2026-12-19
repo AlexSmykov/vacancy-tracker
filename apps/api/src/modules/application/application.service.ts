@@ -19,7 +19,7 @@ import {
 } from '@vacancy-tracker/core';
 import { searchPage } from '../../core/search/search.utils';
 import { PrismaService } from '../../prisma/prisma.service';
-import { APPLICATION_INCLUDE } from './application.const';
+import { APPLICATION_INCLUDE, EVENT_USER_SELECT } from './application.const';
 import { toApplicationData, toApplicationDto, toApplicationFullDto } from './application.transform';
 import { isNotFoundError, toHttpError } from '../../prisma/prisma.utils';
 import { toEditorData } from '../../core/editor/editor.utils';
@@ -81,10 +81,17 @@ export class ApplicationService {
           include: APPLICATION_INCLUDE,
         });
 
+        const user = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: EVENT_USER_SELECT,
+        });
+
         const event: AppEvent = {
           type: APP_EVENT_TYPES.applicationCreated,
           payload: {
             userId: userId,
+            userEmail: user.email,
+            emailNotifications: user.emailNotifications,
             applicationId: applicationDto.id,
             position: applicationDto.position,
             companyName: applicationDto.company.name,
@@ -187,10 +194,17 @@ export class ApplicationService {
           },
         });
 
+        const user = await tx.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: EVENT_USER_SELECT,
+        });
+
         const event: AppEvent = {
           type: APP_EVENT_TYPES.applicationStatusChanged,
           payload: {
             userId: userId,
+            userEmail: user.email,
+            emailNotifications: user.emailNotifications,
             applicationId: application.id,
             position: application.position,
             companyName: application.company.name,

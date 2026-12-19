@@ -1,0 +1,2 @@
+export const KAFKA_RECONNECT_DELAY_MS = 5000;
+export const KAFKA_HANDLER_RETRY_DELAY_MS = 3000;

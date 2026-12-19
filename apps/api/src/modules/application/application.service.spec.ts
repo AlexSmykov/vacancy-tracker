@@ -88,6 +88,8 @@ const dto: ApplicationRequestDto = {
   sourceCode: SOURCE_CODES.telegram,
 };
 
+const EVENT_USER = { email: 'user@example.com', emailNotifications: true };
+
 describe('ApplicationService', () => {
   let applicationService: ApplicationService;
 
@@ -99,6 +101,9 @@ describe('ApplicationService', () => {
     },
     statusHistory: {
       create: jest.fn(),
+    },
+    user: {
+      findUniqueOrThrow: jest.fn(),
     },
     outboxEvent: {
       create: jest.fn(),
@@ -125,6 +130,7 @@ describe('ApplicationService', () => {
     prisma.$transaction.mockImplementation((callback: (client: typeof tx) => unknown) =>
       callback(tx),
     );
+    tx.user.findUniqueOrThrow.mockResolvedValue(EVENT_USER);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -347,6 +353,8 @@ describe('ApplicationService', () => {
           type: APP_EVENT_TYPES.applicationCreated,
           payload: {
             userId: USER_ID,
+            userEmail: EVENT_USER.email,
+            emailNotifications: EVENT_USER.emailNotifications,
             applicationId: APPLICATION_ID,
             position: 'Frontend developer',
             companyName: 'Company',
@@ -530,6 +538,8 @@ describe('ApplicationService', () => {
           type: APP_EVENT_TYPES.applicationStatusChanged,
           payload: {
             userId: USER_ID,
+            userEmail: EVENT_USER.email,
+            emailNotifications: EVENT_USER.emailNotifications,
             applicationId: APPLICATION_ID,
             position: 'Frontend developer',
             companyName: 'Company',

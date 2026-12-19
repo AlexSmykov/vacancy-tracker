@@ -4,6 +4,8 @@ import { APP_EVENT_TYPES } from '../enums';
 
 export type ApplicationCreatedPayload = {
   userId: string;
+  userEmail: string;
+  emailNotifications: boolean;
   applicationId: string;
   position: string;
   companyName: string;

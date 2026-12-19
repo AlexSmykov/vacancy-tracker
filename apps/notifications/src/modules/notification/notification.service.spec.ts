@@ -9,18 +9,20 @@ import {
 import { KafkaService } from '../../kafka/kafka.service';
 import { KafkaMessage, KafkaMessageHandler } from '../../kafka/kafka.type';
 import { MailService } from '../../mail/mail.service';
-import { PrismaService } from '../../prisma/prisma.service';
-import { NOTIFICATION_GROUP_ID } from './notification.const';
+import { RedisService } from '../../redis/redis.service';
+import { NOTIFICATION_GROUP_ID, NOTIFICATION_PROCESSED_TTL_SECONDS } from './notification.const';
 import { NotificationService } from './notification.service';
 import { toNotificationMail } from './notification.utils';
 
-const USER = { id: 'user-id', email: 'user@example.com', emailNotifications: true };
+const PROCESSED_KEY = 'notifications:processed:event-id';
 
 const EVENT: AppEventMessage = {
   id: 'event-id',
   type: APP_EVENT_TYPES.applicationCreated,
   payload: {
-    userId: USER.id,
+    userId: 'user-id',
+    userEmail: 'user@example.com',
+    emailNotifications: true,
     applicationId: 'application-id',
     position: 'Frontend developer',
     companyName: 'Acme',
@@ -46,14 +48,9 @@ describe('NotificationService', () => {
     send: jest.fn(),
   };
 
-  const prisma = {
-    user: {
-      findUnique: jest.fn(),
-    },
-    processedEvent: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
-    },
+  const redis = {
+    exists: jest.fn(),
+    setWithTtl: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -61,9 +58,8 @@ describe('NotificationService', () => {
     calls = [];
     warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
-    prisma.user.findUnique.mockResolvedValue(USER);
-    prisma.processedEvent.findUnique.mockResolvedValue(null);
-    prisma.processedEvent.create.mockImplementation(async () => {
+    redis.exists.mockResolvedValue(false);
+    redis.setWithTtl.mockImplementation(async () => {
       calls.push('mark');
     });
     mail.send.mockImplementation(async () => {
@@ -75,7 +71,7 @@ describe('NotificationService', () => {
         NotificationService,
         { provide: KafkaService, useValue: kafka },
         { provide: MailService, useValue: mail },
-        { provide: PrismaService, useValue: prisma },
+        { provide: RedisService, useValue: redis },
       ],
     }).compile();
 
@@ -109,24 +105,28 @@ describe('NotificationService', () => {
   });
 
   describe('handle', () => {
-    it('sends the mail about the event to the user', async () => {
+    it('sends the mail about the event', async () => {
       await notificationService.handle(toMessage(EVENT));
 
-      expect(prisma.user.findUnique).toHaveBeenCalledWith({ where: { id: USER.id } });
       expect(mail.send).toHaveBeenCalledTimes(1);
-      expect(mail.send).toHaveBeenCalledWith(toNotificationMail(EVENT, USER.email));
+      expect(mail.send).toHaveBeenCalledWith(toNotificationMail(EVENT));
     });
 
-    it('marks the event as processed after the mail is sent', async () => {
+    it('remembers the event for a week after the mail is sent', async () => {
       await notificationService.handle(toMessage(EVENT));
 
-      expect(prisma.processedEvent.create).toHaveBeenCalledWith({ data: { eventId: EVENT.id } });
+      expect(redis.setWithTtl).toHaveBeenCalledTimes(1);
+      expect(redis.setWithTtl).toHaveBeenCalledWith(
+        PROCESSED_KEY,
+        NOTIFICATION_PROCESSED_TTL_SECONDS,
+      );
+      expect(NOTIFICATION_PROCESSED_TTL_SECONDS).toBe(604800);
       expect(calls).toEqual(['send', 'mark']);
     });
 
-    it('waits until the event is marked as processed', async () => {
+    it('waits until the event is remembered', async () => {
       let finishMarking: () => void = () => undefined;
-      prisma.processedEvent.create.mockImplementation(
+      redis.setWithTtl.mockImplementation(
         () =>
           new Promise<void>((resolve) => {
             finishMarking = resolve;
@@ -148,26 +148,32 @@ describe('NotificationService', () => {
     });
 
     it('does not send the mail twice for the same event', async () => {
-      prisma.processedEvent.findUnique.mockResolvedValue({ eventId: EVENT.id });
+      redis.exists.mockResolvedValue(true);
 
       await notificationService.handle(toMessage(EVENT));
 
-      expect(prisma.processedEvent.findUnique).toHaveBeenCalledWith({
-        where: { eventId: EVENT.id },
-      });
+      expect(redis.exists).toHaveBeenCalledWith(PROCESSED_KEY);
       expect(mail.send).not.toHaveBeenCalled();
-      expect(prisma.processedEvent.create).not.toHaveBeenCalled();
+      expect(redis.setWithTtl).not.toHaveBeenCalled();
     });
 
-    it('does not mark the event and fails when the mail is not sent', async () => {
+    it('does not remember the event and fails when the mail is not sent', async () => {
       const error = new Error('Mail provider is down');
       mail.send.mockRejectedValue(error);
 
       await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
-      expect(prisma.processedEvent.create).not.toHaveBeenCalled();
+      expect(redis.setWithTtl).not.toHaveBeenCalled();
     });
 
-    it('ignores actions of the user without asking the database', async () => {
+    it('fails without sending the mail when the storage is unavailable', async () => {
+      const error = new Error('Redis is down');
+      redis.exists.mockRejectedValue(error);
+
+      await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
+      expect(mail.send).not.toHaveBeenCalled();
+    });
+
+    it('ignores actions of the user without asking the storage', async () => {
       const event: AppEventMessage = {
         ...EVENT,
         payload: { ...EVENT.payload, editor: { type: EDITOR_TYPES.user, tokenName: null } },
@@ -175,25 +181,20 @@ describe('NotificationService', () => {
 
       await notificationService.handle(toMessage(event));
 
-      expect(prisma.user.findUnique).not.toHaveBeenCalled();
+      expect(redis.exists).not.toHaveBeenCalled();
       expect(mail.send).not.toHaveBeenCalled();
     });
 
     it('does not send the mail when the user turned notifications off', async () => {
-      prisma.user.findUnique.mockResolvedValue({ ...USER, emailNotifications: false });
+      const event: AppEventMessage = {
+        ...EVENT,
+        payload: { ...EVENT.payload, emailNotifications: false },
+      };
 
-      await notificationService.handle(toMessage(EVENT));
-
-      expect(mail.send).not.toHaveBeenCalled();
-      expect(prisma.processedEvent.create).not.toHaveBeenCalled();
-    });
-
-    it('does not send the mail when the user no longer exists', async () => {
-      prisma.user.findUnique.mockResolvedValue(null);
-
-      await notificationService.handle(toMessage(EVENT));
+      await notificationService.handle(toMessage(event));
 
       expect(mail.send).not.toHaveBeenCalled();
+      expect(redis.setWithTtl).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -204,7 +205,7 @@ describe('NotificationService', () => {
       await expect(notificationService.handle(message)).resolves.toBeUndefined();
 
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(prisma.user.findUnique).not.toHaveBeenCalled();
+      expect(redis.exists).not.toHaveBeenCalled();
       expect(mail.send).not.toHaveBeenCalled();
     });
   });

@@ -8,6 +8,7 @@
     "start:all": "nx run-many -t serve",
     "start:api": "nx serve api",
     "start:web": "nx serve web",
+    "start:notifications": "nx serve notifications",
     "start:db": "docker compose up -d",
     "db:down": "docker compose down",
     "db:format-scheme": "prisma format",

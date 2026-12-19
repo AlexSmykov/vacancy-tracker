@@ -19,7 +19,13 @@
     "test:all": "nx run-many -t test --watch",
     "test:api": "nx test api --watch",
     "test:web": "nx test web --watch",
-    "server:ssh": "ssh root@143.110.225.105"
+    "server:ssh": "ssh root@143.110.225.105",
+    "server:ps": "ssh root@143.110.225.105 \"cd /opt/vacancy-tracker && docker compose ps\"",
+    "server:stats": "ssh root@143.110.225.105 \"docker stats --no-stream && free -m && df -h /\"",
+    "server:logs:api": "ssh -t root@143.110.225.105 \"cd /opt/vacancy-tracker && docker compose logs --tail 100 -f api\"",
+    "server:logs:notifications": "ssh -t root@143.110.225.105 \"cd /opt/vacancy-tracker && docker compose logs --tail 100 -f notifications\"",
+    "server:psql": "ssh -t root@143.110.225.105 \"cd /opt/vacancy-tracker && docker compose exec postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'\"",
+    "server:kafka:dead-letters": "ssh root@143.110.225.105 \"cd /opt/vacancy-tracker && docker compose exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:19092 --topic application-events.notifications.dead-letter --from-beginning --timeout-ms 5000\""
   },
   "private": true,
   "dependencies": {

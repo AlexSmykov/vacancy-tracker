@@ -1,7 +1,6 @@
 import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Store } from '@ngrx/store';
 import {
   applyTextLengthValidators,
@@ -29,7 +28,6 @@ import { applicationFormFeature } from './store/application-form.reducer';
   styleUrl: './application-form.component.scss',
   imports: [
     MatButtonModule,
-    MatProgressBarModule,
     FormComponent,
     FormTextFieldComponent,
     FormSelectFieldComponent,

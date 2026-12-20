@@ -200,13 +200,11 @@ describe('DashboardComponent', () => {
     api.search.mockReturnValue(answer);
     await click('30 days');
 
-    expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
     expect(getElement().querySelector('.content.outdated')).not.toBeNull();
 
     answer.next(dashboard);
     await fixture.whenStable();
 
-    expect(getElement().querySelector('mat-progress-bar')).toBeNull();
     expect(getElement().querySelector('.content.outdated')).toBeNull();
   });
 

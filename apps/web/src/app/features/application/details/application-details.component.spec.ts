@@ -290,10 +290,9 @@ describe('ApplicationDetailsComponent', () => {
     expect(getElement().querySelector('dl')).toBeNull();
   });
 
-  it('shows the progress bar instead of the not found text while loading', async () => {
+  it('does not show the not found text while loading', async () => {
     await setState({ loading: true });
 
-    expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
     expect(getElement().querySelector('.missing')).toBeNull();
   });
 });

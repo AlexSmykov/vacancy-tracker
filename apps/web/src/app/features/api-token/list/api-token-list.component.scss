@@ -66,19 +66,10 @@
   --mat-table-background-color: transparent;
   --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
 
-  position: relative;
   overflow: auto;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 8px;
   background: var(--mat-sys-surface-container-lowest);
-}
-
-.progress {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  left: 0;
 }
 
 .row {

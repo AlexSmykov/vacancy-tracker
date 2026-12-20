@@ -160,7 +160,6 @@ describe('ApplicationFormComponent', () => {
       await setState({ loading: true });
 
       expect(getButton('Create')?.disabled).toBe(true);
-      expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
     });
   });
 

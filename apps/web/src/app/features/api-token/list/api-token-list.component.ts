@@ -10,7 +10,6 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Store } from '@ngrx/store';
@@ -35,7 +34,6 @@ const TOKEN_MASK = '•'.repeat(32);
     DatePipe,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule,
     MatTableModule,
     MatTooltipModule,
     PageHeaderComponent,

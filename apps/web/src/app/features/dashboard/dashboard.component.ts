@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { APPLICATION_STATUSES } from '@vacancy-tracker/core';
 import { CardComponent } from '../../shared/components/card/card.component';
@@ -26,7 +25,6 @@ import { DashboardWaitingComponent } from './waiting/dashboard-waiting.component
     RouterLink,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule,
     PageHeaderComponent,
     CardComponent,
     DashboardActivityComponent,

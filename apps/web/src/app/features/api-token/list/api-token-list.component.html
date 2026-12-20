@@ -45,10 +45,6 @@
   }
 
   <div class="table-container">
-    @if (loading()) {
-      <mat-progress-bar class="progress" mode="indeterminate" />
-    }
-
     <table mat-table [dataSource]="items()">
       <ng-container matColumnDef="name">
         <th *matHeaderCellDef mat-header-cell>Name</th>

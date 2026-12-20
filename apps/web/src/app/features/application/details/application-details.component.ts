@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ApplicationStatusChangeDto } from '@vacancy-tracker/core';
@@ -36,7 +35,6 @@ const DELETE_DIALOG_DATA: ConfirmDialogData = {
     DatePipe,
     RouterLink,
     MatButtonModule,
-    MatProgressBarModule,
     PageHeaderComponent,
     EditedByComponent,
     ApplicationStatusChipComponent,

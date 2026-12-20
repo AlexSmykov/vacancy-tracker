@@ -124,10 +124,9 @@ describe('ApiTokenListComponent', () => {
     expect(getElement().querySelector('.empty')?.textContent?.trim()).toBe('No tokens yet');
   });
 
-  it('shows the progress bar and blocks deleting while loading', async () => {
+  it('blocks deleting while loading', async () => {
     await setState({ loading: true });
 
-    expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
     expect(getDeleteButtons().every((button) => button.disabled)).toBe(true);
   });
 

@@ -109,10 +109,9 @@ describe('ApplicationListComponent', () => {
     expect(getElement().querySelector('.empty')?.textContent?.trim()).toBe('No applications yet');
   });
 
-  it('shows the progress bar instead of the empty text while loading', async () => {
+  it('does not show the empty text while loading', async () => {
     await setState({ items: [], total: 0, loading: true });
 
-    expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
     expect(getElement().querySelector('.empty')?.textContent?.trim()).toBe('');
   });
 

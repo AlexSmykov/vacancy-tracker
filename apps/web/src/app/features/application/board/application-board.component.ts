@@ -4,7 +4,6 @@ import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import {
@@ -41,7 +40,6 @@ import { applicationBoardFeature } from './store/application-board.reducer';
     CdkDropListGroup,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule,
     PageHeaderComponent,
   ],
 })

@@ -119,12 +119,6 @@ describe('ApplicationBoardComponent', () => {
     expect(links).toEqual(['/application/new']);
   });
 
-  it('shows the progress bar while loading', async () => {
-    await setState({ loading: true });
-
-    expect(getElement().querySelector('mat-progress-bar')).not.toBeNull();
-  });
-
   it('changes the status when a card is dropped into another column', () => {
     drop(application, 'applied');
 

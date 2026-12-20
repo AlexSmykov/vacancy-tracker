@@ -3,18 +3,18 @@ import { form, FormRoot } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { ApiTokenCreateDto } from '@vacancy-tracker/core';
-import { applyTextValidators } from '../../../core/utils/form-validators.utils';
-import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
+import { applyTextValidators } from '../../../../core/utils/form-validators.utils';
+import { FormTextFieldComponent } from '../../../../shared/components/forms/controls/text-field/form-text-field.component';
 
 @Component({
-  selector: 'vt-api-token-create-dialog',
-  templateUrl: './api-token-create-dialog.component.html',
-  styleUrl: './api-token-create-dialog.component.scss',
+  selector: 'vt-api-token-list-create-dialog',
+  templateUrl: './api-token-list-create-dialog.component.html',
+  styleUrl: './api-token-list-create-dialog.component.scss',
   imports: [FormRoot, MatButtonModule, MatDialogModule, FormTextFieldComponent],
 })
-export class ApiTokenCreateDialogComponent {
+export class ApiTokenListCreateDialogComponent {
   readonly #dialogRef =
-    inject<MatDialogRef<ApiTokenCreateDialogComponent, ApiTokenCreateDto>>(MatDialogRef);
+    inject<MatDialogRef<ApiTokenListCreateDialogComponent, ApiTokenCreateDto>>(MatDialogRef);
 
   readonly #draft = signal<ApiTokenCreateDto>({ name: '' });
 

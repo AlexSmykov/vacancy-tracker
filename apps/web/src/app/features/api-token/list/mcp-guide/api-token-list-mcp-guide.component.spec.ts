@@ -1,14 +1,14 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NotificationService } from '../../../core/services/notification.service';
-import { ApiTokenMcpGuideComponent } from './api-token-mcp-guide.component';
+import { NotificationService } from '../../../../core/services/notification.service';
+import { ApiTokenListMcpGuideComponent } from './api-token-list-mcp-guide.component';
 
 const SERVER_URL = `${location.origin}/api/mcp`;
 
-describe('ApiTokenMcpGuideComponent', () => {
+describe('ApiTokenListMcpGuideComponent', () => {
   const clipboardMock = { copy: vi.fn() };
   const notificationServiceMock = { showSuccess: vi.fn(), showError: vi.fn() };
-  let fixture: ComponentFixture<ApiTokenMcpGuideComponent>;
+  let fixture: ComponentFixture<ApiTokenListMcpGuideComponent>;
 
   function getElement(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -29,7 +29,7 @@ describe('ApiTokenMcpGuideComponent', () => {
       ],
     });
 
-    fixture = TestBed.createComponent(ApiTokenMcpGuideComponent);
+    fixture = TestBed.createComponent(ApiTokenListMcpGuideComponent);
 
     await fixture.whenStable();
   });

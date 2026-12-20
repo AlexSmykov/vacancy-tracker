@@ -142,7 +142,7 @@ describe('ApiTokenListComponent', () => {
       block.tagName.toLowerCase(),
     );
 
-    expect(blocks).toEqual(['vt-api-token-mcp-guide', 'section', 'div']);
+    expect(blocks).toEqual(['vt-api-token-list-mcp-guide', 'section', 'div']);
   });
 
   it('scrolls to the created token so that it is not missed', async () => {
@@ -216,7 +216,7 @@ describe('ApiTokenListComponent', () => {
   it('tells about connecting an AI assistant before any token is created', async () => {
     await setState({ items: [] });
 
-    expect(getElement().querySelector('vt-api-token-mcp-guide')?.textContent).toContain(
+    expect(getElement().querySelector('vt-api-token-list-mcp-guide')?.textContent).toContain(
       'Connect an AI assistant',
     );
   });

@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
-import { ApiTokenCreateDialogComponent } from './api-token-create-dialog.component';
+import { ApiTokenListCreateDialogComponent } from './api-token-list-create-dialog.component';
 
-describe('ApiTokenCreateDialogComponent', () => {
+describe('ApiTokenListCreateDialogComponent', () => {
   const dialogRefMock = { close: vi.fn() };
-  let fixture: ComponentFixture<ApiTokenCreateDialogComponent>;
+  let fixture: ComponentFixture<ApiTokenListCreateDialogComponent>;
 
   function getElement(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -29,11 +29,11 @@ describe('ApiTokenCreateDialogComponent', () => {
     dialogRefMock.close.mockReset();
 
     await TestBed.configureTestingModule({
-      imports: [ApiTokenCreateDialogComponent],
+      imports: [ApiTokenListCreateDialogComponent],
       providers: [{ provide: MatDialogRef, useValue: dialogRefMock }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ApiTokenCreateDialogComponent);
+    fixture = TestBed.createComponent(ApiTokenListCreateDialogComponent);
 
     await fixture.whenStable();
   });

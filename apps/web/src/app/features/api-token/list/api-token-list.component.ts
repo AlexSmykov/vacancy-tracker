@@ -20,8 +20,8 @@ import { ConfirmDialogData } from '../../../shared/components/confirm-dialog/con
 import { CopyFieldComponent } from '../../../shared/components/copy-field/copy-field.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { VisibilityToggleComponent } from '../../../shared/components/visibility-toggle/visibility-toggle.component';
-import { ApiTokenCreateDialogComponent } from '../create-dialog/api-token-create-dialog.component';
-import { ApiTokenMcpGuideComponent } from '../mcp-guide/api-token-mcp-guide.component';
+import { ApiTokenListCreateDialogComponent } from './create-dialog/api-token-list-create-dialog.component';
+import { ApiTokenListMcpGuideComponent } from './mcp-guide/api-token-list-mcp-guide.component';
 import { ApiTokenListPageActions } from './store/api-token-list.actions';
 import { apiTokenListFeature } from './store/api-token-list.reducer';
 
@@ -41,7 +41,7 @@ const TOKEN_MASK = '•'.repeat(32);
     PageHeaderComponent,
     VisibilityToggleComponent,
     CopyFieldComponent,
-    ApiTokenMcpGuideComponent,
+    ApiTokenListMcpGuideComponent,
   ],
 })
 export default class ApiTokenListComponent {
@@ -77,7 +77,9 @@ export default class ApiTokenListComponent {
 
   create(): void {
     this.#dialog
-      .open<ApiTokenCreateDialogComponent, void, ApiTokenCreateDto>(ApiTokenCreateDialogComponent)
+      .open<ApiTokenListCreateDialogComponent, void, ApiTokenCreateDto>(
+        ApiTokenListCreateDialogComponent,
+      )
       .afterClosed()
       .subscribe((dto) => {
         if (dto) {

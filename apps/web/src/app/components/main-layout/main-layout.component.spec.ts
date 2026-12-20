@@ -9,7 +9,14 @@ import MainLayoutComponent from './main-layout.component';
 
 const session: AuthSessionDto = {
   accessToken: 'token-1',
-  user: { id: 'user-1', email: 'user@example.com', firstName: null, lastName: null },
+  user: {
+    id: 'user-1',
+    email: 'user@example.com',
+    firstName: null,
+    lastName: null,
+    emailVerified: false,
+    emailNotifications: false,
+  },
 };
 
 describe('MainLayoutComponent', () => {
@@ -90,6 +97,15 @@ describe('MainLayoutComponent', () => {
     );
   });
 
+  it('links the account block to the profile page', () => {
+    expect(getElement().querySelector('.profile')?.getAttribute('href')).toBe('/profile');
+  });
+
+  it('does not remind about the unconfirmed email outside the profile', () => {
+    expect(authService.user()?.emailVerified).toBe(false);
+    expect(getElement().textContent).not.toContain('Confirm');
+  });
+
   it('opens the login page when the session ends', async () => {
     authService.clearSession();
     await fixture.whenStable();
@@ -98,7 +114,7 @@ describe('MainLayoutComponent', () => {
   });
 
   it('signs out and opens the login page', async () => {
-    getElement().querySelector('button')?.click();
+    getElement().querySelector<HTMLButtonElement>('.sign-out')?.click();
 
     httpMock.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();

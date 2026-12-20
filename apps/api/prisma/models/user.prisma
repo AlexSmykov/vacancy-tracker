@@ -4,6 +4,7 @@ model User {
   passwordHash       String    @map("password_hash")
   firstName          String?   @map("first_name")
   lastName           String?   @map("last_name")
+  emailVerifiedAt    DateTime? @map("email_verified_at") @db.Timestamptz(3)
   emailNotifications Boolean   @default(false) @map("email_notifications")
   lastLoginAt        DateTime? @map("last_login_at") @db.Timestamptz(3)
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -11,6 +12,7 @@ model User {
 
   refreshTokens RefreshToken[]
   apiTokens     ApiToken[]
+  userCodes     UserCode[]
   companies     Company[]
   applications  Application[]
   tags          Tag[]

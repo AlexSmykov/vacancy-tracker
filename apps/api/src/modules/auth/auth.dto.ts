@@ -58,6 +58,12 @@ export class AuthUserResponseDto implements AuthUserDto {
 
   @ApiProperty({ type: String, nullable: true, example: 'Doe' })
   lastName!: string | null;
+
+  @ApiProperty({ description: 'The user entered the code from the confirmation email' })
+  emailVerified!: boolean;
+
+  @ApiProperty({ description: 'Emails about changes made with API tokens' })
+  emailNotifications!: boolean;
 }
 
 export class AuthResponseDto implements AuthSessionDto {

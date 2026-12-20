@@ -1,5 +1,6 @@
 export const API_TAGS = {
   auth: 'Auth',
+  account: 'Account',
   application: 'Application',
   company: 'Company',
   dashboard: 'Dashboard',
@@ -9,6 +10,7 @@ export const API_TAGS = {
 
 export const API_TAG_DESCRIPTIONS: Record<keyof typeof API_TAGS, string> = {
   auth: 'Accounts and sessions',
+  account: 'Email confirmation and profile',
   application: 'Job applications and their status history',
   company: 'Companies the applications belong to',
   dashboard: 'Statistics of the job search',

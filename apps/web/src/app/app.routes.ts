@@ -64,6 +64,11 @@ export const appRoutes: Route[] = [
         ],
         loadComponent: () => import('./features/api-token/list/api-token-list.component'),
       },
+      {
+        path: APP_ROUTE_PATHS.profile,
+        title: 'Profile · Vacancy Tracker',
+        loadComponent: () => import('./features/account/profile/account-profile.component'),
+      },
     ],
   },
   {

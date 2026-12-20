@@ -12,6 +12,7 @@ import { RedisModule } from '../redis/redis.module';
 import { CacheModule } from '../cache/cache.module';
 import { KafkaModule } from '../kafka/kafka.module';
 import { OutboxModule } from '../outbox/outbox.module';
+import { AccountModule } from '../modules/account/account.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { OutboxModule } from '../outbox/outbox.module';
     OutboxModule,
     HealthModule,
     AuthModule,
+    AccountModule,
     ApplicationModule,
     CompanyModule,
     DashboardModule,

@@ -1,5 +1,10 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { AuthSessionDto, LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
+import {
+  AuthSessionDto,
+  AuthUserDto,
+  LoginRequestDto,
+  RegisterRequestDto,
+} from '@vacancy-tracker/core';
 import { catchError, map, Observable, of, share, tap } from 'rxjs';
 import { AuthApiService } from '../api/auth/auth-api.service';
 
@@ -44,6 +49,10 @@ export class AuthService {
       catchError(() => of(undefined)),
       tap(() => this.clearSession()),
     );
+  }
+
+  setUser(user: AuthUserDto): void {
+    this.#session.update((session) => session && { ...session, user });
   }
 
   clearSession(): void {

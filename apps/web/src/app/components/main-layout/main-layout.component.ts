@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { getAppRouteLink } from '../../app.link';
+import { APP_ROUTE_PATHS, getAppRouteLink } from '../../app.link';
 import { AuthService } from '../../core/services/auth.service';
 import { AUTH_ROUTE_PATHS, getAuthRouteLink } from '../../features/auth/auth.link';
 import { MAIN_LAYOUT_COMPACT_QUERY, MAIN_LAYOUT_NAV_ITEMS } from './main-layout.consts';
@@ -27,6 +27,7 @@ export default class MainLayoutComponent {
   readonly #breakpointObserver = inject(BreakpointObserver);
 
   readonly homeLink = getAppRouteLink();
+  readonly profileLink = getAppRouteLink(APP_ROUTE_PATHS.profile);
   readonly navItems = MAIN_LAYOUT_NAV_ITEMS;
 
   readonly user = this.#authService.user;

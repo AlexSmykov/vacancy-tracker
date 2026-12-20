@@ -3,6 +3,8 @@ export type AuthUserDto = {
   email: string;
   firstName: string | null;
   lastName: string | null;
+  emailVerified: boolean;
+  emailNotifications: boolean;
 };
 
 export type LoginRequestDto = {

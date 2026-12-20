@@ -1,0 +1,16 @@
+@if (user(); as currentUser) {
+  <vt-card
+    heading="Email notifications"
+    [hint]="currentUser.emailVerified ? null : 'Confirm your email to turn notifications on'"
+  >
+    <mat-slide-toggle
+      [checked]="currentUser.emailNotifications"
+      [disabled]="isSaving() || (!currentUser.emailVerified && !currentUser.emailNotifications)"
+      (change)="toggle($event)"
+    >
+      <span class="toggle-label">
+        Email me when an API token adds an application or changes its status
+      </span>
+    </mat-slide-toggle>
+  </vt-card>
+}

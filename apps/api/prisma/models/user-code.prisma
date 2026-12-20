@@ -1,0 +1,19 @@
+enum UserCodeType {
+  emailVerification
+  passwordReset
+}
+
+model UserCode {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  type      UserCodeType
+  codeHash  String       @unique @map("code_hash")
+  attempts  Int          @default(0)
+  expiresAt DateTime     @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("user_codes")
+}

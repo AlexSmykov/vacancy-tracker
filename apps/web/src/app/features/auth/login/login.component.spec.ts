@@ -13,7 +13,14 @@ const credentials = { email: 'user@example.com', password: 'secret-password' };
 
 const session: AuthSessionDto = {
   accessToken: 'token-1',
-  user: { id: 'user-1', email: 'user@example.com', firstName: null, lastName: null },
+  user: {
+    id: 'user-1',
+    email: 'user@example.com',
+    firstName: null,
+    lastName: null,
+    emailVerified: true,
+    emailNotifications: false,
+  },
 };
 
 describe('LoginComponent', () => {

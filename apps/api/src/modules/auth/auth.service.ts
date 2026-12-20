@@ -9,6 +9,7 @@ import { hash, verify } from 'argon2';
 import { toHttpError } from '../../prisma/prisma.utils';
 import { AuthResult } from './auth.type';
 import { hashToken } from '../../core/hash/hash.utils';
+import { toAuthUserDto } from './auth.transform';
 
 @Injectable()
 export class AuthService {
@@ -107,12 +108,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      },
+      user: toAuthUserDto(user),
     };
   }
 }

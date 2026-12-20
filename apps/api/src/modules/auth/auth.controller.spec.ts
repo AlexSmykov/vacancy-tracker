@@ -17,7 +17,14 @@ const AUTH_URL = `/${GLOBAL_PREFIX}/auth`;
 const session: AuthResult = {
   accessToken: 'access-token',
   refreshToken: REFRESH_TOKEN,
-  user: { id: 'id', email: 'awd@awd.awd', firstName: 'firstName', lastName: 'lastName' },
+  user: {
+    id: 'id',
+    email: 'awd@awd.awd',
+    firstName: 'firstName',
+    lastName: 'lastName',
+    emailVerified: false,
+    emailNotifications: false,
+  },
 };
 
 describe('AuthController', () => {

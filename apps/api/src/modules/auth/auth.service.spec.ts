@@ -22,6 +22,7 @@ const user: User = {
   passwordHash: 'passwordHash',
   firstName: 'firstName',
   lastName: 'lastName',
+  emailVerifiedAt: null,
   emailNotifications: false,
   lastLoginAt: null,
   createdAt: NOW,
@@ -98,6 +99,8 @@ describe('AuthService', () => {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        emailVerified: false,
+        emailNotifications: false,
       });
       expect(prisma.refreshToken.create).toHaveBeenCalledWith({
         data: {
@@ -241,6 +244,8 @@ describe('AuthService', () => {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        emailVerified: false,
+        emailNotifications: false,
       });
 
       expect(prisma.user.update).toHaveBeenCalledWith({

@@ -55,6 +55,8 @@ const ROUTES: Record<string, string[]> = {
   '/auth/login': ['post'],
   '/auth/refresh': ['post'],
   '/auth/logout': ['post'],
+  '/account/profile': ['put'],
+  '/account/notifications': ['put'],
   '/application/search': ['post'],
   '/application': ['post'],
   '/application/{id}': ['delete', 'get', 'put'],
@@ -93,7 +95,14 @@ const application: ApplicationFullDto = {
 
 const session: AuthSessionDto = {
   accessToken: 'access-token',
-  user: { id: 'user-id', email: 'alex@example.com', firstName: null, lastName: null },
+  user: {
+    id: 'user-id',
+    email: 'alex@example.com',
+    firstName: null,
+    lastName: null,
+    emailVerified: false,
+    emailNotifications: false,
+  },
 };
 
 const apiToken: ApiTokenFirstDto = {
@@ -199,6 +208,7 @@ describe('Swagger', () => {
   it('lists the sections in the order a newcomer needs them', () => {
     expect(document.tags?.map((tag) => tag.name)).toEqual([
       'Auth',
+      'Account',
       'Application',
       'Company',
       'Dashboard',
@@ -239,6 +249,21 @@ describe('Swagger', () => {
     expect(getOperation('/api-token/{id}', 'delete').responses[HttpStatus.FORBIDDEN]).toBeDefined();
 
     expect(getOperation('/application', 'post').responses[HttpStatus.FORBIDDEN]).toBeUndefined();
+  });
+
+  it('warns that the account is managed only from a session', () => {
+    [
+      ['/account/profile', 'put'],
+      ['/account/notifications', 'put'],
+    ].forEach(([path, method]) => {
+      expect(getOperation(path, method).responses[HttpStatus.FORBIDDEN]).toBeDefined();
+    });
+  });
+
+  it('describes the user with the state of the email', () => {
+    expect(getSchema('AuthUserResponseDto').required).toEqual(
+      expect.arrayContaining(['emailVerified', 'emailNotifications']),
+    );
   });
 
   it('does not ask for headers the browser sets by itself', () => {

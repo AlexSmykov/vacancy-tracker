@@ -1,0 +1,17 @@
+<vt-card heading="Name">
+  <vt-form [form]="form">
+    <vt-form-text-field label="First name" autocomplete="given-name" [field]="form.firstName" />
+
+    <vt-form-text-field label="Last name" autocomplete="family-name" [field]="form.lastName" />
+
+    <button
+      class="submit"
+      vtFormActions
+      matButton="filled"
+      type="submit"
+      [disabled]="form().submitting()"
+    >
+      Save name
+    </button>
+  </vt-form>
+</vt-card>

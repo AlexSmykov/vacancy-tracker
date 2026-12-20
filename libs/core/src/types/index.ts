@@ -10,3 +10,4 @@ export * from './api-token.type';
 export * from './editor.type';
 export * from './dashboard.type';
 export * from './app-event.type';
+export * from './account.type';

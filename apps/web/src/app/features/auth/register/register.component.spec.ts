@@ -11,7 +11,14 @@ import RegisterComponent from './register.component';
 
 const session: AuthSessionDto = {
   accessToken: 'token-1',
-  user: { id: 'user-1', email: 'user@example.com', firstName: 'Ada', lastName: 'Lovelace' },
+  user: {
+    id: 'user-1',
+    email: 'user@example.com',
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    emailVerified: false,
+    emailNotifications: false,
+  },
 };
 
 const validForm = {

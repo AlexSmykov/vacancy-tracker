@@ -68,8 +68,26 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 0 0 8px;
+  padding: 12px 0 0 4px;
   border-top: 1px solid #2b2f38;
+}
+
+.profile {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  --mat-ripple-color: rgba(255, 255, 255, 0.12);
+
+  min-width: 0;
+  padding: 4px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 .avatar {
@@ -136,6 +154,10 @@
   .account {
     flex-direction: column;
     padding: 12px 0 0;
+  }
+
+  .profile {
+    flex: none;
   }
 
   .sign-out {

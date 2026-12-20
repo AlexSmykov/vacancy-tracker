@@ -24,8 +24,18 @@
 
   <div class="account">
     @if (user(); as currentUser) {
-      <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
-      <span class="user" [title]="currentUser.email">{{ currentUser.email }}</span>
+      <a
+        class="profile"
+        matRipple
+        matTooltip="Profile"
+        matTooltipPosition="right"
+        aria-label="Profile"
+        [matTooltipDisabled]="!isCompact()"
+        [routerLink]="profileLink"
+      >
+        <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+        <span class="user" [title]="currentUser.email">{{ currentUser.email }}</span>
+      </a>
     }
 
     <button

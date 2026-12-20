@@ -10,7 +10,14 @@ const registration = { firstName: 'Ada', lastName: 'Lovelace', ...credentials };
 
 const session: AuthSessionDto = {
   accessToken: 'token-1',
-  user: { id: 'user-1', email: 'user@example.com', firstName: null, lastName: null },
+  user: {
+    id: 'user-1',
+    email: 'user@example.com',
+    firstName: null,
+    lastName: null,
+    emailVerified: false,
+    emailNotifications: false,
+  },
 };
 
 describe('AuthService', () => {
@@ -68,6 +75,24 @@ describe('AuthService', () => {
     await result;
 
     expect(service.isAuthenticated()).toBe(true);
+  });
+
+  it('replaces the user of the session and keeps the token', async () => {
+    await signIn();
+
+    const user = { ...session.user, firstName: 'Ada', emailVerified: true };
+
+    service.setUser(user);
+
+    expect(service.user()).toEqual(user);
+    expect(service.accessToken()).toBe('token-1');
+  });
+
+  it('does not create a session from a user alone', () => {
+    service.setUser(session.user);
+
+    expect(service.isAuthenticated()).toBe(false);
+    expect(service.user()).toBeNull();
   });
 
   it('sends one refresh request for concurrent callers', async () => {

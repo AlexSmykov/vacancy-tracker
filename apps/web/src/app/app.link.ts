@@ -8,6 +8,7 @@ export const APP_ROUTE_PATHS = {
   application: 'application',
   board: 'board',
   apiToken: 'token',
+  profile: 'profile',
 } as const;
 
 export function getAppRouteLink(route?: ObjectValues<typeof APP_ROUTE_PATHS>): string[] {

@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { APP_EVENT_TOPIC, EDITOR_TYPES } from '@vacancy-tracker/core';
+import { APP_EVENT_TOPIC } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
 import { KafkaMessage } from '../../kafka/kafka.type';
 import { MailService } from '../../mail/mail.service';
@@ -13,7 +13,7 @@ import {
 import {
   parseAppEventMessage,
   toDeadLetterMessage,
-  toNotificationMail,
+  toMail,
   toProcessedKey,
 } from './notification.utils';
 
@@ -40,7 +40,9 @@ export class NotificationService implements OnModuleInit {
       return;
     }
 
-    if (event.payload.editor.type !== EDITOR_TYPES.apiToken || !event.payload.emailNotifications) {
+    const mail = toMail(event);
+
+    if (!mail) {
       return;
     }
 
@@ -51,7 +53,7 @@ export class NotificationService implements OnModuleInit {
     }
 
     try {
-      await this.mailService.send(toNotificationMail(event));
+      await this.mailService.send(mail);
 
       this.logger.log(`Mail about the event ${event.id} is sent`);
     } catch (error) {

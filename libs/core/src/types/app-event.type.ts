@@ -17,14 +17,33 @@ export type ApplicationStatusChangedPayload = ApplicationCreatedPayload & {
   toStatus: ApplicationStatus;
 };
 
-export type AppEvent =
+export type UserCodeRequestedPayload = {
+  userId: string;
+  userEmail: string;
+  code: string;
+};
+
+export type ApplicationEvent =
   | { type: typeof APP_EVENT_TYPES.applicationCreated; payload: ApplicationCreatedPayload }
   | {
       type: typeof APP_EVENT_TYPES.applicationStatusChanged;
       payload: ApplicationStatusChangedPayload;
     };
 
-export type AppEventMessage = AppEvent & {
+export type UserEvent = {
+  type:
+    | typeof APP_EVENT_TYPES.userEmailVerificationRequested
+    | typeof APP_EVENT_TYPES.userPasswordResetRequested;
+  payload: UserCodeRequestedPayload;
+};
+
+export type AppEvent = ApplicationEvent | UserEvent;
+
+export type AppEventMeta = {
   id: string;
   createdAt: number;
 };
+
+export type ApplicationEventMessage = ApplicationEvent & AppEventMeta;
+export type UserEventMessage = UserEvent & AppEventMeta;
+export type AppEventMessage = ApplicationEventMessage | UserEventMessage;

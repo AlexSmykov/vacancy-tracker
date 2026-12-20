@@ -1,7 +1,15 @@
-import { APP_EVENT_TYPES, AppEventMessage, EDITOR_TYPES } from '@vacancy-tracker/core';
+import {
+  APP_EVENT_TYPES,
+  AppEventMessage,
+  ApplicationEventMessage,
+  EDITOR_TYPES,
+  UserEventMessage,
+} from '@vacancy-tracker/core';
 import {
   parseAppEventMessage,
+  toAccountMail,
   toDeadLetterMessage,
+  toMail,
   toNotificationMail,
   toProcessedKey,
 } from './notification.utils';
@@ -16,14 +24,28 @@ const PAYLOAD = {
   editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
 };
 
-const CREATED: AppEventMessage = {
+const CREATED: ApplicationEventMessage = {
   id: 'event-id',
   type: APP_EVENT_TYPES.applicationCreated,
   payload: PAYLOAD,
   createdAt: 0,
 };
 
-const STATUS_CHANGED: AppEventMessage = {
+const VERIFICATION: UserEventMessage = {
+  id: 'verification-event-id',
+  type: APP_EVENT_TYPES.userEmailVerificationRequested,
+  payload: { userId: 'user-id', userEmail: 'user@example.com', code: '918204' },
+  createdAt: 0,
+};
+
+const PASSWORD_RESET: UserEventMessage = {
+  id: 'reset-event-id',
+  type: APP_EVENT_TYPES.userPasswordResetRequested,
+  payload: { userId: 'user-id', userEmail: 'user@example.com', code: '042137' },
+  createdAt: 0,
+};
+
+const STATUS_CHANGED: ApplicationEventMessage = {
   id: 'other-event-id',
   type: APP_EVENT_TYPES.applicationStatusChanged,
   payload: { ...PAYLOAD, fromStatus: 'found', toStatus: 'applied' },
@@ -34,6 +56,8 @@ describe('parseAppEventMessage', () => {
   it('returns the event of a known type', () => {
     expect(parseAppEventMessage(JSON.stringify(CREATED))).toEqual(CREATED);
     expect(parseAppEventMessage(JSON.stringify(STATUS_CHANGED))).toEqual(STATUS_CHANGED);
+    expect(parseAppEventMessage(JSON.stringify(VERIFICATION))).toEqual(VERIFICATION);
+    expect(parseAppEventMessage(JSON.stringify(PASSWORD_RESET))).toEqual(PASSWORD_RESET);
   });
 
   it.each([
@@ -55,6 +79,32 @@ describe('parseAppEventMessage', () => {
     [
       'an event without an editor',
       JSON.stringify({ ...CREATED, payload: { ...PAYLOAD, editor: undefined } }),
+    ],
+    [
+      'a confirmation event without a code',
+      JSON.stringify({ ...VERIFICATION, payload: { ...VERIFICATION.payload, code: undefined } }),
+    ],
+    [
+      'an account event without the user email',
+      JSON.stringify({ ...PASSWORD_RESET, payload: { userId: 'user-id', code: '042137' } }),
+    ],
+    [
+      'a password reset event without a code',
+      JSON.stringify({
+        ...PASSWORD_RESET,
+        payload: { ...PASSWORD_RESET.payload, code: undefined },
+      }),
+    ],
+    [
+      'an account event with a token instead of a code',
+      JSON.stringify({
+        ...VERIFICATION,
+        payload: { userId: 'user-id', userEmail: 'user@example.com', token: 'token' },
+      }),
+    ],
+    [
+      'an application event with the payload of an account event',
+      JSON.stringify({ ...CREATED, payload: VERIFICATION.payload }),
     ],
   ])('returns null for %s', (_, value) => {
     expect(parseAppEventMessage(value)).toBeNull();
@@ -96,6 +146,93 @@ describe('toDeadLetterMessage', () => {
     const deadLetter = JSON.parse(toDeadLetterMessage(message, 'plain text').value);
 
     expect(deadLetter.reason).toBe('plain text');
+  });
+});
+
+describe('toMail', () => {
+  it('builds the notification for an action of an API token', () => {
+    expect(toMail(CREATED)).toEqual(toNotificationMail(CREATED));
+  });
+
+  it('builds nothing for an action of the user', () => {
+    const event: AppEventMessage = {
+      ...CREATED,
+      payload: { ...PAYLOAD, editor: { type: EDITOR_TYPES.user, tokenName: null } },
+    };
+
+    expect(toMail(event)).toBeNull();
+  });
+
+  it('builds nothing when notifications are turned off', () => {
+    expect(toMail({ ...CREATED, payload: { ...PAYLOAD, emailNotifications: false } })).toBeNull();
+  });
+
+  it.each([
+    ['the confirmation', VERIFICATION],
+    ['the password reset', PASSWORD_RESET],
+  ])('always builds %s mail, the notifications setting is not asked', (_, event) => {
+    expect(toMail(event)).toEqual(toAccountMail(event));
+  });
+});
+
+describe('toAccountMail', () => {
+  const ORIGINAL_APP_URL = process.env.APP_URL;
+
+  beforeEach(() => {
+    process.env.APP_URL = 'https://tracker.example.com';
+  });
+
+  afterEach(() => {
+    if (ORIGINAL_APP_URL === undefined) {
+      delete process.env.APP_URL;
+    } else {
+      process.env.APP_URL = ORIGINAL_APP_URL;
+    }
+  });
+
+  it('addresses the mail to the user and uses the event id as the idempotency key', () => {
+    expect(toAccountMail(VERIFICATION)).toMatchObject({
+      to: 'user@example.com',
+      idempotencyKey: 'verification-event-id',
+    });
+  });
+
+  it('puts the code and its lifetime into the confirmation mail', () => {
+    const mail = toAccountMail(VERIFICATION);
+
+    expect(mail.subject).toBe('Your Vacancy Tracker email confirmation code');
+    expect(mail.text).toContain('\n\n918204\n\n');
+    expect(mail.text).toContain('15 minutes ');
+  });
+
+  it('links the confirmation mail to the profile page without the code', () => {
+    const mail = toAccountMail(VERIFICATION);
+
+    expect(mail.text).toContain('https://tracker.example.com/profile\n');
+    expect(mail.text.match(/918204/g)).toHaveLength(1);
+  });
+
+  it('puts the code and its lifetime into the password reset mail', () => {
+    const mail = toAccountMail(PASSWORD_RESET);
+
+    expect(mail.subject).toBe('Your Vacancy Tracker password reset code');
+    expect(mail.text).toContain('\n\n042137\n\n');
+    expect(mail.text).toContain('15 minutes ');
+  });
+
+  it('sends no link in the password reset mail', () => {
+    expect(toAccountMail(PASSWORD_RESET).text).not.toContain('http');
+  });
+
+  it('keeps the code out of the subject', () => {
+    expect(toAccountMail(VERIFICATION).subject).not.toContain('918204');
+    expect(toAccountMail(PASSWORD_RESET).subject).not.toContain('042137');
+  });
+
+  it('uses the local address when the app url is not set', () => {
+    delete process.env.APP_URL;
+
+    expect(toAccountMail(VERIFICATION).text).toContain('http://localhost:4200/profile\n');
   });
 });
 

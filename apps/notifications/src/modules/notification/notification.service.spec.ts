@@ -4,7 +4,9 @@ import {
   APP_EVENT_TOPIC,
   APP_EVENT_TYPES,
   AppEventMessage,
+  ApplicationEventMessage,
   EDITOR_TYPES,
+  UserEventMessage,
 } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
 import { KafkaMessage, KafkaMessageHandler } from '../../kafka/kafka.type';
@@ -17,11 +19,11 @@ import {
   NOTIFICATION_PROCESSED_TTL_SECONDS,
 } from './notification.const';
 import { NotificationService } from './notification.service';
-import { toNotificationMail } from './notification.utils';
+import { toAccountMail, toNotificationMail } from './notification.utils';
 
 const PROCESSED_KEY = 'notifications:processed:event-id';
 
-const EVENT: AppEventMessage = {
+const EVENT: ApplicationEventMessage = {
   id: 'event-id',
   type: APP_EVENT_TYPES.applicationCreated,
   payload: {
@@ -33,6 +35,13 @@ const EVENT: AppEventMessage = {
     companyName: 'Acme',
     editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
   },
+  createdAt: 0,
+};
+
+const PASSWORD_RESET: UserEventMessage = {
+  id: 'reset-event-id',
+  type: APP_EVENT_TYPES.userPasswordResetRequested,
+  payload: { userId: 'user-id', userEmail: 'user@example.com', code: '042137' },
   createdAt: 0,
 };
 
@@ -299,6 +308,37 @@ describe('NotificationService', () => {
 
       expect(mail.send).not.toHaveBeenCalled();
       expect(redis.setWithTtl).not.toHaveBeenCalled();
+    });
+
+    it('sends the password reset mail and remembers the event', async () => {
+      await notificationService.handle(toMessage(PASSWORD_RESET));
+
+      expect(mail.send).toHaveBeenCalledWith(toAccountMail(PASSWORD_RESET));
+      expect(redis.setWithTtl).toHaveBeenCalledWith(
+        'notifications:processed:reset-event-id',
+        NOTIFICATION_PROCESSED_TTL_SECONDS,
+      );
+    });
+
+    it('does not send the same code twice', async () => {
+      redis.exists.mockResolvedValue(true);
+
+      await notificationService.handle(toMessage(PASSWORD_RESET));
+
+      expect(mail.send).not.toHaveBeenCalled();
+    });
+
+    it('never logs the code', async () => {
+      mail.send.mockRejectedValueOnce(new MailProviderError(422, 'Invalid `to` field'));
+
+      await notificationService.handle(toMessage(PASSWORD_RESET));
+      await notificationService.handle(toMessage({ ...PASSWORD_RESET, id: 'next-event-id' }));
+
+      const logged = JSON.stringify([...log.mock.calls, ...warn.mock.calls]);
+
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(logged).not.toContain('042137');
     });
 
     it.each([

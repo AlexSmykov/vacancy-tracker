@@ -2,12 +2,16 @@ import { KafkaMessage } from '../kafka/kafka.type';
 import { OutboxEvent } from '../generated/prisma/client';
 
 const APPLICATION_PREFIX = 'application';
+const USER_PREFIX = 'user';
 
 export function toKafkaMessage(outboxEvent: OutboxEvent): KafkaMessage {
-  const { applicationId } = outboxEvent.payload as { applicationId: string };
+  const { applicationId, userId } = outboxEvent.payload as {
+    applicationId?: string;
+    userId: string;
+  };
 
   return {
-    key: `${APPLICATION_PREFIX}-${applicationId}`,
+    key: applicationId ? `${APPLICATION_PREFIX}-${applicationId}` : `${USER_PREFIX}-${userId}`,
     value: JSON.stringify({
       id: outboxEvent.id,
       type: outboxEvent.type,

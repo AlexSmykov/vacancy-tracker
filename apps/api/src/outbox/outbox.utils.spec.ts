@@ -33,6 +33,16 @@ describe('toKafkaMessage', () => {
     expect(toKafkaMessage(statusChanged).key).toBe(toKafkaMessage(EVENT).key);
   });
 
+  it('builds the key of an account event from the user id', () => {
+    const linkRequested: OutboxEvent = {
+      ...EVENT,
+      type: APP_EVENT_TYPES.userPasswordResetRequested,
+      payload: { userId: 'user-id', userEmail: 'user@example.com', code: '042137' },
+    };
+
+    expect(toKafkaMessage(linkRequested).key).toBe('user-user-id');
+  });
+
   it('puts the event id, type, payload and creation time in milliseconds into the value', () => {
     expect(JSON.parse(toKafkaMessage(EVENT).value)).toEqual({
       id: 'event-id',

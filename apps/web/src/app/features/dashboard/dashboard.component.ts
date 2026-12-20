@@ -1,10 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { APPLICATION_STATUSES } from '@vacancy-tracker/core';
 import { CardComponent } from '../../shared/components/card/card.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { PageMessageComponent } from '../../shared/components/page-message/page-message.component';
 import { APPLICATION_STATUS_LABELS, REJECT_REASON_LABELS } from '../application/application.consts';
 import { APPLICATION_ROUTE_PATHS, getApplicationRouteLink } from '../application/application.link';
 import { DashboardActivityComponent } from './activity/dashboard-activity.component';
@@ -24,8 +24,8 @@ import { DashboardWaitingComponent } from './waiting/dashboard-waiting.component
   imports: [
     RouterLink,
     MatButtonModule,
-    MatIconModule,
     PageHeaderComponent,
+    PageMessageComponent,
     CardComponent,
     DashboardActivityComponent,
     DashboardBarsComponent,

@@ -69,10 +69,11 @@ export const appRoutes: Route[] = [
         title: 'Profile · Vacancy Tracker',
         loadComponent: () => import('./features/account/profile/account-profile.component'),
       },
+      {
+        path: '**',
+        title: 'Page not found · Vacancy Tracker',
+        loadComponent: () => import('./components/not-found/not-found.component'),
+      },
     ],
-  },
-  {
-    path: '**',
-    redirectTo: '',
   },
 ];

@@ -11,18 +11,17 @@
 </vt-page-header>
 
 @if (store.failed()) {
-  <section class="message">
-    <mat-icon>error</mat-icon>
-    <h2 class="message-title">Couldn't load the statistics</h2>
+  <vt-page-message icon="error" heading="Couldn't load the statistics">
     <button matButton="filled" type="button" (click)="store.reload()">Try again</button>
-  </section>
+  </vt-page-message>
 } @else if (isEmpty()) {
-  <section class="message">
-    <mat-icon>work</mat-icon>
-    <h2 class="message-title">Add your first application</h2>
-    <p class="message-text">The statistics of your job search will appear here.</p>
+  <vt-page-message
+    icon="work"
+    heading="Add your first application"
+    text="The statistics of your job search will appear here."
+  >
     <a matButton="filled" [routerLink]="newLink">New application</a>
-  </section>
+  </vt-page-message>
 } @else if (store.dashboard(); as dashboard) {
   <div class="content" [class.outdated]="store.loading()">
     <dl class="metrics">

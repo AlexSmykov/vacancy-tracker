@@ -178,8 +178,10 @@ describe('DashboardComponent', () => {
     api.search.mockReturnValue(of(empty));
     await create();
 
-    expect(getTexts('.message-title')).toEqual(['Add your first application']);
-    expect(getElement().querySelector('.message a')?.getAttribute('href')).toBe('/application/new');
+    expect(getTexts('vt-page-message .heading')).toEqual(['Add your first application']);
+    expect(getElement().querySelector('vt-page-message a')?.getAttribute('href')).toBe(
+      '/application/new',
+    );
     expect(getElement().querySelector('vt-dashboard-period')).toBeNull();
   });
 
@@ -188,7 +190,7 @@ describe('DashboardComponent', () => {
     api.search.mockReturnValue(of(empty));
     await click('30 days');
 
-    expect(getElement().querySelector('.message')).toBeNull();
+    expect(getElement().querySelector('vt-page-message')).toBeNull();
     expect(getElement().querySelector('vt-dashboard-period')).not.toBeNull();
     expect(getTexts('.metric')[1]).toBe('Sent0No applications yet');
   });
@@ -212,7 +214,7 @@ describe('DashboardComponent', () => {
     api.search.mockReturnValueOnce(throwError(() => new Error('failed')));
     await create();
 
-    expect(getTexts('.message-title')).toEqual(["Couldn't load the statistics"]);
+    expect(getTexts('vt-page-message .heading')).toEqual(["Couldn't load the statistics"]);
 
     await click('Try again');
 

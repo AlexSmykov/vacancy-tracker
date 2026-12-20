@@ -13,7 +13,14 @@ describe('appRoutes', () => {
     expect(paths).toEqual([
       ...MAIN_LAYOUT_NAV_ITEMS.map(({ root }) => root[1]),
       APP_ROUTE_PATHS.profile,
+      '**',
     ]);
+  });
+
+  it('keeps the not found page last, so it catches only unknown addresses', () => {
+    expect(sections.at(-1)?.path).toBe('**');
+    expect(sections.at(-1)?.redirectTo).toBeUndefined();
+    expect(appRoutes.some(({ path }) => path === '**')).toBe(false);
   });
 
   it('opens the board by default', () => {

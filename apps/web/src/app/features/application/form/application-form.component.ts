@@ -4,10 +4,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Store } from '@ngrx/store';
 import {
-  applyTextLengthRules,
-  applyTextRules,
-  applyUrlRules,
-} from '../../../core/utils/form-rules.utils';
+  applyTextLengthValidators,
+  applyTextValidators,
+  applyUrlValidators,
+} from '../../../core/utils/form-validators.utils';
 import { FormComponent } from '../../../shared/components/forms/form/form.component';
 import { FormSelectFieldComponent } from '../../../shared/components/forms/controls/select-field/form-select-field.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
@@ -63,13 +63,13 @@ export default class ApplicationFormComponent {
   readonly form = form(
     this.#draft,
     (path) => {
-      applyTextRules(path.position, 'Position');
+      applyTextValidators(path.position, 'Position');
       required(path.company, { message: 'Choose a company' });
       required(path.vacancyLink, { message: 'Vacancy link is required' });
-      applyUrlRules(path.vacancyLink);
+      applyUrlValidators(path.vacancyLink);
       required(path.sourceCode, { message: 'Choose a source' });
-      applyUrlRules(path.resumeLink);
-      applyTextLengthRules(path.note);
+      applyUrlValidators(path.resumeLink);
+      applyTextLengthValidators(path.note);
     },
     { submission: { action: async () => this.#save() } },
   );

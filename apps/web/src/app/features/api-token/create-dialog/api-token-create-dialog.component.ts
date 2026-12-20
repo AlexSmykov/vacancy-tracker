@@ -3,7 +3,7 @@ import { form, FormRoot } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { ApiTokenCreateDto } from '@vacancy-tracker/core';
-import { applyTextRules } from '../../../core/utils/form-rules.utils';
+import { applyTextValidators } from '../../../core/utils/form-validators.utils';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
 
 @Component({
@@ -21,7 +21,7 @@ export class ApiTokenCreateDialogComponent {
   readonly form = form(
     this.#draft,
     (path) => {
-      applyTextRules(path.name, 'Name');
+      applyTextValidators(path.name, 'Name');
     },
     { submission: { action: async () => this.#save() } },
   );

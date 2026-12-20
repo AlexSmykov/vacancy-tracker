@@ -3,7 +3,7 @@ import { form, FormRoot, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { APPLICATION_STATUSES, ApplicationStatusChangeDto } from '@vacancy-tracker/core';
-import { applyTextLengthRules } from '../../../core/utils/form-rules.utils';
+import { applyTextLengthValidators } from '../../../core/utils/form-validators.utils';
 import { FormSelectFieldComponent } from '../../../shared/components/forms/controls/select-field/form-select-field.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
 import { APPLICATION_STATUS_OPTIONS, REJECT_REASON_OPTIONS } from '../application.consts';
@@ -53,7 +53,7 @@ export class ApplicationStatusDialogComponent {
         message: 'Choose a reason',
         when: ({ valueOf }) => valueOf(path.status) === APPLICATION_STATUSES.rejected,
       });
-      applyTextLengthRules(path.comment);
+      applyTextLengthValidators(path.comment);
     },
     { submission: { action: async () => this.#save() } },
   );

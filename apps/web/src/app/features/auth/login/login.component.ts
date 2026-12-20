@@ -6,7 +6,7 @@ import { LoginRequestDto } from '@vacancy-tracker/core';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { getAppRouteLink } from '../../../app.link';
 import { AuthService } from '../../../core/services/auth.service';
-import { applyEmailRules } from '../../../core/utils/form-rules.utils';
+import { applyEmailValidators } from '../../../core/utils/form-validators.utils';
 import { FormHeaderComponent } from '../../../shared/components/forms/header/form-header.component';
 import { FormComponent } from '../../../shared/components/forms/form/form.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
@@ -37,7 +37,7 @@ export default class LoginComponent {
   readonly form = form(
     this.#credentials,
     (path) => {
-      applyEmailRules(path.email);
+      applyEmailValidators(path.email);
       required(path.password, { message: 'Password is required' });
     },
     { submission: { action: () => this.#signIn() } },

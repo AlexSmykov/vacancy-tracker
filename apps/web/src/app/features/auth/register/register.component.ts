@@ -7,11 +7,11 @@ import { catchError, firstValueFrom, of } from 'rxjs';
 import { getAppRouteLink } from '../../../app.link';
 import { AuthService } from '../../../core/services/auth.service';
 import {
-  applyEmailRules,
-  applyNewPasswordRules,
-  applyPersonNameRules,
-  applySameValueRules,
-} from '../../../core/utils/form-rules.utils';
+  applyEmailValidators,
+  applyNewPasswordValidators,
+  applyPersonNameValidators,
+  applySameValueValidators,
+} from '../../../core/utils/form-validators.utils';
 import { FormHeaderComponent } from '../../../shared/components/forms/header/form-header.component';
 import { FormComponent } from '../../../shared/components/forms/form/form.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
@@ -50,12 +50,12 @@ export default class RegisterComponent {
   readonly form = form(
     this.#registration,
     (path) => {
-      applyPersonNameRules(path.firstName, 'First name');
-      applyPersonNameRules(path.lastName, 'Last name');
-      applyEmailRules(path.email);
-      applyNewPasswordRules(path.password);
+      applyPersonNameValidators(path.firstName, 'First name');
+      applyPersonNameValidators(path.lastName, 'Last name');
+      applyEmailValidators(path.email);
+      applyNewPasswordValidators(path.password);
       required(path.passwordConfirmation, { message: 'Repeat the password' });
-      applySameValueRules(path.passwordConfirmation, path.password, 'Passwords do not match');
+      applySameValueValidators(path.passwordConfirmation, path.password, 'Passwords do not match');
     },
     { submission: { action: () => this.#createAccount() } },
   );

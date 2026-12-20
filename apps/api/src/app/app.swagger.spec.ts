@@ -55,6 +55,9 @@ const ROUTES: Record<string, string[]> = {
   '/auth/login': ['post'],
   '/auth/refresh': ['post'],
   '/auth/logout': ['post'],
+  '/auth/password-reset/request': ['post'],
+  '/auth/password-reset/confirm': ['post'],
+  '/auth/password': ['put'],
   '/account/profile': ['put'],
   '/account/notifications': ['put'],
   '/application/search': ['post'],
@@ -69,7 +72,13 @@ const ROUTES: Record<string, string[]> = {
   '/api-token/{id}': ['delete'],
 };
 
-const PUBLIC_ROUTES = ['/health', '/auth/register', '/auth/login'];
+const PUBLIC_ROUTES = [
+  '/health',
+  '/auth/register',
+  '/auth/login',
+  '/auth/password-reset/request',
+  '/auth/password-reset/confirm',
+];
 const COOKIE_ROUTES = ['/auth/refresh', '/auth/logout'];
 
 const editor = { type: EDITOR_TYPES.user, tokenName: null };
@@ -253,6 +262,7 @@ describe('Swagger', () => {
 
   it('warns that the account is managed only from a session', () => {
     [
+      ['/auth/password', 'put'],
       ['/account/profile', 'put'],
       ['/account/notifications', 'put'],
     ].forEach(([path, method]) => {

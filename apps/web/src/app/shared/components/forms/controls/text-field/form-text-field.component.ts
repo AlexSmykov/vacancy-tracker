@@ -15,6 +15,7 @@ export class FormTextFieldComponent {
   readonly label = input.required<string>();
   readonly type = input<'text' | 'email' | 'password' | 'url'>('text');
   readonly autocomplete = input<string>();
+  readonly inputmode = input<'text' | 'numeric'>();
   readonly multiline = input(false);
 
   readonly isValueVisible = signal(false);

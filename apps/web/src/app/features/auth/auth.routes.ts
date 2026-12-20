@@ -17,6 +17,16 @@ const authRoutes: Route[] = [
         loadComponent: () => import('./register/register.component'),
       },
       {
+        path: AUTH_ROUTE_PATHS.forgotPassword,
+        title: 'Reset password · Vacancy Tracker',
+        loadComponent: () => import('./forgot-password/forgot-password.component'),
+      },
+      {
+        path: AUTH_ROUTE_PATHS.resetPassword,
+        title: 'New password · Vacancy Tracker',
+        loadComponent: () => import('./reset-password/reset-password.component'),
+      },
+      {
         path: '',
         pathMatch: 'full',
         redirectTo: AUTH_ROUTE_PATHS.login,

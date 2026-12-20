@@ -13,5 +13,15 @@ describe('route links', () => {
   it('builds auth links from the root', () => {
     expect(getAuthRouteLink(AUTH_ROUTE_PATHS.login)).toEqual(['/', 'auth', 'login']);
     expect(getAuthRouteLink(AUTH_ROUTE_PATHS.register)).toEqual(['/', 'auth', 'register']);
+    expect(getAuthRouteLink(AUTH_ROUTE_PATHS.forgotPassword)).toEqual([
+      '/',
+      'auth',
+      'forgot-password',
+    ]);
+    expect(getAuthRouteLink(AUTH_ROUTE_PATHS.resetPassword)).toEqual([
+      '/',
+      'auth',
+      'reset-password',
+    ]);
   });
 });

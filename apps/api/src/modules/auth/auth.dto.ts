@@ -3,12 +3,20 @@ import {
   AuthUserDto,
   LoginRequestDto,
   PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
+  PasswordChangeRequestDto,
+  PasswordResetConfirmRequestDto,
+  PasswordResetRequestDto,
   RegisterRequestDto,
 } from '@vacancy-tracker/core';
 import { ApiProperty } from '@nestjs/swagger';
 import { Length } from 'class-validator';
-import { Email, PersonName, Trim } from '../../core/validation/validation.decorator';
+import {
+  Email,
+  NewPassword,
+  AccountCode,
+  PersonName,
+  Trim,
+} from '../../core/validation/validation.decorator';
 
 const PASSWORD_EXAMPLE = 'correct-horse-battery';
 
@@ -26,14 +34,7 @@ export class RegisterValidatedDto implements RegisterRequestDto {
   @Email()
   email!: string;
 
-  @ApiProperty({
-    minLength: PASSWORD_MIN_LENGTH,
-    maxLength: PASSWORD_MAX_LENGTH,
-    example: PASSWORD_EXAMPLE,
-  })
-  @Length(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH, {
-    message: `Password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters`,
-  })
+  @NewPassword()
   password!: string;
 }
 
@@ -44,6 +45,31 @@ export class LoginValidatedDto implements LoginRequestDto {
   @ApiProperty({ maxLength: PASSWORD_MAX_LENGTH, example: PASSWORD_EXAMPLE })
   @Length(1, PASSWORD_MAX_LENGTH, { message: 'Enter a valid password' })
   password!: string;
+}
+
+export class PasswordResetRequestValidatedDto implements PasswordResetRequestDto {
+  @Email()
+  email!: string;
+}
+
+export class PasswordResetConfirmValidatedDto implements PasswordResetConfirmRequestDto {
+  @Email()
+  email!: string;
+
+  @AccountCode()
+  code!: string;
+
+  @NewPassword()
+  password!: string;
+}
+
+export class PasswordChangeValidatedDto implements PasswordChangeRequestDto {
+  @ApiProperty({ maxLength: PASSWORD_MAX_LENGTH, example: PASSWORD_EXAMPLE })
+  @Length(1, PASSWORD_MAX_LENGTH, { message: 'Enter the current password' })
+  currentPassword!: string;
+
+  @NewPassword()
+  newPassword!: string;
 }
 
 export class AuthUserResponseDto implements AuthUserDto {

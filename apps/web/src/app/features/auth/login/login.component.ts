@@ -31,6 +31,7 @@ export default class LoginComponent {
   readonly returnUrl = input<string>();
 
   readonly registerLink = getAuthRouteLink(AUTH_ROUTE_PATHS.register);
+  readonly forgotPasswordLink = getAuthRouteLink(AUTH_ROUTE_PATHS.forgotPassword);
 
   readonly #credentials = signal<LoginRequestDto>({ email: '', password: '' });
 

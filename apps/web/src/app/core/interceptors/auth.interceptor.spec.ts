@@ -92,6 +92,18 @@ describe('authInterceptor', () => {
     await Promise.all([logout, external]);
   });
 
+  it('adds the token to the password change, it is the only auth endpoint that needs it', async () => {
+    await signIn('token-1');
+
+    const result = firstValueFrom(httpClient.put('/api/auth/password', {}));
+    const request = httpMock.expectOne('/api/auth/password');
+
+    expect(request.request.headers.get('Authorization')).toBe('Bearer token-1');
+
+    request.flush(null);
+    await result;
+  });
+
   it('refreshes the token and repeats the request after 401', async () => {
     await signIn('token-1');
 

@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Put, Req, Res } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiCreatedResponse,
@@ -10,12 +10,20 @@ import {
 import { API_TAGS } from '../../core/swagger/swagger.const';
 import { AuthSessionDto } from '@vacancy-tracker/core';
 import type { Request, Response } from 'express';
-import { ApiError } from '../../core/swagger/swagger.decorator';
+import { ApiError, ApiProtected } from '../../core/swagger/swagger.decorator';
 import { REFRESH_COOKIE_NAME, REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { AuthService } from './auth.service';
-import { AuthResult } from './auth.type';
-import { Public, UserAgent } from './auth.decorator';
-import { AuthResponseDto, LoginValidatedDto, RegisterValidatedDto } from './auth.dto';
+import { AccessTokenPayload, AuthResult } from './auth.type';
+import { CurrentUser, Public, SessionOnly, UserAgent } from './auth.decorator';
+import {
+  AuthResponseDto,
+  LoginValidatedDto,
+  PasswordChangeValidatedDto,
+  PasswordResetConfirmValidatedDto,
+  PasswordResetRequestValidatedDto,
+  RegisterValidatedDto,
+} from './auth.dto';
+import { ACCOUNT_CODE_INVALID_TEXT } from '../account/account.const';
 
 const REFRESH_COOKIE_PATH = '/api/auth';
 const COOKIE_OPTIONS = {
@@ -97,6 +105,53 @@ export class AuthController {
   ): Promise<void> {
     this.clearSession(response);
     return await this.authService.logout(this.extractRefreshToken(request));
+  }
+
+  @ApiOperation({
+    summary: 'Send the email with the password reset code',
+    description: 'Answers the same way whether the account exists or not.',
+  })
+  @ApiNoContentResponse({ description: 'The email is sent if the account exists' })
+  @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
+  @Public()
+  @Post('password-reset/request')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  requestPasswordReset(@Body() dto: PasswordResetRequestValidatedDto): Promise<void> {
+    return this.authService.requestPasswordReset(dto);
+  }
+
+  @ApiOperation({
+    summary: 'Set a new password with the code from the email',
+    description:
+      'Closes every session of the user. The code works for 15 minutes and for 5 attempts, then a new one is needed.',
+  })
+  @ApiNoContentResponse({ description: 'The password is changed' })
+  @ApiError(HttpStatus.BAD_REQUEST, ACCOUNT_CODE_INVALID_TEXT)
+  @Public()
+  @Post('password-reset/confirm')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  confirmPasswordReset(@Body() dto: PasswordResetConfirmValidatedDto): Promise<void> {
+    return this.authService.confirmPasswordReset(dto);
+  }
+
+  @ApiOperation({
+    summary: 'Change the password',
+    description:
+      'Closes every other session of the user. The session of the refresh token cookie stays open.',
+  })
+  @ApiProtected()
+  @ApiNoContentResponse({ description: 'The password is changed' })
+  @ApiError(HttpStatus.BAD_REQUEST, 'Current password is incorrect or the request body is invalid')
+  @ApiError(HttpStatus.FORBIDDEN, 'This action is not available with an API token')
+  @SessionOnly()
+  @Put('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  changePassword(
+    @CurrentUser() user: AccessTokenPayload,
+    @Body() dto: PasswordChangeValidatedDto,
+    @Req() request: Request,
+  ): Promise<void> {
+    return this.authService.changePassword(user.sub, dto, this.extractRefreshToken(request));
   }
 
   private extractRefreshToken(request: Request): string | null {

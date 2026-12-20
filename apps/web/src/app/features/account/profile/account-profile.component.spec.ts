@@ -42,7 +42,7 @@ describe('AccountProfileComponent', () => {
       heading.textContent?.trim(),
     );
 
-    expect(headings).toEqual(['Name', 'Email notifications']);
+    expect(headings).toEqual(['Name', 'Password', 'Email notifications']);
   });
 
   it('loads nothing by itself', () => {

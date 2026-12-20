@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { AccountProfileNameCardComponent } from './name-card/account-profile-name-card.component';
 import { AccountProfileNotificationCardComponent } from './notification-card/account-profile-notification-card.component';
+import { AccountProfilePasswordCardComponent } from './password-card/account-profile-password-card.component';
 
 @Component({
   selector: 'vt-account-profile',
@@ -10,6 +11,7 @@ import { AccountProfileNotificationCardComponent } from './notification-card/acc
   imports: [
     PageHeaderComponent,
     AccountProfileNameCardComponent,
+    AccountProfilePasswordCardComponent,
     AccountProfileNotificationCardComponent,
   ],
 })

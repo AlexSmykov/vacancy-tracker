@@ -5,13 +5,18 @@ import { AuthService } from '../services/auth.service';
 
 const API_PREFIX = '/api/';
 const AUTH_API_PREFIX = '/api/auth/';
+const PASSWORD_API_URL = '/api/auth/password';
 
 function withToken<T>(request: HttpRequest<T>, token: string | null): HttpRequest<T> {
   return token ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;
 }
 
+function isSessionRequest(url: string): boolean {
+  return url.startsWith(AUTH_API_PREFIX) && url !== PASSWORD_API_URL;
+}
+
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!request.url.startsWith(API_PREFIX) || request.url.startsWith(AUTH_API_PREFIX)) {
+  if (!request.url.startsWith(API_PREFIX) || isSessionRequest(request.url)) {
     return next(request);
   }
 

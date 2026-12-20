@@ -1,14 +1,22 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { LoginRequestDto, RegisterRequestDto } from '@vacancy-tracker/core';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  LoginRequestDto,
+  PasswordChangeRequestDto,
+  PasswordResetConfirmRequestDto,
+  PasswordResetRequestDto,
+  RegisterRequestDto,
+} from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { randomBytes } from 'node:crypto';
-import { User } from '../../generated/prisma/client';
+import { User, UserCodeType } from '../../generated/prisma/client';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { JwtService } from '@nestjs/jwt';
 import { hash, verify } from 'argon2';
 import { toHttpError } from '../../prisma/prisma.utils';
 import { AuthResult } from './auth.type';
 import { hashToken } from '../../core/hash/hash.utils';
+import { AccountService } from '../account/account.service';
+import { ACCOUNT_CODE_INVALID_TEXT } from '../account/account.const';
 import { toAuthUserDto } from './auth.transform';
 
 @Injectable()
@@ -16,6 +24,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly accountService: AccountService,
   ) {}
 
   async register(dto: RegisterRequestDto, userAgent: string | null): Promise<AuthResult> {
@@ -90,6 +99,68 @@ export class AuthService {
     });
 
     return;
+  }
+
+  async requestPasswordReset(dto: PasswordResetRequestDto): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({ where: { email: dto.email } });
+      const type = UserCodeType.passwordReset;
+
+      if (!user || (await this.accountService.isCoolingDown(tx, user.id, type))) {
+        return;
+      }
+
+      await this.accountService.issueCode(tx, user, type);
+    });
+  }
+
+  async confirmPasswordReset(dto: PasswordResetConfirmRequestDto): Promise<void> {
+    const passwordHash = await hash(dto.password);
+
+    const isChanged = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({ where: { email: dto.email } });
+
+      const type = UserCodeType.passwordReset;
+
+      if (!user || !(await this.accountService.useCode(tx, user.id, type, dto.code))) {
+        return false;
+      }
+
+      await tx.user.update({
+        where: { id: user.id },
+        data: { passwordHash, emailVerifiedAt: user.emailVerifiedAt ?? new Date() },
+      });
+      await tx.userCode.deleteMany({ where: { userId: user.id } });
+      await tx.refreshToken.deleteMany({ where: { userId: user.id } });
+
+      return true;
+    });
+
+    if (!isChanged) {
+      throw new BadRequestException(ACCOUNT_CODE_INVALID_TEXT);
+    }
+  }
+
+  async changePassword(
+    userId: string,
+    dto: PasswordChangeRequestDto,
+    refreshToken: string | null,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+
+    if (!(await verify(user.passwordHash, dto.currentPassword))) {
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    const passwordHash = await hash(dto.newPassword);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userId }, data: { passwordHash } });
+      await tx.refreshToken.deleteMany({
+        where: refreshToken ? { userId, NOT: { tokenHash: hashToken(refreshToken) } } : { userId },
+      });
+      await tx.userCode.deleteMany({ where: { userId, type: UserCodeType.passwordReset } });
+    });
   }
 
   private async createTokens(user: User, userAgent: string | null): Promise<AuthResult> {

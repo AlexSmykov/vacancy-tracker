@@ -10,6 +10,8 @@ import { KafkaService } from '../../kafka/kafka.service';
 import { OutboxService } from '../../outbox/outbox.service';
 import { RedisService } from '../../redis/redis.service';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
+import { JwtService } from '@nestjs/jwt';
+import { ApiTokenService } from '../api-token/api-token.service';
 
 const REFRESH_TOKEN = 'refresh-token';
 const AUTH_URL = `/${GLOBAL_PREFIX}/auth`;
@@ -35,6 +37,17 @@ describe('AuthController', () => {
     login: jest.fn(),
     refresh: jest.fn(),
     logout: jest.fn(),
+    changePassword: jest.fn(),
+    requestPasswordReset: jest.fn(),
+    confirmPasswordReset: jest.fn(),
+  };
+
+  const jwtService = {
+    verifyAsync: jest.fn(),
+  };
+
+  const apiTokenService = {
+    authenticate: jest.fn(),
   };
 
   beforeAll(async () => {
@@ -49,6 +62,10 @@ describe('AuthController', () => {
       .useValue({})
       .overrideProvider(AuthService)
       .useValue(authService)
+      .overrideProvider(JwtService)
+      .useValue(jwtService)
+      .overrideProvider(ApiTokenService)
+      .useValue(apiTokenService)
       .compile();
 
     app = module.createNestApplication();
@@ -194,6 +211,126 @@ describe('AuthController', () => {
       await request(app.getHttpServer()).post(`${AUTH_URL}/logout`).expect(HttpStatus.NO_CONTENT);
 
       expect(authService.logout).toHaveBeenCalledWith(null);
+    });
+  });
+
+  describe('POST /api/auth/password-reset/request', () => {
+    const url = `${AUTH_URL}/password-reset/request`;
+
+    it('works without a session and normalizes the email', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .send({ email: '  User@Example.com ' })
+        .expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.requestPasswordReset).toHaveBeenCalledWith({ email: 'user@example.com' });
+    });
+
+    it('returns 400 for an invalid email', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .send({ email: 'not-an-email' })
+        .expect(HttpStatus.BAD_REQUEST);
+
+      expect(authService.requestPasswordReset).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /api/auth/password-reset/confirm', () => {
+    const url = `${AUTH_URL}/password-reset/confirm`;
+    const body = { email: 'user@example.com', code: '042137', password: 'new-password' };
+
+    it('works without a session', async () => {
+      await request(app.getHttpServer()).post(url).send(body).expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.confirmPasswordReset).toHaveBeenCalledWith(body);
+    });
+
+    it('normalizes the email and trims the code', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .send({ ...body, email: ' User@Example.com ', code: ' 042137 ' })
+        .expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.confirmPasswordReset).toHaveBeenCalledWith(body);
+    });
+
+    it.each([
+      ['the password is too short', { ...body, password: '1234567' }],
+      ['the password is too long', { ...body, password: 'a'.repeat(129) }],
+      ['the password is missing', { ...body, password: undefined }],
+      ['the email is missing', { ...body, email: undefined }],
+      ['the email is invalid', { ...body, email: 'not-an-email' }],
+      ['the code is missing', { ...body, code: undefined }],
+      ['the code is too short', { ...body, code: '04213' }],
+      ['the code is too long', { ...body, code: '0421370' }],
+      ['the code has letters', { ...body, code: '04213a' }],
+      ['the code is a number', { ...body, code: 421370 }],
+    ])('returns 400 when %s', async (_, invalidBody) => {
+      await request(app.getHttpServer()).post(url).send(invalidBody).expect(HttpStatus.BAD_REQUEST);
+
+      expect(authService.confirmPasswordReset).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('PUT /api/auth/password', () => {
+    const url = `${AUTH_URL}/password`;
+    const body = { currentPassword: 'old-password', newPassword: 'new-password' };
+
+    beforeEach(() => {
+      jwtService.verifyAsync.mockResolvedValue({ sub: 'id', email: 'awd@awd.awd' });
+      apiTokenService.authenticate.mockResolvedValue({ sub: 'id', email: 'awd@awd.awd' });
+    });
+
+    it('passes the user, the passwords and the refresh token of this session', async () => {
+      await request(app.getHttpServer())
+        .put(url)
+        .set('Authorization', 'Bearer access-token')
+        .set('Cookie', `refresh_token=${REFRESH_TOKEN}`)
+        .send(body)
+        .expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.changePassword).toHaveBeenCalledWith('id', body, REFRESH_TOKEN);
+    });
+
+    it('passes null when there is no cookie', async () => {
+      await request(app.getHttpServer())
+        .put(url)
+        .set('Authorization', 'Bearer access-token')
+        .send(body)
+        .expect(HttpStatus.NO_CONTENT);
+
+      expect(authService.changePassword).toHaveBeenCalledWith('id', body, null);
+    });
+
+    it.each([
+      ['the new password is too short', { ...body, newPassword: '1234567' }],
+      ['the new password is missing', { currentPassword: 'old-password' }],
+      ['the current password is empty', { ...body, currentPassword: '' }],
+    ])('returns 400 when %s', async (_, invalidBody) => {
+      await request(app.getHttpServer())
+        .put(url)
+        .set('Authorization', 'Bearer access-token')
+        .send(invalidBody)
+        .expect(HttpStatus.BAD_REQUEST);
+
+      expect(authService.changePassword).not.toHaveBeenCalled();
+    });
+
+    it('returns 401 without a session', async () => {
+      await request(app.getHttpServer()).put(url).send(body).expect(HttpStatus.UNAUTHORIZED);
+
+      expect(authService.changePassword).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 for an API token', async () => {
+      await request(app.getHttpServer())
+        .put(url)
+        .set('Authorization', 'Bearer vt_api-token')
+        .send(body)
+        .expect(HttpStatus.FORBIDDEN);
+
+      expect(authService.changePassword).not.toHaveBeenCalled();
     });
   });
 

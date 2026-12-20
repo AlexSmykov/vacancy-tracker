@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ACCOUNT_CODE_LIFETIME_MS, APP_EVENT_TYPES } from '@vacancy-tracker/core';
 import { createHash } from 'node:crypto';
@@ -226,6 +226,107 @@ describe('AccountService', () => {
 
       await expect(accountService.useCode(tx as never, user.id, type, CODE)).resolves.toBe(false);
       expect(tx.userCode.deleteMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('requestEmailVerification', () => {
+    it('sends a new code inside the transaction', async () => {
+      tx.userCode.findUnique.mockResolvedValue(null);
+
+      await accountService.requestEmailVerification(user.id);
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(tx.user.findUniqueOrThrow).toHaveBeenCalledWith({ where: { id: user.id } });
+      expect(tx.userCode.upsert).toHaveBeenCalledTimes(1);
+      expect(tx.outboxEvent.create.mock.calls[0][0].data.type).toBe(
+        APP_EVENT_TYPES.userEmailVerificationRequested,
+      );
+    });
+
+    it('throws 409 when the email is already confirmed', async () => {
+      tx.user.findUniqueOrThrow.mockResolvedValue({ ...user, emailVerifiedAt: NOW });
+
+      await expect(accountService.requestEmailVerification(user.id)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+      expect(tx.outboxEvent.create).not.toHaveBeenCalled();
+    });
+
+    it('throws 429 when the previous code was sent less than 2 minutes ago', async () => {
+      tx.userCode.findUnique.mockResolvedValue(
+        createStoredCode({ createdAt: new Date(NOW.getTime() - 119 * 1000) }),
+      );
+
+      const error = await accountService.requestEmailVerification(user.id).catch((e) => e);
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect(error.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+      expect(tx.userCode.upsert).not.toHaveBeenCalled();
+      expect(tx.outboxEvent.create).not.toHaveBeenCalled();
+    });
+
+    it('sends a new code when 2 minutes have passed', async () => {
+      tx.userCode.findUnique.mockResolvedValue(
+        createStoredCode({ createdAt: new Date(NOW.getTime() - 120 * 1000) }),
+      );
+
+      await accountService.requestEmailVerification(user.id);
+
+      expect(tx.userCode.findUnique).toHaveBeenCalledWith({
+        where: { userId_type: { userId: user.id, type: UserCodeType.emailVerification } },
+      });
+      expect(tx.outboxEvent.create).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('confirmEmailVerification', () => {
+    const type = UserCodeType.emailVerification;
+
+    it('confirms the email with the code of the signed in user and returns the user', async () => {
+      tx.user.update.mockResolvedValue({ ...user, emailVerifiedAt: NOW });
+
+      const result = await accountService.confirmEmailVerification(user.id, { code: CODE });
+
+      expect(tx.userCode.deleteMany).toHaveBeenCalledWith({
+        where: { userId: user.id, type, codeHash: sha256(`${user.id}:${type}:${CODE}`) },
+      });
+      expect(tx.user.update).toHaveBeenCalledWith({
+        where: { id: user.id },
+        data: { emailVerifiedAt: NOW },
+      });
+      expect(result).toMatchObject({ id: user.id, emailVerified: true });
+      expect(result).not.toHaveProperty('passwordHash');
+    });
+
+    it('throws 400 for a wrong code after the transaction, so the spent attempt is kept', async () => {
+      tx.userCode.deleteMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        accountService.confirmEmailVerification(user.id, { code: '000000' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(prisma.$transaction.mock.results[0].value).resolves.toBeNull();
+      expect(tx.userCode.updateMany).toHaveBeenCalledTimes(1);
+      expect(tx.user.update).not.toHaveBeenCalled();
+    });
+
+    it('throws 400 when the code is expired, missing or out of attempts', async () => {
+      tx.userCode.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        accountService.confirmEmailVerification(user.id, { code: CODE }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(tx.userCode.deleteMany).not.toHaveBeenCalled();
+      expect(tx.user.update).not.toHaveBeenCalled();
+    });
+
+    it('throws 409 and spends no attempt when the email is already confirmed', async () => {
+      tx.user.findUniqueOrThrow.mockResolvedValue({ ...user, emailVerifiedAt: NOW });
+
+      await expect(
+        accountService.confirmEmailVerification(user.id, { code: CODE }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(tx.userCode.updateMany).not.toHaveBeenCalled();
+      expect(tx.user.update).not.toHaveBeenCalled();
     });
   });
 

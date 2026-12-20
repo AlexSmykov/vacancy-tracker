@@ -58,6 +58,8 @@ const ROUTES: Record<string, string[]> = {
   '/auth/password-reset/request': ['post'],
   '/auth/password-reset/confirm': ['post'],
   '/auth/password': ['put'],
+  '/account/email-verification/request': ['post'],
+  '/account/email-verification/confirm': ['post'],
   '/account/profile': ['put'],
   '/account/notifications': ['put'],
   '/application/search': ['post'],
@@ -263,6 +265,8 @@ describe('Swagger', () => {
   it('warns that the account is managed only from a session', () => {
     [
       ['/auth/password', 'put'],
+      ['/account/email-verification/request', 'post'],
+      ['/account/email-verification/confirm', 'post'],
       ['/account/profile', 'put'],
       ['/account/notifications', 'put'],
     ].forEach(([path, method]) => {

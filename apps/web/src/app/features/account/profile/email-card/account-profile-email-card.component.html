@@ -1,0 +1,71 @@
+@if (user(); as currentUser) {
+  <vt-card heading="Email">
+    <div class="email">
+      <span class="address">{{ currentUser.email }}</span>
+
+      @if (currentUser.emailVerified) {
+        <span class="status confirmed">
+          <mat-icon class="status-icon">check_circle</mat-icon>
+          Confirmed
+        </span>
+      } @else {
+        <span class="status">
+          <mat-icon class="status-icon">error</mat-icon>
+          Not confirmed
+        </span>
+      }
+    </div>
+
+    @if (!currentUser.emailVerified) {
+      <div class="confirmation">
+        @if (isCodeRequested()) {
+          <p class="confirmation-text">
+            We sent a {{ codeLength }}-digit code to this address. Enter it here within
+            {{ codeLifetimeMinutes }} minutes, and check the spam folder if the email is not in the
+            inbox.
+          </p>
+
+          <vt-form [form]="codeForm">
+            <vt-form-text-field
+              label="Code from the email"
+              autocomplete="one-time-code"
+              inputmode="numeric"
+              [field]="codeForm.code"
+            />
+
+            <div class="confirmation-actions" vtFormActions>
+              <button matButton="filled" type="submit" [disabled]="codeForm().submitting()">
+                Confirm email
+              </button>
+
+              <button
+                class="send"
+                matButton="outlined"
+                type="button"
+                [disabled]="isCodeSending()"
+                (click)="sendCode()"
+              >
+                Send again
+              </button>
+            </div>
+          </vt-form>
+        } @else {
+          <p class="confirmation-text">
+            Confirm this address to turn on email notifications. We will email you a
+            {{ codeLength }}-digit code.
+          </p>
+
+          <button
+            class="send first"
+            matButton="filled"
+            type="button"
+            [disabled]="isCodeSending()"
+            (click)="sendCode()"
+          >
+            Send the code
+          </button>
+        }
+      </div>
+    }
+  </vt-card>
+}

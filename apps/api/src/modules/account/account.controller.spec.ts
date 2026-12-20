@@ -30,6 +30,8 @@ describe('AccountController', () => {
   let app: INestApplication;
 
   const accountService = {
+    requestEmailVerification: jest.fn(),
+    confirmEmailVerification: jest.fn(),
     updateProfile: jest.fn(),
     updateNotifications: jest.fn(),
   };
@@ -73,6 +75,89 @@ describe('AccountController', () => {
     jest.resetAllMocks();
     jwtService.verifyAsync.mockResolvedValue({ sub: USER_ID, email: user.email });
     apiTokenService.authenticate.mockResolvedValue({ sub: USER_ID, email: user.email });
+  });
+
+  describe('POST /api/account/email-verification/request', () => {
+    const url = `${ACCOUNT_URL}/email-verification/request`;
+
+    it('sends the code to the current user', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .set('Authorization', AUTHORIZATION)
+        .expect(HttpStatus.NO_CONTENT);
+
+      expect(accountService.requestEmailVerification).toHaveBeenCalledWith(USER_ID);
+    });
+
+    it('returns 401 without a session', async () => {
+      await request(app.getHttpServer()).post(url).expect(HttpStatus.UNAUTHORIZED);
+
+      expect(accountService.requestEmailVerification).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 for an API token', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .set('Authorization', API_TOKEN_AUTHORIZATION)
+        .expect(HttpStatus.FORBIDDEN);
+
+      expect(accountService.requestEmailVerification).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /api/account/email-verification/confirm', () => {
+    const url = `${ACCOUNT_URL}/email-verification/confirm`;
+
+    it('confirms the email of the current user with the trimmed code and returns the user', async () => {
+      accountService.confirmEmailVerification.mockResolvedValue(user);
+
+      const response = await request(app.getHttpServer())
+        .post(url)
+        .set('Authorization', AUTHORIZATION)
+        .send({ code: ' 042137 ', extra: 'field' })
+        .expect(HttpStatus.OK);
+
+      expect(response.body).toEqual(user);
+      expect(accountService.confirmEmailVerification).toHaveBeenCalledWith(USER_ID, {
+        code: '042137',
+      });
+    });
+
+    it.each([
+      ['is missing', {}],
+      ['is empty', { code: '' }],
+      ['is not a string', { code: 42137 }],
+      ['is too short', { code: '04213' }],
+      ['is too long', { code: '0421370' }],
+      ['has letters', { code: '04213a' }],
+    ])('returns 400 when the code %s', async (_, body) => {
+      await request(app.getHttpServer())
+        .post(url)
+        .set('Authorization', AUTHORIZATION)
+        .send(body)
+        .expect(HttpStatus.BAD_REQUEST);
+
+      expect(accountService.confirmEmailVerification).not.toHaveBeenCalled();
+    });
+
+    it('returns 401 without a session', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .send({ code: '042137' })
+        .expect(HttpStatus.UNAUTHORIZED);
+
+      expect(accountService.confirmEmailVerification).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 for an API token', async () => {
+      await request(app.getHttpServer())
+        .post(url)
+        .set('Authorization', API_TOKEN_AUTHORIZATION)
+        .send({ code: '042137' })
+        .expect(HttpStatus.FORBIDDEN);
+
+      expect(accountService.confirmEmailVerification).not.toHaveBeenCalled();
+    });
   });
 
   describe('PUT /api/account/profile', () => {

@@ -1,3 +1,7 @@
+export type EmailVerificationConfirmRequestDto = {
+  code: string;
+};
+
 export type ProfileRequestDto = {
   firstName: string;
   lastName: string;

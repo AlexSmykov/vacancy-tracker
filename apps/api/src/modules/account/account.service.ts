@@ -1,7 +1,14 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import {
   ACCOUNT_CODE_LIFETIME_MS,
   AuthUserDto,
+  EmailVerificationConfirmRequestDto,
   NotificationSettingsRequestDto,
   ProfileRequestDto,
   UserEvent,
@@ -11,9 +18,12 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { toAuthUserDto } from '../auth/auth.transform';
 import {
   ACCOUNT_CODE_EVENT_TYPES,
+  ACCOUNT_CODE_INVALID_TEXT,
   ACCOUNT_CODE_MAX_ATTEMPTS,
   ACCOUNT_EMAIL_NOT_VERIFIED_TEXT,
+  ACCOUNT_EMAIL_VERIFIED_TEXT,
   ACCOUNT_MAIL_COOLDOWN_MS,
+  ACCOUNT_MAIL_COOLDOWN_TEXT,
 } from './account.const';
 import { createAccountCode, hashAccountCode } from './account.utils';
 
@@ -82,6 +92,51 @@ export class AccountService {
     });
 
     return used.count === 1;
+  }
+
+  async requestEmailVerification(userId: string): Promise<void> {
+    const type = UserCodeType.emailVerification;
+
+    await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+
+      if (user.emailVerifiedAt) {
+        throw new ConflictException(ACCOUNT_EMAIL_VERIFIED_TEXT);
+      }
+
+      if (await this.isCoolingDown(tx, userId, type)) {
+        throw new HttpException(ACCOUNT_MAIL_COOLDOWN_TEXT, HttpStatus.TOO_MANY_REQUESTS);
+      }
+
+      await this.issueCode(tx, user, type);
+    });
+  }
+
+  async confirmEmailVerification(
+    userId: string,
+    dto: EmailVerificationConfirmRequestDto,
+  ): Promise<AuthUserDto> {
+    const type = UserCodeType.emailVerification;
+
+    const user = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+
+      if (user.emailVerifiedAt) {
+        throw new ConflictException(ACCOUNT_EMAIL_VERIFIED_TEXT);
+      }
+
+      if (!(await this.useCode(tx, userId, type, dto.code))) {
+        return null;
+      }
+
+      return tx.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
+    });
+
+    if (!user) {
+      throw new BadRequestException(ACCOUNT_CODE_INVALID_TEXT);
+    }
+
+    return toAuthUserDto(user);
   }
 
   async updateProfile(userId: string, dto: ProfileRequestDto): Promise<AuthUserDto> {

@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.address {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-large);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-label-large);
+
+  &.confirmed {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.status-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.confirmation-text {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.send.first {
+  align-self: flex-start;
+}

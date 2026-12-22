@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vacancy Tracker — a kanban board and dashboard for your job search</title>
+    <meta
+      name="description"
+      content="Vacancy Tracker keeps job applications on a kanban board, shows the funnel on a dashboard and opens the data to scripts and AI assistants. A full-stack project on Angular, NestJS, PostgreSQL, Redis and Kafka."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15171c" />
+    <link rel="canonical" href="https://vacancy-tracker.online/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vacancy Tracker" />
+    <meta property="og:url" content="https://vacancy-tracker.online/" />
+    <meta
+      property="og:title"
+      content="Vacancy Tracker — a kanban board and dashboard for your job search"
+    />
+    <meta
+      property="og:description"
+      content="Job applications on a kanban board, a funnel dashboard, API tokens and an MCP server. Built with Angular, NestJS, PostgreSQL, Redis and Kafka."
+    />
+    <meta property="og:image" content="https://vacancy-tracker.online/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="hero">
+      <header class="header">
+        <a class="brand" href="/">
+          <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 21q-.825 0-1.412-.587T2 19V8q0-.825.588-1.412T4 6h4V4q0-.825.588-1.412T10 2h4q.825 0 1.413.588T16 4v2h4q.825 0 1.413.588T22 8v11q0 .825-.587 1.413T20 21zm0-2h16V8H4zm6-13h4V4h-4zM4 19V8z"
+            />
+          </svg>
+          Vacancy Tracker
+        </a>
+
+        <nav class="header-nav" aria-label="Main">
+          <a class="header-link" href="#features">Features</a>
+          <a class="header-link" href="#architecture">Architecture</a>
+          <a class="header-link" href="#stack">Stack</a>
+          <a class="header-link" href="https://app.vacancy-tracker.online/auth/login">Sign in</a>
+          <a class="button light" href="https://app.vacancy-tracker.online/auth/register">
+            Create account
+          </a>
+        </nav>
+      </header>
+
+      <div class="hero-content">
+        <p class="eyebrow">Full-stack project · Angular · NestJS · Kafka</p>
+        <h1 class="hero-title">Track every job application from the first link to the offer</h1>
+        <p class="hero-text">
+          Vacancy Tracker keeps applications on a kanban board, shows where the search stalls on a
+          dashboard and opens the data to scripts and AI assistants.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button light" href="https://app.vacancy-tracker.online/auth/register">
+            Try the app
+          </a>
+          <a class="button ghost" href="https://gitlab.com/Diablo_X/vacancy-tracker">
+            View the source code
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-shot">
+        <img
+          class="shot"
+          src="/images/board.webp"
+          alt="The board of Vacancy Tracker: applications in five columns from Found to Rejected"
+          width="1440"
+          height="900"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+
+    <main>
+      <section class="section" id="features">
+        <p class="section-label">Features</p>
+        <h2 class="section-title">What the app does</h2>
+
+        <ul class="features">
+          <li class="feature found">
+            <h3 class="feature-title">Kanban board</h3>
+            <p class="feature-text">
+              Five columns from Found to Offer and Rejected. Drag a card to move an application to
+              the next stage.
+            </p>
+          </li>
+          <li class="feature applied">
+            <h3 class="feature-title">Dashboard</h3>
+            <p class="feature-text">
+              The funnel, the share of interviews by source and weekly activity for any period.
+            </p>
+          </li>
+          <li class="feature interview">
+            <h3 class="feature-title">Status history</h3>
+            <p class="feature-text">
+              Every change of status is kept with its time and your comment.
+            </p>
+          </li>
+          <li class="feature offer">
+            <h3 class="feature-title">Email notifications</h3>
+            <p class="feature-text">
+              A separate service reads events from Kafka and sends the emails: confirmation codes
+              and updates on your applications.
+            </p>
+          </li>
+          <li class="feature rejected">
+            <h3 class="feature-title">API tokens</h3>
+            <p class="feature-text">
+              Personal tokens let scripts work with your data without your password. The REST API is
+              documented with OpenAPI.
+            </p>
+          </li>
+          <li class="feature primary">
+            <h3 class="feature-title">MCP server</h3>
+            <p class="feature-text">
+              Connect Claude or another AI assistant, and it will find, add or update applications
+              right from the chat.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section showcase">
+        <div class="showcase-text">
+          <p class="section-label">Dashboard</p>
+          <h2 class="section-title">See where the search stalls</h2>
+          <p class="text">
+            Four numbers on top show the funnel: added, sent, interviews, offers. Below are the
+            sources that actually lead to interviews and how many applications went out each week.
+          </p>
+          <p class="text">
+            The answer is calculated on the server and cached in Redis until the data changes.
+          </p>
+        </div>
+        <img
+          class="shot"
+          src="/images/dashboard.webp"
+          alt="The dashboard: funnel numbers, sources with the share of interviews and a weekly activity chart"
+          width="1440"
+          height="900"
+          loading="lazy"
+        />
+      </section>
+
+      <section class="section showcase reversed">
+        <div class="showcase-text">
+          <p class="section-label">Application</p>
+          <h2 class="section-title">The whole story of one application</h2>
+          <p class="text">
+            The page of an application keeps the link to the vacancy, your notes and the full
+            history of statuses, so you remember what happened before the next call.
+          </p>
+        </div>
+        <img
+          class="shot"
+          src="/images/details.webp"
+          alt="The page of an application with its details and the history of statuses"
+          width="1440"
+          height="600"
+          loading="lazy"
+        />
+      </section>
+
+      <section class="section" id="architecture">
+        <p class="section-label">Architecture</p>
+        <h2 class="section-title">How it is built</h2>
+        <p class="text wide">
+          Three applications in one Nx monorepo: an Angular client, a NestJS API and a NestJS
+          notifications service. They share one library with the types of the contract.
+        </p>
+
+        <div class="diagram">
+          <svg
+            class="diagram-image"
+            viewBox="0 0 920 350"
+            role="img"
+            aria-labelledby="diagram-title diagram-description"
+          >
+            <title id="diagram-title">Architecture of Vacancy Tracker</title>
+            <desc id="diagram-description">
+              The browser and AI assistants reach the NestJS API through nginx. The API stores data
+              in PostgreSQL, keeps the cache and rate limits in Redis and relays events from the
+              outbox table to Kafka. The notifications service reads Kafka and sends emails through
+              Resend.
+            </desc>
+            <defs>
+              <marker
+                id="arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path class="arrow-head" d="M0 0 10 5 0 10z" />
+              </marker>
+            </defs>
+
+            <path class="link" d="M180 58H200" marker-end="url(#arrow)" />
+            <path class="link" d="M100 150V118H280V86" marker-end="url(#arrow)" />
+            <path class="link" d="M360 58H380" marker-end="url(#arrow)" />
+            <path class="link" d="M540 58H560" marker-end="url(#arrow)" />
+            <path class="link" d="M510 86V178H560" marker-end="url(#arrow)" />
+            <path class="link" d="M440 86V270" marker-end="url(#arrow)" />
+            <path class="link" d="M540 298H560" marker-end="url(#arrow)" />
+            <path class="link" d="M720 298H740" marker-end="url(#arrow)" />
+            <path class="link" d="M640 270V206" marker-end="url(#arrow)" />
+
+            <text class="link-label" x="432" y="184" text-anchor="end">outbox relay</text>
+            <text class="link-label" x="190" y="134" text-anchor="middle">MCP over HTTPS</text>
+
+            <g class="node">
+              <rect x="20" y="30" width="160" height="56" rx="8" />
+              <text class="node-title" x="100" y="54">Browser</text>
+              <text class="node-text" x="100" y="72">Angular SPA</text>
+            </g>
+            <g class="node">
+              <rect x="20" y="150" width="160" height="56" rx="8" />
+              <text class="node-title" x="100" y="174">AI assistant</text>
+              <text class="node-text" x="100" y="192">MCP client</text>
+            </g>
+            <g class="node">
+              <rect x="200" y="30" width="160" height="56" rx="8" />
+              <text class="node-title" x="280" y="54">nginx</text>
+              <text class="node-text" x="280" y="72">TLS, static files</text>
+            </g>
+            <g class="node accent">
+              <rect x="380" y="30" width="160" height="56" rx="8" />
+              <text class="node-title" x="460" y="54">API</text>
+              <text class="node-text" x="460" y="72">NestJS, Prisma</text>
+            </g>
+            <g class="node">
+              <rect x="560" y="30" width="160" height="56" rx="8" />
+              <text class="node-title" x="640" y="54">PostgreSQL</text>
+              <text class="node-text" x="640" y="72">data, outbox table</text>
+            </g>
+            <g class="node">
+              <rect x="560" y="150" width="160" height="56" rx="8" />
+              <text class="node-title" x="640" y="174">Redis</text>
+              <text class="node-text" x="640" y="192">cache, rate limits</text>
+            </g>
+            <g class="node">
+              <rect x="380" y="270" width="160" height="56" rx="8" />
+              <text class="node-title" x="460" y="294">Kafka</text>
+              <text class="node-text" x="460" y="312">application events</text>
+            </g>
+            <g class="node accent">
+              <rect x="560" y="270" width="160" height="56" rx="8" />
+              <text class="node-title" x="640" y="294">Notifications</text>
+              <text class="node-text" x="640" y="312">NestJS consumer</text>
+            </g>
+            <g class="node">
+              <rect x="740" y="270" width="160" height="56" rx="8" />
+              <text class="node-title" x="820" y="294">Resend</text>
+              <text class="node-text" x="820" y="312">email delivery</text>
+            </g>
+          </svg>
+        </div>
+
+        <ul class="details">
+          <li class="detail">
+            <h3 class="detail-title">Transactional outbox</h3>
+            <p class="detail-text">
+              An event is written in the same database transaction as the change and relayed to
+              Kafka afterwards. Nothing is lost while the broker is down.
+            </p>
+          </li>
+          <li class="detail">
+            <h3 class="detail-title">Idempotent consumer</h3>
+            <p class="detail-text">
+              The notifications service remembers processed events in Redis and moves messages it
+              cannot handle to a dead-letter topic.
+            </p>
+          </li>
+          <li class="detail">
+            <h3 class="detail-title">Sessions</h3>
+            <p class="detail-text">
+              A short-lived JWT lives in memory, a rotating refresh token in an httpOnly cookie.
+              Passwords are hashed with argon2.
+            </p>
+          </li>
+          <li class="detail">
+            <h3 class="detail-title">Rate limiting</h3>
+            <p class="detail-text">
+              Sign-in, sign-up and email codes are limited per address and per account with counters
+              in Redis.
+            </p>
+          </li>
+          <li class="detail">
+            <h3 class="detail-title">Tests</h3>
+            <p class="detail-text">
+              More than 870 unit and integration tests across the client, the API and the
+              notifications service.
+            </p>
+          </li>
+          <li class="detail">
+            <h3 class="detail-title">Delivery</h3>
+            <p class="detail-text">
+              GitLab CI lints, tests and builds Docker images on every push, then deploys them to a
+              VPS behind nginx.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section" id="stack">
+        <p class="section-label">Stack</p>
+        <h2 class="section-title">What it is made of</h2>
+
+        <dl class="stack">
+          <div class="stack-group">
+            <dt class="stack-name">Client</dt>
+            <dd class="chips">
+              <span class="chip">Angular 22</span>
+              <span class="chip">TypeScript</span>
+              <span class="chip">NgRx</span>
+              <span class="chip">SignalStore</span>
+              <span class="chip">Signal Forms</span>
+              <span class="chip">Angular Material</span>
+              <span class="chip">Vitest</span>
+            </dd>
+          </div>
+          <div class="stack-group">
+            <dt class="stack-name">Server</dt>
+            <dd class="chips">
+              <span class="chip">NestJS 12</span>
+              <span class="chip">TypeScript</span>
+              <span class="chip">Prisma 7</span>
+              <span class="chip">JWT</span>
+              <span class="chip">OpenAPI</span>
+              <span class="chip">MCP</span>
+              <span class="chip">Jest</span>
+            </dd>
+          </div>
+          <div class="stack-group">
+            <dt class="stack-name">Data and messaging</dt>
+            <dd class="chips">
+              <span class="chip">PostgreSQL 18</span>
+              <span class="chip">Redis 8</span>
+              <span class="chip">Kafka 4</span>
+              <span class="chip">Resend</span>
+            </dd>
+          </div>
+          <div class="stack-group">
+            <dt class="stack-name">Infrastructure</dt>
+            <dd class="chips">
+              <span class="chip">Nx</span>
+              <span class="chip">Docker</span>
+              <span class="chip">nginx</span>
+              <span class="chip">GitLab CI/CD</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section cta">
+        <h2 class="cta-title">Have a look inside</h2>
+        <p class="cta-text">Create an account in a minute, or read how it works.</p>
+        <div class="hero-actions">
+          <a class="button light" href="https://app.vacancy-tracker.online/auth/register">
+            Try the app
+          </a>
+          <a class="button ghost" href="https://app.vacancy-tracker.online/api/docs">API docs</a>
+          <a class="button ghost" href="https://gitlab.com/Diablo_X/vacancy-tracker">GitLab</a>
+          <a class="button ghost" href="https://github.com/AlexSmykov/vacancy-tracker">GitHub</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Vacancy Tracker</span>
+      <a class="footer-link" href="https://app.vacancy-tracker.online/auth/login">Sign in</a>
+    </footer>
+  </body>
+</html>

@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   CompanyDto,
   CompanyRequestDto,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   EditorDto,
   Search,
 } from '@vacancy-tracker/core';
@@ -14,8 +14,8 @@ import { CompanyService } from './company.service';
 
 const NOW = new Date('2026-12-08T10:00:00.000Z');
 const USER_ID = 'user-id';
-const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
-const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' };
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.user, tokenName: null };
+const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' };
 
 const company: Company = {
   id: 'company-id',
@@ -25,7 +25,7 @@ const company: Company = {
   logoUrl: 'https://example.com/logo.png',
   createdAt: NOW,
   updatedAt: NOW,
-  editedBy: EDITOR_TYPES.user,
+  editedBy: EDITOR_TYPE_CODES.user,
   editedByTokenName: null,
 };
 
@@ -95,7 +95,7 @@ describe('CompanyService', () => {
         data: {
           name: dto.name,
           logoUrl: dto.logoUrl,
-          editedBy: EDITOR_TYPES.user,
+          editedBy: EDITOR_TYPE_CODES.user,
           editedByTokenName: null,
           user: { connect: { id: USER_ID } },
         },
@@ -109,7 +109,10 @@ describe('CompanyService', () => {
 
       const { data } = prisma.company.create.mock.calls[0][0];
 
-      expect(data).toMatchObject({ editedBy: EDITOR_TYPES.apiToken, editedByTokenName: 'Claude' });
+      expect(data).toMatchObject({
+        editedBy: EDITOR_TYPE_CODES.apiToken,
+        editedByTokenName: 'Claude',
+      });
     });
 
     it('returns the company in the public form', async () => {

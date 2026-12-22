@@ -3,11 +3,11 @@ import { OpenAPIObject } from '@nestjs/swagger';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   ApiTokenFirstDto,
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationFullDto,
   AuthSessionDto,
   DashboardDto,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   NAME_MAX_LENGTH,
   PageDto,
   REJECT_REASON_CODES,
@@ -83,12 +83,12 @@ const PUBLIC_ROUTES = [
 ];
 const COOKIE_ROUTES = ['/auth/refresh', '/auth/logout'];
 
-const editor = { type: EDITOR_TYPES.user, tokenName: null };
+const editor = { type: EDITOR_TYPE_CODES.user, tokenName: null };
 
 const application: ApplicationFullDto = {
   id: 'application-id',
   position: 'Frontend developer',
-  status: APPLICATION_STATUSES.found,
+  status: APPLICATION_STATUS_CODES.found,
   vacancyLink: 'https://example.com/vacancy',
   resumeLink: null,
   note: null,
@@ -100,7 +100,7 @@ const application: ApplicationFullDto = {
   rejectReasonCode: null,
   rejectComment: null,
   statusHistory: [
-    { status: APPLICATION_STATUSES.found, editedAt: 0, editedBy: editor, comment: null },
+    { status: APPLICATION_STATUS_CODES.found, editedAt: 0, editedBy: editor, comment: null },
   ],
 };
 
@@ -128,7 +128,7 @@ const page: Omit<PageDto<unknown>, 'items'> = { total: 0, page: 1, pageSize: 20 
 
 const dashboard: DashboardDto = {
   total: 1,
-  statuses: [{ status: APPLICATION_STATUSES.found, count: 1 }],
+  statuses: [{ status: APPLICATION_STATUS_CODES.found, count: 1 }],
   funnel: { applied: 0, interview: 0, offer: 0 },
   sources: [{ sourceCode: SOURCE_CODES.telegram, total: 1, applied: 0, interview: 0 }],
   rejectReasons: [{ rejectReasonCode: REJECT_REASON_CODES.noResponse, count: 1 }],

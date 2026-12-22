@@ -1,4 +1,4 @@
-export const APPLICATION_STATUSES = {
+export const APPLICATION_STATUS_CODES = {
   found: 'found',
   applied: 'applied',
   interview: 'interview',

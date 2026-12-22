@@ -1,5 +1,5 @@
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationRejectCode,
   ApplicationStatus,
   REJECT_REASON_CODES,
@@ -11,11 +11,11 @@ import { FormSelectOption } from '../../shared/components/forms/controls/select-
 export const PAGE_SIZE_OPTIONS = [10, 20, 50];
 
 export const APPLICATION_STATUS_ORDER: ApplicationStatus[] = [
-  APPLICATION_STATUSES.found,
-  APPLICATION_STATUSES.applied,
-  APPLICATION_STATUSES.interview,
-  APPLICATION_STATUSES.offer,
-  APPLICATION_STATUSES.rejected,
+  APPLICATION_STATUS_CODES.found,
+  APPLICATION_STATUS_CODES.applied,
+  APPLICATION_STATUS_CODES.interview,
+  APPLICATION_STATUS_CODES.offer,
+  APPLICATION_STATUS_CODES.rejected,
 ];
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {

@@ -1,8 +1,8 @@
 import {
-  DASHBOARD_FILTER_FIELDS,
+  DASHBOARD_FILTER_FIELD_CODES,
   DashboardActivityDto,
   DAY_MS,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   SearchFilter,
   Source,
 } from '@vacancy-tracker/core';
@@ -77,8 +77,8 @@ export function toDashboardFilters(
 
   if (start && end) {
     filters.push({
-      field: DASHBOARD_FILTER_FIELDS.createdAt,
-      type: FILTER_TYPE.Range,
+      field: DASHBOARD_FILTER_FIELD_CODES.createdAt,
+      type: FILTER_TYPE_CODES.Range,
       from: start.toISOString(),
       to: toEndOfDay(end).toISOString(),
     });
@@ -86,8 +86,8 @@ export function toDashboardFilters(
 
   if (sourceCodes.length > 0) {
     filters.push({
-      field: DASHBOARD_FILTER_FIELDS.source,
-      type: FILTER_TYPE.In,
+      field: DASHBOARD_FILTER_FIELD_CODES.source,
+      type: FILTER_TYPE_CODES.In,
       values: sourceCodes,
     });
   }

@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CompanyDto, CompanyRequestDto, EDITOR_TYPES, EditorDto } from '@vacancy-tracker/core';
+import { CompanyDto, CompanyRequestDto, EDITOR_TYPE_CODES, EditorDto } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { KafkaService } from '../../kafka/kafka.service';
 import { OutboxService } from '../../outbox/outbox.service';
@@ -14,7 +14,7 @@ import { JwtService } from '@nestjs/jwt';
 const COMPANY_URL = `/${GLOBAL_PREFIX}/company`;
 const AUTHORIZATION = 'Bearer access-token';
 const USER_ID = 'user-id';
-const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.user, tokenName: null };
 
 const companyDto: CompanyDto = {
   id: 'company-id',

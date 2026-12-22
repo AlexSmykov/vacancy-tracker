@@ -18,6 +18,8 @@ import {
   ProfileValidatedDto,
 } from './account.dto';
 import { AccountService } from './account.service';
+import { RATE_LIMIT_CODES } from '../../rate-limit/rate-limit.const';
+import { RateLimit } from '../../rate-limit/rate-limit.decorator';
 
 const INVALID_BODY_TEXT = 'The request body is invalid';
 const API_TOKEN_TEXT = 'This action is not available with an API token';
@@ -34,6 +36,7 @@ export class AccountController {
   @ApiError(HttpStatus.FORBIDDEN, API_TOKEN_TEXT)
   @ApiError(HttpStatus.CONFLICT, ACCOUNT_EMAIL_VERIFIED_TEXT)
   @ApiError(HttpStatus.TOO_MANY_REQUESTS, ACCOUNT_MAIL_COOLDOWN_TEXT)
+  @RateLimit(RATE_LIMIT_CODES.rare)
   @Post('email-verification/request')
   @HttpCode(HttpStatus.NO_CONTENT)
   requestEmailVerification(@CurrentUser() user: AccessTokenPayload): Promise<void> {
@@ -46,6 +49,7 @@ export class AccountController {
   @ApiError(HttpStatus.BAD_REQUEST, ACCOUNT_CODE_INVALID_TEXT)
   @ApiError(HttpStatus.FORBIDDEN, API_TOKEN_TEXT)
   @ApiError(HttpStatus.CONFLICT, ACCOUNT_EMAIL_VERIFIED_TEXT)
+  @RateLimit(RATE_LIMIT_CODES.occasional)
   @Post('email-verification/confirm')
   @HttpCode(HttpStatus.OK)
   confirmEmailVerification(

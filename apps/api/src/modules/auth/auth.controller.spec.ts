@@ -12,6 +12,7 @@ import { RedisService } from '../../redis/redis.service';
 import { REFRESH_TOKEN_LIFETIME_MS } from './auth.const';
 import { JwtService } from '@nestjs/jwt';
 import { ApiTokenService } from '../api-token/api-token.service';
+import { hashToken } from '../../core/hash/hash.utils';
 
 const REFRESH_TOKEN = 'refresh-token';
 const AUTH_URL = `/${GLOBAL_PREFIX}/auth`;
@@ -50,12 +51,16 @@ describe('AuthController', () => {
     authenticate: jest.fn(),
   };
 
+  const redis = {
+    incrementExpiring: jest.fn(),
+  };
+
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
-      .useValue({})
+      .useValue(redis)
       .overrideProvider(KafkaService)
       .useValue({})
       .overrideProvider(OutboxService)
@@ -181,6 +186,156 @@ describe('AuthController', () => {
         .expect(HttpStatus.BAD_REQUEST);
 
       expect(authService.login).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('rate limit', () => {
+    const CLIENT_IP = '203.0.113.7';
+    const WINDOW_SECONDS = 600;
+    const credentials = { email: 'awd@awd.awd', password: 'password' };
+
+    it('counts the login by the address and by the email', async () => {
+      authService.login.mockResolvedValue(session);
+      redis.incrementExpiring.mockResolvedValue(1);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .set('X-Forwarded-For', CLIENT_IP)
+        .send({ ...credentials, email: ' AWD@awd.awd ' })
+        .expect(HttpStatus.OK);
+
+      expect(redis.incrementExpiring.mock.calls).toEqual([
+        [`rate-limit:frequent:ip:${CLIENT_IP}`, WINDOW_SECONDS],
+        [`rate-limit:frequent:email:${hashToken(credentials.email)}`, WINDOW_SECONDS],
+      ]);
+    });
+
+    it('takes the address added by the proxy, not the one sent by the client', async () => {
+      authService.login.mockResolvedValue(session);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .set('X-Forwarded-For', `198.51.100.1, ${CLIENT_IP}`)
+        .send(credentials)
+        .expect(HttpStatus.OK);
+
+      expect(redis.incrementExpiring).toHaveBeenCalledWith(
+        `rate-limit:frequent:ip:${CLIENT_IP}`,
+        WINDOW_SECONDS,
+      );
+    });
+
+    it('answers 429 when the limit is over', async () => {
+      redis.incrementExpiring.mockResolvedValue(21);
+
+      const response = await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send(credentials)
+        .expect(HttpStatus.TOO_MANY_REQUESTS);
+
+      expect(response.body.message).toBe('Too many requests. Try again later');
+      expect(authService.login).not.toHaveBeenCalled();
+    });
+
+    it('does not count the email when the address is over the limit', async () => {
+      redis.incrementExpiring.mockResolvedValue(21);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send(credentials)
+        .expect(HttpStatus.TOO_MANY_REQUESTS);
+
+      expect(redis.incrementExpiring).toHaveBeenCalledTimes(1);
+    });
+
+    it('answers 429 when only the limit of the email is over', async () => {
+      redis.incrementExpiring.mockResolvedValueOnce(1).mockResolvedValueOnce(21);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send(credentials)
+        .expect(HttpStatus.TOO_MANY_REQUESTS);
+    });
+
+    it('lets the request through at the limit itself', async () => {
+      authService.login.mockResolvedValue(session);
+      redis.incrementExpiring.mockResolvedValueOnce(20).mockResolvedValueOnce(20);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send(credentials)
+        .expect(HttpStatus.OK);
+    });
+
+    it('lets the request through when Redis is unavailable', async () => {
+      authService.login.mockResolvedValue(session);
+      redis.incrementExpiring.mockResolvedValue(null);
+
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send(credentials)
+        .expect(HttpStatus.OK);
+    });
+
+    it('counts only the address when the body has no email', async () => {
+      await request(app.getHttpServer())
+        .post(`${AUTH_URL}/login`)
+        .send({ email: 42 })
+        .expect(HttpStatus.BAD_REQUEST);
+
+      expect(redis.incrementExpiring).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['post', 'register', 'frequent', 600],
+      ['post', 'password-reset/request', 'rare', 3600],
+      ['post', 'password-reset/confirm', 'occasional', 3600],
+    ] as const)('limits %s /api/auth/%s', async (method, path, name, windowSeconds) => {
+      redis.incrementExpiring.mockResolvedValue(1000);
+
+      await request(app.getHttpServer())
+        [method](`${AUTH_URL}/${path}`)
+        .send({})
+        .expect(HttpStatus.TOO_MANY_REQUESTS);
+
+      expect(redis.incrementExpiring).toHaveBeenCalledWith(
+        expect.stringMatching(new RegExp(`^rate-limit:${name}:ip:`)),
+        windowSeconds,
+      );
+    });
+
+    it('limits the password change', async () => {
+      jwtService.verifyAsync.mockResolvedValue({ sub: 'user-id', email: credentials.email });
+      redis.incrementExpiring.mockResolvedValue(21);
+
+      await request(app.getHttpServer())
+        .put(`${AUTH_URL}/password`)
+        .set('Authorization', 'Bearer access-token')
+        .send({ currentPassword: 'password', newPassword: 'new-password' })
+        .expect(HttpStatus.TOO_MANY_REQUESTS);
+
+      expect(redis.incrementExpiring).toHaveBeenCalledWith(
+        expect.stringMatching(/^rate-limit:frequent:ip:/),
+        WINDOW_SECONDS,
+      );
+      expect(authService.changePassword).not.toHaveBeenCalled();
+    });
+
+    it('does not count the password change without a session', async () => {
+      await request(app.getHttpServer())
+        .put(`${AUTH_URL}/password`)
+        .send({ currentPassword: 'password', newPassword: 'new-password' })
+        .expect(HttpStatus.UNAUTHORIZED);
+
+      expect(redis.incrementExpiring).not.toHaveBeenCalled();
+    });
+
+    it('does not limit the refresh', async () => {
+      authService.refresh.mockResolvedValue(session);
+
+      await request(app.getHttpServer()).post(`${AUTH_URL}/refresh`).expect(HttpStatus.OK);
+
+      expect(redis.incrementExpiring).not.toHaveBeenCalled();
     });
   });
 

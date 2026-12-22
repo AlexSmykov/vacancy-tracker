@@ -3,7 +3,7 @@ import { Tool } from '@nestjs/mcp';
 import {
   CompanyDto,
   DEFAULT_PAGE_SIZE,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   PageDto,
   START_PAGE,
 } from '@vacancy-tracker/core';
@@ -41,7 +41,9 @@ export class CompanyTools {
     return this.companyService.search(user.sub, {
       pagination: { page: START_PAGE, pageSize: DEFAULT_PAGE_SIZE },
       sorting: { sortBy: 'name', sortOrder: 'asc' },
-      filters: input.name ? [{ field: 'name', type: FILTER_TYPE.Like, value: input.name }] : [],
+      filters: input.name
+        ? [{ field: 'name', type: FILTER_TYPE_CODES.Like, value: input.name }]
+        : [],
     });
   }
 

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { IsTimeZone } from 'class-validator';
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationRejectCode,
   ApplicationStatus,
   DASHBOARD_WAITING_DAYS,
@@ -38,7 +38,7 @@ export class DashboardValidatedDto
 }
 
 export class DashboardStatusResponseDto implements DashboardStatusDto {
-  @ApiProperty({ enum: Object.values(APPLICATION_STATUSES) })
+  @ApiProperty({ enum: Object.values(APPLICATION_STATUS_CODES) })
   status!: ApplicationStatus;
 
   @ApiProperty({ ...COUNT, example: 12 })

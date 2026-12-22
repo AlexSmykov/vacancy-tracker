@@ -1,9 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { RedisService } from '../redis/redis.service';
-import { CACHE_VALUES_KEYS } from './cache.const';
+import { CACHE_CODES } from './cache.const';
 import { CacheService } from './cache.service';
 
-const KEY = CACHE_VALUES_KEYS.dashboard;
+const KEY = CACHE_CODES.dashboard;
 const USER_ID = 'user-id';
 const OTHER_USER_ID = 'other-user-id';
 const PARAMS = { filters: [], timeZone: 'UTC' };

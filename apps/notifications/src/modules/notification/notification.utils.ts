@@ -1,9 +1,9 @@
 import {
   ACCOUNT_CODE_LIFETIME_MS,
-  APP_EVENT_TYPES,
+  APP_EVENT_TYPE_CODES,
   AppEventMessage,
   ApplicationEventMessage,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   MINUTE_MS,
   UserEventMessage,
 } from '@vacancy-tracker/core';
@@ -17,15 +17,15 @@ import {
 } from './notification.const';
 
 const APPLICATION_EVENT_TYPES: string[] = [
-  APP_EVENT_TYPES.applicationCreated,
-  APP_EVENT_TYPES.applicationStatusChanged,
+  APP_EVENT_TYPE_CODES.applicationCreated,
+  APP_EVENT_TYPE_CODES.applicationStatusChanged,
 ];
 
 const CODE_LIFETIME_MINUTES = ACCOUNT_CODE_LIFETIME_MS / MINUTE_MS;
 
 const USER_EVENT_TYPES: string[] = [
-  APP_EVENT_TYPES.userEmailVerificationRequested,
-  APP_EVENT_TYPES.userPasswordResetRequested,
+  APP_EVENT_TYPE_CODES.userEmailVerificationRequested,
+  APP_EVENT_TYPE_CODES.userPasswordResetRequested,
 ];
 
 function getAppUrl(): string {
@@ -83,14 +83,14 @@ export function toMail(event: AppEventMessage): MailMessage | null {
 
   const { editor, emailNotifications } = event.payload;
 
-  return editor.type === EDITOR_TYPES.apiToken && emailNotifications
+  return editor.type === EDITOR_TYPE_CODES.apiToken && emailNotifications
     ? toNotificationMail(event)
     : null;
 }
 
 export function toAccountMail(event: UserEventMessage): MailMessage {
   const mail =
-    event.type === APP_EVENT_TYPES.userEmailVerificationRequested
+    event.type === APP_EVENT_TYPE_CODES.userEmailVerificationRequested
       ? toEmailVerificationContent(event.payload.code)
       : toPasswordResetContent(event.payload.code);
 
@@ -120,7 +120,7 @@ export function toNotificationMail(event: ApplicationEventMessage): MailMessage 
   const title = `${position} at ${companyName}`;
 
   const action =
-    event.type === APP_EVENT_TYPES.applicationCreated
+    event.type === APP_EVENT_TYPE_CODES.applicationCreated
       ? `added a new application: ${title}`
       : `moved ${title} from "${event.payload.fromStatus}" to "${event.payload.toStatus}"`;
 

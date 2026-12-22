@@ -1,5 +1,5 @@
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationStatus,
   DASHBOARD_WAITING_DAYS,
   DASHBOARD_WAITING_LIMIT,
@@ -46,7 +46,7 @@ describe('toDashboardDto', () => {
 
     expect(dashboard.total).toBe(0);
     expect(dashboard.statuses).toEqual(
-      Object.values(APPLICATION_STATUSES).map((status) => ({ status, count: 0 })),
+      Object.values(APPLICATION_STATUS_CODES).map((status) => ({ status, count: 0 })),
     );
     expect(dashboard.funnel).toEqual({ applied: 0, interview: 0, offer: 0 });
     expect(dashboard.sources).toEqual([]);

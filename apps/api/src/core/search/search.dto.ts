@@ -1,6 +1,6 @@
 import {
   DEFAULT_PAGE_SIZE,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   FilterType,
   MAX_PAGE_SIZE,
   PageDto,
@@ -62,8 +62,8 @@ export class FilterValidatedDto {
   @IsString()
   field!: string;
 
-  @ApiProperty({ enum: Object.values(FILTER_TYPE) })
-  @IsEnum(FILTER_TYPE)
+  @ApiProperty({ enum: Object.values(FILTER_TYPE_CODES) })
+  @IsEnum(FILTER_TYPE_CODES)
   type!: FilterType;
 
   @ApiPropertyOptional({ description: 'For "like": a part of the text, case-insensitive' })

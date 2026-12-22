@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormRoot, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { APPLICATION_STATUSES, ApplicationStatusChangeDto } from '@vacancy-tracker/core';
+import { APPLICATION_STATUS_CODES, ApplicationStatusChangeDto } from '@vacancy-tracker/core';
 import { applyTextLengthValidators } from '../../../core/utils/form-validators.utils';
 import { FormSelectFieldComponent } from '../../../shared/components/forms/controls/select-field/form-select-field.component';
 import { FormTextFieldComponent } from '../../../shared/components/forms/controls/text-field/form-text-field.component';
@@ -43,7 +43,7 @@ export class ApplicationStatusDialogComponent {
     comment: '',
   });
 
-  readonly isRejected = computed(() => this.#draft().status === APPLICATION_STATUSES.rejected);
+  readonly isRejected = computed(() => this.#draft().status === APPLICATION_STATUS_CODES.rejected);
 
   readonly form = form(
     this.#draft,
@@ -51,7 +51,7 @@ export class ApplicationStatusDialogComponent {
       required(path.status, { message: 'Choose a status' });
       required(path.rejectReasonCode, {
         message: 'Choose a reason',
-        when: ({ valueOf }) => valueOf(path.status) === APPLICATION_STATUSES.rejected,
+        when: ({ valueOf }) => valueOf(path.status) === APPLICATION_STATUS_CODES.rejected,
       });
       applyTextLengthValidators(path.comment);
     },

@@ -1,10 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
-  APPLICATION_STATUSES,
-  DASHBOARD_FILTER_FIELDS,
+  APPLICATION_STATUS_CODES,
+  DASHBOARD_FILTER_FIELD_CODES,
   DashboardRequestDto,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { CacheService } from '../../cache/cache.service';
@@ -21,14 +21,14 @@ const ALL: DashboardRequestDto = { filters: [], timeZone: 'UTC' };
 const application: DashboardApplication = {
   id: 'application-id',
   position: 'Frontend developer',
-  status: APPLICATION_STATUSES.applied,
+  status: APPLICATION_STATUS_CODES.applied,
   createdAt: new Date('2026-11-01T10:00:00.000Z'),
   company: { name: 'Acme' },
   source: { code: SOURCE_CODES.linkedin },
   rejectReason: null,
   statusHistories: [
-    { toStatus: APPLICATION_STATUSES.found, createdAt: new Date('2026-11-01T10:00:00.000Z') },
-    { toStatus: APPLICATION_STATUSES.applied, createdAt: new Date('2026-11-02T10:00:00.000Z') },
+    { toStatus: APPLICATION_STATUS_CODES.found, createdAt: new Date('2026-11-01T10:00:00.000Z') },
+    { toStatus: APPLICATION_STATUS_CODES.applied, createdAt: new Date('2026-11-02T10:00:00.000Z') },
   ],
 };
 
@@ -85,13 +85,13 @@ describe('DashboardService', () => {
       timeZone: 'UTC',
       filters: [
         {
-          field: DASHBOARD_FILTER_FIELDS.createdAt,
-          type: FILTER_TYPE.Range,
+          field: DASHBOARD_FILTER_FIELD_CODES.createdAt,
+          type: FILTER_TYPE_CODES.Range,
           from: '2026-12-01T00:00:00.000Z',
         },
         {
-          field: DASHBOARD_FILTER_FIELDS.source,
-          type: FILTER_TYPE.In,
+          field: DASHBOARD_FILTER_FIELD_CODES.source,
+          type: FILTER_TYPE_CODES.In,
           values: [SOURCE_CODES.telegram],
         },
       ],
@@ -115,8 +115,8 @@ describe('DashboardService', () => {
       timeZone: 'UTC',
       filters: [
         {
-          field: DASHBOARD_FILTER_FIELDS.createdAt,
-          type: FILTER_TYPE.Range,
+          field: DASHBOARD_FILTER_FIELD_CODES.createdAt,
+          type: FILTER_TYPE_CODES.Range,
           from: '2026-12-01T00:00:00.000Z',
         },
       ],
@@ -130,7 +130,7 @@ describe('DashboardService', () => {
     await expect(
       dashboardService.search(USER_ID, {
         timeZone: 'UTC',
-        filters: [{ field: 'userId', type: FILTER_TYPE.In, values: ['other-id'] }],
+        filters: [{ field: 'userId', type: FILTER_TYPE_CODES.In, values: ['other-id'] }],
       }),
     ).rejects.toThrow(BadRequestException);
 

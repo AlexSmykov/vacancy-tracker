@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { Tool } from '@nestjs/mcp';
 import {
   APPLICATION_SEARCH_FIELDS,
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationDto,
   ApplicationFullDto,
   DEFAULT_PAGE_SIZE,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   PageDto,
   REJECT_REASON_CODES,
   Search,
@@ -59,7 +59,7 @@ const updateSchema = z.object({
 
 const statusChangeSchema = z.object({
   applicationId: z.uuid().describe('Application id'),
-  status: z.enum(APPLICATION_STATUSES).describe('New status, must differ from the current one'),
+  status: z.enum(APPLICATION_STATUS_CODES).describe('New status, must differ from the current one'),
   rejectReasonCode: z
     .enum(REJECT_REASON_CODES)
     .nullable()
@@ -74,7 +74,7 @@ const searchSchema = z.object({
   position: z.string().optional().describe('Part of the job title, case-insensitive'),
   companyName: z.string().optional().describe('Part of the company name, case-insensitive'),
   statuses: z
-    .array(z.enum(APPLICATION_STATUSES))
+    .array(z.enum(APPLICATION_STATUS_CODES))
     .optional()
     .describe('Keep only applications in these statuses'),
   createdFrom: z.iso
@@ -110,21 +110,21 @@ function toSearch(input: SearchApplicationsInput): Search {
   const filters: SearchFilter[] = [];
 
   if (input.position) {
-    filters.push({ field: 'position', type: FILTER_TYPE.Like, value: input.position });
+    filters.push({ field: 'position', type: FILTER_TYPE_CODES.Like, value: input.position });
   }
 
   if (input.companyName) {
-    filters.push({ field: 'company.name', type: FILTER_TYPE.Like, value: input.companyName });
+    filters.push({ field: 'company.name', type: FILTER_TYPE_CODES.Like, value: input.companyName });
   }
 
   if (input.statuses?.length) {
-    filters.push({ field: 'status', type: FILTER_TYPE.In, values: input.statuses });
+    filters.push({ field: 'status', type: FILTER_TYPE_CODES.In, values: input.statuses });
   }
 
   if (input.createdFrom || input.createdTo) {
     filters.push({
       field: 'createdAt',
-      type: FILTER_TYPE.Range,
+      type: FILTER_TYPE_CODES.Range,
       from: input.createdFrom,
       to: input.createdTo,
     });
@@ -133,7 +133,7 @@ function toSearch(input: SearchApplicationsInput): Search {
   if (input.updatedFrom || input.updatedTo) {
     filters.push({
       field: 'updatedAt',
-      type: FILTER_TYPE.Range,
+      type: FILTER_TYPE_CODES.Range,
       from: input.updatedFrom,
       to: input.updatedTo,
     });

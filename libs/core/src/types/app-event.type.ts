@@ -1,6 +1,6 @@
 import { ApplicationStatus } from './application.type';
 import { EditorDto } from './editor.type';
-import { APP_EVENT_TYPES } from '../enums';
+import { APP_EVENT_TYPE_CODES } from '../enums';
 
 export type ApplicationCreatedPayload = {
   userId: string;
@@ -24,16 +24,16 @@ export type UserCodeRequestedPayload = {
 };
 
 export type ApplicationEvent =
-  | { type: typeof APP_EVENT_TYPES.applicationCreated; payload: ApplicationCreatedPayload }
+  | { type: typeof APP_EVENT_TYPE_CODES.applicationCreated; payload: ApplicationCreatedPayload }
   | {
-      type: typeof APP_EVENT_TYPES.applicationStatusChanged;
+      type: typeof APP_EVENT_TYPE_CODES.applicationStatusChanged;
       payload: ApplicationStatusChangedPayload;
     };
 
 export type UserEvent = {
   type:
-    | typeof APP_EVENT_TYPES.userEmailVerificationRequested
-    | typeof APP_EVENT_TYPES.userPasswordResetRequested;
+    | typeof APP_EVENT_TYPE_CODES.userEmailVerificationRequested
+    | typeof APP_EVENT_TYPE_CODES.userPasswordResetRequested;
   payload: UserCodeRequestedPayload;
 };
 

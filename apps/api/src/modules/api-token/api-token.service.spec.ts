@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApiTokenDto, EDITOR_TYPES, MINUTE_MS } from '@vacancy-tracker/core';
+import { ApiTokenDto, EDITOR_TYPE_CODES, MINUTE_MS } from '@vacancy-tracker/core';
 import { createHash } from 'node:crypto';
 import { ApiToken, Prisma } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
@@ -121,7 +121,7 @@ describe('ApiTokenService', () => {
       expect(result).toEqual({
         sub: USER_ID,
         email: 'awd@awd.awd',
-        editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
+        editor: { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' },
       });
       expect(prisma.apiToken.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { tokenHash: sha256(TOKEN) } }),

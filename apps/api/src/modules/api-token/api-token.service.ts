@@ -3,7 +3,7 @@ import {
   ApiTokenCreateDto,
   ApiTokenDto,
   ApiTokenFirstDto,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
 } from '@vacancy-tracker/core';
 import { PrismaService } from '../../prisma/prisma.service';
 import { randomBytes } from 'node:crypto';
@@ -75,7 +75,7 @@ export class ApiTokenService {
     return {
       sub: apiToken.user.id,
       email: apiToken.user.email,
-      editor: { type: EDITOR_TYPES.apiToken, tokenName: apiToken.name },
+      editor: { type: EDITOR_TYPE_CODES.apiToken, tokenName: apiToken.name },
     };
   }
 

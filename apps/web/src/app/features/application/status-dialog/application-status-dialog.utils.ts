@@ -1,4 +1,4 @@
-import { APPLICATION_STATUSES, ApplicationStatusChangeDto } from '@vacancy-tracker/core';
+import { APPLICATION_STATUS_CODES, ApplicationStatusChangeDto } from '@vacancy-tracker/core';
 import { ApplicationStatusDraft } from './application-status-dialog.type';
 
 export function toApplicationStatusChangeDto(
@@ -10,7 +10,7 @@ export function toApplicationStatusChangeDto(
 
   const comment = draft.comment.trim() || null;
 
-  if (draft.status !== APPLICATION_STATUSES.rejected) {
+  if (draft.status !== APPLICATION_STATUS_CODES.rejected) {
     return { status: draft.status, rejectReasonCode: null, comment };
   }
 

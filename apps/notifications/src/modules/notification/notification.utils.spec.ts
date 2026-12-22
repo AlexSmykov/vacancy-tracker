@@ -1,8 +1,8 @@
 import {
-  APP_EVENT_TYPES,
+  APP_EVENT_TYPE_CODES,
   AppEventMessage,
   ApplicationEventMessage,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   UserEventMessage,
 } from '@vacancy-tracker/core';
 import {
@@ -21,33 +21,33 @@ const PAYLOAD = {
   applicationId: 'application-id',
   position: 'Frontend developer',
   companyName: 'Acme',
-  editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
+  editor: { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' },
 };
 
 const CREATED: ApplicationEventMessage = {
   id: 'event-id',
-  type: APP_EVENT_TYPES.applicationCreated,
+  type: APP_EVENT_TYPE_CODES.applicationCreated,
   payload: PAYLOAD,
   createdAt: 0,
 };
 
 const VERIFICATION: UserEventMessage = {
   id: 'verification-event-id',
-  type: APP_EVENT_TYPES.userEmailVerificationRequested,
+  type: APP_EVENT_TYPE_CODES.userEmailVerificationRequested,
   payload: { userId: 'user-id', userEmail: 'user@example.com', code: '918204' },
   createdAt: 0,
 };
 
 const PASSWORD_RESET: UserEventMessage = {
   id: 'reset-event-id',
-  type: APP_EVENT_TYPES.userPasswordResetRequested,
+  type: APP_EVENT_TYPE_CODES.userPasswordResetRequested,
   payload: { userId: 'user-id', userEmail: 'user@example.com', code: '042137' },
   createdAt: 0,
 };
 
 const STATUS_CHANGED: ApplicationEventMessage = {
   id: 'other-event-id',
-  type: APP_EVENT_TYPES.applicationStatusChanged,
+  type: APP_EVENT_TYPE_CODES.applicationStatusChanged,
   payload: { ...PAYLOAD, fromStatus: 'found', toStatus: 'applied' },
   createdAt: 0,
 };
@@ -157,7 +157,7 @@ describe('toMail', () => {
   it('builds nothing for an action of the user', () => {
     const event: AppEventMessage = {
       ...CREATED,
-      payload: { ...PAYLOAD, editor: { type: EDITOR_TYPES.user, tokenName: null } },
+      payload: { ...PAYLOAD, editor: { type: EDITOR_TYPE_CODES.user, tokenName: null } },
     };
 
     expect(toMail(event)).toBeNull();
@@ -289,7 +289,7 @@ describe('toNotificationMail', () => {
   it('uses a generic name when the token has no name', () => {
     const event: AppEventMessage = {
       ...CREATED,
-      payload: { ...PAYLOAD, editor: { type: EDITOR_TYPES.apiToken, tokenName: null } },
+      payload: { ...PAYLOAD, editor: { type: EDITOR_TYPE_CODES.apiToken, tokenName: null } },
     };
 
     expect(toNotificationMail(event).subject).toContain('API token added');

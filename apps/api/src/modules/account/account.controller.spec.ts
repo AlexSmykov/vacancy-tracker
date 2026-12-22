@@ -44,12 +44,16 @@ describe('AccountController', () => {
     authenticate: jest.fn(),
   };
 
+  const redis = {
+    incrementExpiring: jest.fn(),
+  };
+
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue({})
       .overrideProvider(RedisService)
-      .useValue({})
+      .useValue(redis)
       .overrideProvider(KafkaService)
       .useValue({})
       .overrideProvider(OutboxService)
@@ -75,6 +79,40 @@ describe('AccountController', () => {
     jest.resetAllMocks();
     jwtService.verifyAsync.mockResolvedValue({ sub: USER_ID, email: user.email });
     apiTokenService.authenticate.mockResolvedValue({ sub: USER_ID, email: user.email });
+  });
+
+  describe('rate limit', () => {
+    it.each([
+      ['email-verification/request', 'rare'],
+      ['email-verification/confirm', 'occasional'],
+    ])('limits POST /api/account/%s with the preset %s', async (path, name) => {
+      redis.incrementExpiring.mockResolvedValue(11);
+
+      const response = await request(app.getHttpServer())
+        .post(`${ACCOUNT_URL}/${path}`)
+        .set('Authorization', AUTHORIZATION)
+        .send({ code: '042137' })
+        .expect(HttpStatus.TOO_MANY_REQUESTS);
+
+      expect(response.body.message).toBe('Too many requests. Try again later');
+      expect(redis.incrementExpiring.mock.calls).toEqual([
+        [expect.stringMatching(new RegExp(`^rate-limit:${name}:ip:`)), 3600],
+      ]);
+      expect(accountService.requestEmailVerification).not.toHaveBeenCalled();
+      expect(accountService.confirmEmailVerification).not.toHaveBeenCalled();
+    });
+
+    it('does not limit the profile', async () => {
+      accountService.updateProfile.mockResolvedValue(user);
+
+      await request(app.getHttpServer())
+        .put(`${ACCOUNT_URL}/profile`)
+        .set('Authorization', AUTHORIZATION)
+        .send({ firstName: 'Alex', lastName: 'Doe' })
+        .expect(HttpStatus.OK);
+
+      expect(redis.incrementExpiring).not.toHaveBeenCalled();
+    });
   });
 
   describe('POST /api/account/email-verification/request', () => {

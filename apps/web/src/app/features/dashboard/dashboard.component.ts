@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { APPLICATION_STATUSES } from '@vacancy-tracker/core';
+import { APPLICATION_STATUS_CODES } from '@vacancy-tracker/core';
 import { CardComponent } from '../../shared/components/card/card.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { PageMessageComponent } from '../../shared/components/page-message/page-message.component';
@@ -56,7 +56,7 @@ export default class DashboardComponent {
     }
 
     const { total, funnel, statuses } = dashboard;
-    const notSent = statuses.find(({ status }) => status === APPLICATION_STATUSES.found);
+    const notSent = statuses.find(({ status }) => status === APPLICATION_STATUS_CODES.found);
 
     return [
       { label: 'Applications', value: total, hint: `${notSent?.count ?? 0} not sent yet` },

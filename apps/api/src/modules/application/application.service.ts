@@ -5,10 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  APP_EVENT_TYPES,
+  APP_EVENT_TYPE_CODES,
   AppEvent,
   APPLICATION_SEARCH_FIELDS,
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationDto,
   ApplicationFullDto,
   ApplicationRequestDto,
@@ -23,7 +23,7 @@ import { APPLICATION_INCLUDE, EVENT_USER_SELECT } from './application.const';
 import { toApplicationData, toApplicationDto, toApplicationFullDto } from './application.transform';
 import { isNotFoundError, toHttpError } from '../../prisma/prisma.utils';
 import { toEditorData } from '../../core/editor/editor.utils';
-import { CACHE_VALUES_KEYS } from '../../cache/cache.const';
+import { CACHE_CODES } from '../../cache/cache.const';
 import { CacheService } from '../../cache/cache.service';
 
 const VACANCY_LINK_EXISTS_TEXT = 'Application with this vacancy link already exists';
@@ -72,7 +72,7 @@ export class ApplicationService {
             statusHistories: {
               create: {
                 fromStatus: null,
-                toStatus: APPLICATION_STATUSES.found,
+                toStatus: APPLICATION_STATUS_CODES.found,
                 comment: null,
                 ...toEditorData(editor),
               },
@@ -87,7 +87,7 @@ export class ApplicationService {
         });
 
         const event: AppEvent = {
-          type: APP_EVENT_TYPES.applicationCreated,
+          type: APP_EVENT_TYPE_CODES.applicationCreated,
           payload: {
             userId: userId,
             userEmail: user.email,
@@ -106,7 +106,7 @@ export class ApplicationService {
         return toApplicationDto(applicationDto);
       });
 
-      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
+      await this.cacheService.invalidate(CACHE_CODES.dashboard, userId);
 
       return applicationDto;
     } catch (error) {
@@ -127,7 +127,7 @@ export class ApplicationService {
         include: APPLICATION_INCLUDE,
       });
 
-      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
+      await this.cacheService.invalidate(CACHE_CODES.dashboard, userId);
 
       return toApplicationDto(application);
     } catch (error) {
@@ -145,7 +145,7 @@ export class ApplicationService {
     editor: EditorDto,
   ): Promise<ApplicationDto> {
     const rejectReasonCode = dto.rejectReasonCode;
-    const isRejectStatus = dto.status === APPLICATION_STATUSES.rejected;
+    const isRejectStatus = dto.status === APPLICATION_STATUS_CODES.rejected;
 
     if (!rejectReasonCode && isRejectStatus) {
       throw new BadRequestException('Reject status must have reject reason');
@@ -200,7 +200,7 @@ export class ApplicationService {
         });
 
         const event: AppEvent = {
-          type: APP_EVENT_TYPES.applicationStatusChanged,
+          type: APP_EVENT_TYPE_CODES.applicationStatusChanged,
           payload: {
             userId: userId,
             userEmail: user.email,
@@ -221,7 +221,7 @@ export class ApplicationService {
         return toApplicationDto(application);
       });
 
-      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
+      await this.cacheService.invalidate(CACHE_CODES.dashboard, userId);
 
       return applicationDto;
     } catch (error) {
@@ -237,7 +237,7 @@ export class ApplicationService {
     try {
       await this.prisma.application.delete({ where: { id, userId } });
 
-      await this.cacheService.invalidate(CACHE_VALUES_KEYS.dashboard, userId);
+      await this.cacheService.invalidate(CACHE_CODES.dashboard, userId);
     } catch (error) {
       throw toHttpError(error, { notFound: 'Application not found' });
     }

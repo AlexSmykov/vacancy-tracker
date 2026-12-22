@@ -1,8 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 import {
-  DASHBOARD_FILTER_FIELDS,
+  DASHBOARD_FILTER_FIELD_CODES,
   DashboardRequestDto,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   Source,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
@@ -19,10 +19,16 @@ export function toDashboardFilter({ filters, timeZone }: DashboardRequestDto): D
 
     usedFields.add(filter.field);
 
-    if (filter.field === DASHBOARD_FILTER_FIELDS.createdAt && filter.type === FILTER_TYPE.Range) {
+    if (
+      filter.field === DASHBOARD_FILTER_FIELD_CODES.createdAt &&
+      filter.type === FILTER_TYPE_CODES.Range
+    ) {
       result.from = toTime(filter.from);
       result.to = toTime(filter.to);
-    } else if (filter.field === DASHBOARD_FILTER_FIELDS.source && filter.type === FILTER_TYPE.In) {
+    } else if (
+      filter.field === DASHBOARD_FILTER_FIELD_CODES.source &&
+      filter.type === FILTER_TYPE_CODES.In
+    ) {
       result.sourceCodes = toSourceCodes(filter.values);
     } else {
       throw new BadRequestException(

@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   ApplicationDto,
   ApplicationRequestDto,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   EditorDto,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
@@ -24,7 +24,7 @@ const NOW = new Date('2026-12-08T10:00:00.000Z');
 const APPLICATION_ID = randomUUID();
 const COMPANY_ID = randomUUID();
 const USER_ID = 'user-id';
-const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.user, tokenName: null };
 
 const applicationDto: ApplicationDto = {
   id: APPLICATION_ID,

@@ -1,4 +1,4 @@
-export const EDITOR_TYPES = {
+export const EDITOR_TYPE_CODES = {
   user: 'user',
   apiToken: 'apiToken',
 } as const;

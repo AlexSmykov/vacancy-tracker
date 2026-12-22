@@ -5,7 +5,7 @@ import { CompanyResponseDto } from '../company/company.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsUrl, IsUUID } from 'class-validator';
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationDto,
   ApplicationFullDto,
   ApplicationRejectCode,
@@ -60,9 +60,9 @@ export class ApplicationValidatedDto implements ApplicationRequestDto {
 export class ApplicationStatusChangeValidatedDto implements ApplicationStatusChangeDto {
   @ApiProperty({
     description: 'Must differ from the current status',
-    example: APPLICATION_STATUSES.applied,
+    example: APPLICATION_STATUS_CODES.applied,
   })
-  @CatalogCode(APPLICATION_STATUSES)
+  @CatalogCode(APPLICATION_STATUS_CODES)
   status!: ApplicationStatus;
 
   @ApiPropertyOptional({
@@ -86,7 +86,7 @@ export class ApplicationStatusChangeValidatedDto implements ApplicationStatusCha
 }
 
 export class ApplicationStatusResponseDto implements ApplicationStatusDto {
-  @ApiProperty({ enum: Object.values(APPLICATION_STATUSES) })
+  @ApiProperty({ enum: Object.values(APPLICATION_STATUS_CODES) })
   status!: ApplicationStatus;
 
   @ApiTimestamp()
@@ -106,7 +106,7 @@ export class ApplicationResponseDto implements ApplicationDto {
   @ApiProperty({ example: 'Frontend developer' })
   position!: string;
 
-  @ApiProperty({ enum: Object.values(APPLICATION_STATUSES) })
+  @ApiProperty({ enum: Object.values(APPLICATION_STATUS_CODES) })
   status!: ApplicationStatus;
 
   @ApiProperty({ format: 'uri', example: 'https://example.com/jobs/frontend-developer' })

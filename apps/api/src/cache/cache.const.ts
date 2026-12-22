@@ -1,3 +1,3 @@
-export const CACHE_VALUES_KEYS = {
+export const CACHE_CODES = {
   dashboard: 'dashboard',
 } as const;

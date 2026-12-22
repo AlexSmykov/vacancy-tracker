@@ -7,11 +7,11 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   DEFAULT_PAGE_SIZE,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   EditorDto,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   REJECT_REASON_CODES,
   SOURCE_CODES,
   START_PAGE,
@@ -45,8 +45,8 @@ const API_TOKEN = 'vt_api-token';
 const USER_ID = 'user-id';
 const APPLICATION_ID = randomUUID();
 const COMPANY_ID = randomUUID();
-const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
-const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' };
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.user, tokenName: null };
+const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' };
 
 const applicationInput = {
   position: 'Frontend developer',
@@ -180,7 +180,7 @@ describe('McpServerModule', () => {
       expect(companyService.search).toHaveBeenCalledWith(USER_ID, {
         pagination: { page: START_PAGE, pageSize: DEFAULT_PAGE_SIZE },
         sorting: { sortBy: 'name', sortOrder: 'asc' },
-        filters: [{ field: 'name', type: FILTER_TYPE.Like, value: 'acme' }],
+        filters: [{ field: 'name', type: FILTER_TYPE_CODES.Like, value: 'acme' }],
       });
     });
 
@@ -246,7 +246,7 @@ describe('McpServerModule', () => {
       await callTool('searchApplications', {
         position: 'angular',
         companyName: 'acme',
-        statuses: [APPLICATION_STATUSES.applied, APPLICATION_STATUSES.interview],
+        statuses: [APPLICATION_STATUS_CODES.applied, APPLICATION_STATUS_CODES.interview],
         createdFrom: '2026-12-01T00:00:00+03:00',
         updatedTo: '2026-12-10T00:00:00Z',
         sortBy: 'createdAt',
@@ -259,15 +259,15 @@ describe('McpServerModule', () => {
         pagination: { page: 2, pageSize: 50 },
         sorting: { sortBy: 'createdAt', sortOrder: 'asc' },
         filters: [
-          { field: 'position', type: FILTER_TYPE.Like, value: 'angular' },
-          { field: 'company.name', type: FILTER_TYPE.Like, value: 'acme' },
+          { field: 'position', type: FILTER_TYPE_CODES.Like, value: 'angular' },
+          { field: 'company.name', type: FILTER_TYPE_CODES.Like, value: 'acme' },
           {
             field: 'status',
-            type: FILTER_TYPE.In,
-            values: [APPLICATION_STATUSES.applied, APPLICATION_STATUSES.interview],
+            type: FILTER_TYPE_CODES.In,
+            values: [APPLICATION_STATUS_CODES.applied, APPLICATION_STATUS_CODES.interview],
           },
-          { field: 'createdAt', type: FILTER_TYPE.Range, from: '2026-12-01T00:00:00+03:00' },
-          { field: 'updatedAt', type: FILTER_TYPE.Range, to: '2026-12-10T00:00:00Z' },
+          { field: 'createdAt', type: FILTER_TYPE_CODES.Range, from: '2026-12-01T00:00:00+03:00' },
+          { field: 'updatedAt', type: FILTER_TYPE_CODES.Range, to: '2026-12-10T00:00:00Z' },
         ],
       });
     });
@@ -315,7 +315,7 @@ describe('McpServerModule', () => {
     it('does not let the caller set the fields that are not in the schema', async () => {
       await callTool('createApplication', {
         ...applicationInput,
-        status: APPLICATION_STATUSES.offer,
+        status: APPLICATION_STATUS_CODES.offer,
         userId: 'another-user-id',
       });
 
@@ -411,7 +411,7 @@ describe('McpServerModule', () => {
 
       const result = await callTool('changeApplicationStatus', {
         applicationId: APPLICATION_ID,
-        status: APPLICATION_STATUSES.applied,
+        status: APPLICATION_STATUS_CODES.applied,
         comment: '  Sent CV  ',
       });
 
@@ -421,7 +421,7 @@ describe('McpServerModule', () => {
         APPLICATION_ID,
         {
           applicationId: APPLICATION_ID,
-          status: APPLICATION_STATUSES.applied,
+          status: APPLICATION_STATUS_CODES.applied,
           rejectReasonCode: null,
           comment: 'Sent CV',
         },
@@ -440,7 +440,7 @@ describe('McpServerModule', () => {
         'changeApplicationStatus',
         {
           applicationId: APPLICATION_ID,
-          status: APPLICATION_STATUSES.rejected,
+          status: APPLICATION_STATUS_CODES.rejected,
           rejectReasonCode: REJECT_REASON_CODES.noResponse,
         },
         API_TOKEN,
@@ -451,7 +451,7 @@ describe('McpServerModule', () => {
         APPLICATION_ID,
         {
           applicationId: APPLICATION_ID,
-          status: APPLICATION_STATUSES.rejected,
+          status: APPLICATION_STATUS_CODES.rejected,
           rejectReasonCode: REJECT_REASON_CODES.noResponse,
           comment: null,
         },
@@ -466,7 +466,7 @@ describe('McpServerModule', () => {
     ])('refuses %s', async (_name, changes) => {
       const result = await callTool('changeApplicationStatus', {
         applicationId: APPLICATION_ID,
-        status: APPLICATION_STATUSES.applied,
+        status: APPLICATION_STATUS_CODES.applied,
         ...changes,
       });
 
@@ -481,7 +481,7 @@ describe('McpServerModule', () => {
 
       const result = await callTool('changeApplicationStatus', {
         applicationId: APPLICATION_ID,
-        status: APPLICATION_STATUSES.found,
+        status: APPLICATION_STATUS_CODES.found,
       });
 
       expect(getError(result)).toBe('New status identical to old');

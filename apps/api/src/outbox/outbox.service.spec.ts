@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { APP_EVENT_TOPIC, APP_EVENT_TYPES } from '@vacancy-tracker/core';
+import { APP_EVENT_TOPIC, APP_EVENT_TYPE_CODES } from '@vacancy-tracker/core';
 import { OutboxEvent } from '../generated/prisma/client';
 import { KafkaService } from '../kafka/kafka.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,7 +11,7 @@ import { toKafkaMessage } from './outbox.utils';
 function createEvent(id: string, applicationId: string): OutboxEvent {
   return {
     id,
-    type: APP_EVENT_TYPES.applicationCreated,
+    type: APP_EVENT_TYPE_CODES.applicationCreated,
     payload: { applicationId },
     createdAt: new Date('2026-12-18T10:00:00.000Z'),
     sentAt: null,

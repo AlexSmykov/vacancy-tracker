@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { EDITOR_TYPES, EditorDto } from '@vacancy-tracker/core';
+import { EDITOR_TYPE_CODES, EditorDto } from '@vacancy-tracker/core';
 
 @Component({
   selector: 'vt-edited-by',
@@ -12,6 +12,6 @@ export class EditedByComponent {
   readonly tokenName = computed(() => {
     const editor = this.editor();
 
-    return editor.type === EDITOR_TYPES.apiToken ? editor.tokenName : null;
+    return editor.type === EDITOR_TYPE_CODES.apiToken ? editor.tokenName : null;
   });
 }

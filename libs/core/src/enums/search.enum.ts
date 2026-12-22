@@ -1,7 +1,7 @@
-export const FILTER_TYPE = {
+export const FILTER_TYPE_CODES = {
   Like: 'like',
   In: 'in',
   Range: 'range',
 } as const;
 
-export type FilterType = (typeof FILTER_TYPE)[keyof typeof FILTER_TYPE];
+export type FilterType = (typeof FILTER_TYPE_CODES)[keyof typeof FILTER_TYPE_CODES];

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, required } from '@angular/forms/signals';
-import { CompanyDto, FILTER_TYPE, PageDto } from '@vacancy-tracker/core';
+import { CompanyDto, FILTER_TYPE_CODES, PageDto } from '@vacancy-tracker/core';
 import { of, throwError } from 'rxjs';
 import { CompanyApiService } from '../../../../core/api/company/company-api.service';
 import { CompanyFieldComponent } from './company-field.component';
@@ -53,7 +53,7 @@ describe('CompanyFieldComponent', () => {
     await vi.waitFor(() =>
       expect(companyApiServiceMock.search).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          filters: [{ field: 'name', type: FILTER_TYPE.Like, value: text }],
+          filters: [{ field: 'name', type: FILTER_TYPE_CODES.Like, value: text }],
         }),
       ),
     );

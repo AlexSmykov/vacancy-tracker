@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationDto,
   ApplicationStatus,
   ApplicationStatusChangeDto,
@@ -80,7 +80,7 @@ export default class ApplicationBoardComponent {
       return;
     }
 
-    if (status === APPLICATION_STATUSES.rejected) {
+    if (status === APPLICATION_STATUS_CODES.rejected) {
       this.#askRejectReason(application);
 
       return;
@@ -96,7 +96,10 @@ export default class ApplicationBoardComponent {
         ApplicationStatusDialogData,
         ApplicationStatusChangeDto
       >(ApplicationStatusDialogComponent, {
-        data: { currentStatus: application.status, targetStatus: APPLICATION_STATUSES.rejected },
+        data: {
+          currentStatus: application.status,
+          targetStatus: APPLICATION_STATUS_CODES.rejected,
+        },
       })
       .afterClosed()
       .subscribe((change) => {

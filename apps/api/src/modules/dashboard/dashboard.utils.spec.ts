@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { FILTER_TYPE, SearchFilter } from '@vacancy-tracker/core';
+import { FILTER_TYPE_CODES, SearchFilter } from '@vacancy-tracker/core';
 import { toDashboardFilter } from './dashboard.utils';
 
 const FROM = '2026-12-01T00:00:00.000Z';
@@ -21,8 +21,8 @@ describe('toDashboardFilter', () => {
   it('reads the period and the sources', () => {
     expect(
       parse([
-        { field: 'createdAt', type: FILTER_TYPE.Range, from: FROM, to: TO },
-        { field: 'source.code', type: FILTER_TYPE.In, values: ['linkedin', 'telegram'] },
+        { field: 'createdAt', type: FILTER_TYPE_CODES.Range, from: FROM, to: TO },
+        { field: 'source.code', type: FILTER_TYPE_CODES.In, values: ['linkedin', 'telegram'] },
       ]),
     ).toEqual({
       from: Date.parse(FROM),
@@ -34,26 +34,26 @@ describe('toDashboardFilter', () => {
 
   it('reads a period open on one side and dates in milliseconds', () => {
     expect(
-      parse([{ field: 'createdAt', type: FILTER_TYPE.Range, from: Date.parse(FROM) }]),
+      parse([{ field: 'createdAt', type: FILTER_TYPE_CODES.Range, from: Date.parse(FROM) }]),
     ).toMatchObject({ from: Date.parse(FROM), to: null });
   });
 
   it.each<[string, SearchFilter[]]>([
-    ['an unknown field', [{ field: 'userId', type: FILTER_TYPE.In, values: ['user-id'] }]],
+    ['an unknown field', [{ field: 'userId', type: FILTER_TYPE_CODES.In, values: ['user-id'] }]],
     [
       'a filter that does not fit the field',
-      [{ field: 'createdAt', type: FILTER_TYPE.Like, value: '2026' }],
+      [{ field: 'createdAt', type: FILTER_TYPE_CODES.Like, value: '2026' }],
     ],
-    ['a wrong date', [{ field: 'createdAt', type: FILTER_TYPE.Range, from: 'yesterday' }]],
+    ['a wrong date', [{ field: 'createdAt', type: FILTER_TYPE_CODES.Range, from: 'yesterday' }]],
     [
       'an unknown source',
-      [{ field: 'source.code', type: FILTER_TYPE.In, values: ['linkedin', 'unknown'] }],
+      [{ field: 'source.code', type: FILTER_TYPE_CODES.In, values: ['linkedin', 'unknown'] }],
     ],
     [
       'a repeated field',
       [
-        { field: 'createdAt', type: FILTER_TYPE.Range, from: FROM },
-        { field: 'createdAt', type: FILTER_TYPE.Range, to: TO },
+        { field: 'createdAt', type: FILTER_TYPE_CODES.Range, from: FROM },
+        { field: 'createdAt', type: FILTER_TYPE_CODES.Range, to: TO },
       ],
     ],
   ])('rejects %s', (_, filters) => {

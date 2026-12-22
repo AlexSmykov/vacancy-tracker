@@ -68,6 +68,18 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  async incrementExpiring(key: string, ttlSeconds: number): Promise<number | null> {
+    try {
+      const [value] = await this.client.multi().incr(key).expire(key, ttlSeconds, 'NX').exec();
+
+      return Number(value);
+    } catch (error) {
+      this.logCommandError('incrementExpiring', key, error);
+
+      return null;
+    }
+  }
+
   private logCommandError(command: string, key: string, error: unknown): void {
     if (this.isOffline) {
       return;

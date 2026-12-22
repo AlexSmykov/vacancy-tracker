@@ -1,5 +1,5 @@
 import {
-  APPLICATION_STATUSES,
+  APPLICATION_STATUS_CODES,
   ApplicationRejectCode,
   DASHBOARD_WAITING_DAYS,
   DASHBOARD_WAITING_LIMIT,
@@ -76,9 +76,9 @@ function toDashboardRow(application: DashboardApplication): DashboardRow {
   return {
     application,
     reachedAt: {
-      applied: getReachedAt(application, APPLICATION_STATUSES.applied),
-      interview: getReachedAt(application, APPLICATION_STATUSES.interview),
-      offer: getReachedAt(application, APPLICATION_STATUSES.offer),
+      applied: getReachedAt(application, APPLICATION_STATUS_CODES.applied),
+      interview: getReachedAt(application, APPLICATION_STATUS_CODES.interview),
+      offer: getReachedAt(application, APPLICATION_STATUS_CODES.offer),
     },
   };
 }
@@ -96,7 +96,7 @@ function countReached(rows: DashboardRow[], stage: DashboardStage): number {
 }
 
 function toStatuses(rows: DashboardRow[]): DashboardStatusDto[] {
-  return Object.values(APPLICATION_STATUSES).map((status) => ({
+  return Object.values(APPLICATION_STATUS_CODES).map((status) => ({
     status,
     count: rows.filter(({ application }) => application.status === status).length,
   }));
@@ -104,9 +104,9 @@ function toStatuses(rows: DashboardRow[]): DashboardStatusDto[] {
 
 function toFunnel(rows: DashboardRow[]): DashboardFunnelDto {
   return {
-    applied: countReached(rows, APPLICATION_STATUSES.applied),
-    interview: countReached(rows, APPLICATION_STATUSES.interview),
-    offer: countReached(rows, APPLICATION_STATUSES.offer),
+    applied: countReached(rows, APPLICATION_STATUS_CODES.applied),
+    interview: countReached(rows, APPLICATION_STATUS_CODES.interview),
+    offer: countReached(rows, APPLICATION_STATUS_CODES.offer),
   };
 }
 
@@ -125,8 +125,8 @@ function toSources(rows: DashboardRow[], chosenCodes: Source[]): DashboardSource
       return {
         sourceCode,
         total: sourceRows.length,
-        applied: countReached(sourceRows, APPLICATION_STATUSES.applied),
-        interview: countReached(sourceRows, APPLICATION_STATUSES.interview),
+        applied: countReached(sourceRows, APPLICATION_STATUS_CODES.applied),
+        interview: countReached(sourceRows, APPLICATION_STATUS_CODES.interview),
       };
     })
     .sort((a, b) => b.total - a.total || a.sourceCode.localeCompare(b.sourceCode));
@@ -189,7 +189,7 @@ function toWaiting(rows: DashboardRow[], now: number): DashboardWaitingDto[] {
   const border = now - DASHBOARD_WAITING_DAYS * DAY_MS;
 
   return rows
-    .filter(({ application }) => application.status === APPLICATION_STATUSES.applied)
+    .filter(({ application }) => application.status === APPLICATION_STATUS_CODES.applied)
     .map(({ application }) => {
       const lastChange = application.statusHistories[application.statusHistories.length - 1];
 

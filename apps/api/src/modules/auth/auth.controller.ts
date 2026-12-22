@@ -24,6 +24,8 @@ import {
   RegisterValidatedDto,
 } from './auth.dto';
 import { ACCOUNT_CODE_INVALID_TEXT } from '../account/account.const';
+import { RATE_LIMIT_CODES } from '../../rate-limit/rate-limit.const';
+import { RateLimit } from '../../rate-limit/rate-limit.decorator';
 
 const REFRESH_COOKIE_PATH = '/api/auth';
 const COOKIE_OPTIONS = {
@@ -45,6 +47,7 @@ export class AuthController {
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @ApiError(HttpStatus.CONFLICT, 'User with this email already exists')
   @Public()
+  @RateLimit()
   @Post('register')
   async register(
     @Body() dto: RegisterValidatedDto,
@@ -59,6 +62,7 @@ export class AuthController {
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @ApiError(HttpStatus.UNAUTHORIZED, 'Invalid email or password')
   @Public()
+  @RateLimit()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -114,6 +118,7 @@ export class AuthController {
   @ApiNoContentResponse({ description: 'The email is sent if the account exists' })
   @ApiError(HttpStatus.BAD_REQUEST, INVALID_BODY_TEXT)
   @Public()
+  @RateLimit(RATE_LIMIT_CODES.rare)
   @Post('password-reset/request')
   @HttpCode(HttpStatus.NO_CONTENT)
   requestPasswordReset(@Body() dto: PasswordResetRequestValidatedDto): Promise<void> {
@@ -128,6 +133,7 @@ export class AuthController {
   @ApiNoContentResponse({ description: 'The password is changed' })
   @ApiError(HttpStatus.BAD_REQUEST, ACCOUNT_CODE_INVALID_TEXT)
   @Public()
+  @RateLimit(RATE_LIMIT_CODES.occasional)
   @Post('password-reset/confirm')
   @HttpCode(HttpStatus.NO_CONTENT)
   confirmPasswordReset(@Body() dto: PasswordResetConfirmValidatedDto): Promise<void> {
@@ -144,6 +150,7 @@ export class AuthController {
   @ApiError(HttpStatus.BAD_REQUEST, 'Current password is incorrect or the request body is invalid')
   @ApiError(HttpStatus.FORBIDDEN, 'This action is not available with an API token')
   @SessionOnly()
+  @RateLimit()
   @Put('password')
   @HttpCode(HttpStatus.NO_CONTENT)
   changePassword(

@@ -1,18 +1,18 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
-  APP_EVENT_TYPES,
-  APPLICATION_STATUSES,
+  APP_EVENT_TYPE_CODES,
+  APPLICATION_STATUS_CODES,
   ApplicationDto,
   ApplicationRequestDto,
   ApplicationStatusChangeDto,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   EditorDto,
   REJECT_REASON_CODES,
   Search,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
-import { CACHE_VALUES_KEYS } from '../../cache/cache.const';
+import { CACHE_CODES } from '../../cache/cache.const';
 import { CacheService } from '../../cache/cache.service';
 import { Prisma, StatusHistory } from '../../generated/prisma/client';
 import { PRISMA_ERROR_CODES } from '../../prisma/prisma.const';
@@ -25,9 +25,9 @@ const LATER = new Date('2026-12-09T10:00:00.000Z');
 const USER_ID = 'user-id';
 const APPLICATION_ID = 'application-id';
 const COMPANY_ID = 'company-id';
-const USER_EDITOR: EditorDto = { type: EDITOR_TYPES.user, tokenName: null };
-const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' };
-const TOKEN_EDITOR_DATA = { editedBy: EDITOR_TYPES.apiToken, editedByTokenName: 'Claude' };
+const USER_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.user, tokenName: null };
+const TOKEN_EDITOR: EditorDto = { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' };
+const TOKEN_EDITOR_DATA = { editedBy: EDITOR_TYPE_CODES.apiToken, editedByTokenName: 'Claude' };
 
 const prismaError = (code: string) =>
   new Prisma.PrismaClientKnownRequestError('Prisma error', { code, clientVersion: 'test' });
@@ -46,7 +46,7 @@ const application: ApplicationWithRefs = {
   rejectComment: null,
   createdAt: NOW,
   updatedAt: NOW,
-  editedBy: EDITOR_TYPES.user,
+  editedBy: EDITOR_TYPE_CODES.user,
   editedByTokenName: null,
   company: {
     id: COMPANY_ID,
@@ -56,7 +56,7 @@ const application: ApplicationWithRefs = {
     logoUrl: null,
     createdAt: NOW,
     updatedAt: NOW,
-    editedBy: EDITOR_TYPES.user,
+    editedBy: EDITOR_TYPE_CODES.user,
     editedByTokenName: null,
   },
   source: { id: 'source-id', name: 'Telegram', code: SOURCE_CODES.telegram },
@@ -177,17 +177,17 @@ describe('ApplicationService', () => {
         id: 'history-1',
         applicationId: APPLICATION_ID,
         fromStatus: null,
-        toStatus: APPLICATION_STATUSES.found,
+        toStatus: APPLICATION_STATUS_CODES.found,
         comment: null,
         createdAt: NOW,
-        editedBy: EDITOR_TYPES.user,
+        editedBy: EDITOR_TYPE_CODES.user,
         editedByTokenName: null,
       },
       {
         id: 'history-2',
         applicationId: APPLICATION_ID,
-        fromStatus: APPLICATION_STATUSES.found,
-        toStatus: APPLICATION_STATUSES.applied,
+        fromStatus: APPLICATION_STATUS_CODES.found,
+        toStatus: APPLICATION_STATUS_CODES.applied,
         comment: 'Sent CV',
         createdAt: LATER,
         ...TOKEN_EDITOR_DATA,
@@ -219,13 +219,13 @@ describe('ApplicationService', () => {
         ...applicationDto,
         statusHistory: [
           {
-            status: APPLICATION_STATUSES.found,
+            status: APPLICATION_STATUS_CODES.found,
             editedAt: NOW.getTime(),
             editedBy: USER_EDITOR,
             comment: null,
           },
           {
-            status: APPLICATION_STATUSES.applied,
+            status: APPLICATION_STATUS_CODES.applied,
             editedAt: LATER.getTime(),
             editedBy: TOKEN_EDITOR,
             comment: 'Sent CV',
@@ -237,7 +237,7 @@ describe('ApplicationService', () => {
     it('returns the reject reason of a rejected application', async () => {
       prisma.application.findUnique.mockResolvedValue({
         ...application,
-        status: APPLICATION_STATUSES.rejected,
+        status: APPLICATION_STATUS_CODES.rejected,
         rejectReasonId: 'reject-reason-id',
         rejectComment: 'No fit',
         rejectReason: {
@@ -250,7 +250,7 @@ describe('ApplicationService', () => {
 
       await expect(applicationService.get(USER_ID, APPLICATION_ID)).resolves.toEqual({
         ...applicationDto,
-        status: APPLICATION_STATUSES.rejected,
+        status: APPLICATION_STATUS_CODES.rejected,
         rejectReasonCode: REJECT_REASON_CODES.other,
         rejectComment: 'No fit',
         statusHistory: [],
@@ -326,9 +326,9 @@ describe('ApplicationService', () => {
       expect(data.statusHistories).toEqual({
         create: {
           fromStatus: null,
-          toStatus: APPLICATION_STATUSES.found,
+          toStatus: APPLICATION_STATUS_CODES.found,
           comment: null,
-          editedBy: EDITOR_TYPES.user,
+          editedBy: EDITOR_TYPE_CODES.user,
           editedByTokenName: null,
         },
       });
@@ -350,7 +350,7 @@ describe('ApplicationService', () => {
       expect(tx.outboxEvent.create).toHaveBeenCalledTimes(1);
       expect(tx.outboxEvent.create).toHaveBeenCalledWith({
         data: {
-          type: APP_EVENT_TYPES.applicationCreated,
+          type: APP_EVENT_TYPE_CODES.applicationCreated,
           payload: {
             userId: USER_ID,
             userEmail: EVENT_USER.email,
@@ -467,13 +467,13 @@ describe('ApplicationService', () => {
 
   describe('changeStatus', () => {
     const statusChange: ApplicationStatusChangeDto = {
-      status: APPLICATION_STATUSES.applied,
+      status: APPLICATION_STATUS_CODES.applied,
       rejectReasonCode: null,
       comment: 'Sent CV',
     };
 
     const rejection: ApplicationStatusChangeDto = {
-      status: APPLICATION_STATUSES.rejected,
+      status: APPLICATION_STATUS_CODES.rejected,
       rejectReasonCode: REJECT_REASON_CODES.other,
       comment: 'No fit',
     };
@@ -482,7 +482,7 @@ describe('ApplicationService', () => {
       tx.application.findUnique.mockResolvedValue(application);
       tx.application.update.mockResolvedValue({
         ...application,
-        status: APPLICATION_STATUSES.applied,
+        status: APPLICATION_STATUS_CODES.applied,
       });
     });
 
@@ -502,9 +502,9 @@ describe('ApplicationService', () => {
       expect(where).toEqual({
         id: APPLICATION_ID,
         userId: USER_ID,
-        status: APPLICATION_STATUSES.found,
+        status: APPLICATION_STATUS_CODES.found,
       });
-      expect(data.status).toBe(APPLICATION_STATUSES.applied);
+      expect(data.status).toBe(APPLICATION_STATUS_CODES.applied);
     });
 
     it('records who changed the status in the application and in the history', async () => {
@@ -520,10 +520,10 @@ describe('ApplicationService', () => {
       expect(tx.statusHistory.create).toHaveBeenCalledWith({
         data: {
           applicationId: APPLICATION_ID,
-          fromStatus: APPLICATION_STATUSES.found,
-          toStatus: APPLICATION_STATUSES.applied,
+          fromStatus: APPLICATION_STATUS_CODES.found,
+          toStatus: APPLICATION_STATUS_CODES.applied,
           comment: 'Sent CV',
-          editedBy: EDITOR_TYPES.user,
+          editedBy: EDITOR_TYPE_CODES.user,
           editedByTokenName: null,
         },
       });
@@ -535,7 +535,7 @@ describe('ApplicationService', () => {
       expect(tx.outboxEvent.create).toHaveBeenCalledTimes(1);
       expect(tx.outboxEvent.create).toHaveBeenCalledWith({
         data: {
-          type: APP_EVENT_TYPES.applicationStatusChanged,
+          type: APP_EVENT_TYPE_CODES.applicationStatusChanged,
           payload: {
             userId: USER_ID,
             userEmail: EVENT_USER.email,
@@ -544,8 +544,8 @@ describe('ApplicationService', () => {
             position: 'Frontend developer',
             companyName: 'Company',
             editor: TOKEN_EDITOR,
-            fromStatus: APPLICATION_STATUSES.found,
-            toStatus: APPLICATION_STATUSES.applied,
+            fromStatus: APPLICATION_STATUS_CODES.found,
+            toStatus: APPLICATION_STATUS_CODES.applied,
           },
         },
       });
@@ -579,7 +579,7 @@ describe('ApplicationService', () => {
     it('returns the application in the public form', async () => {
       await expect(
         applicationService.changeStatus(USER_ID, APPLICATION_ID, statusChange, USER_EDITOR),
-      ).resolves.toEqual({ ...applicationDto, status: APPLICATION_STATUSES.applied });
+      ).resolves.toEqual({ ...applicationDto, status: APPLICATION_STATUS_CODES.applied });
     });
 
     it('throws 400 when the application is rejected without a reason', async () => {
@@ -627,7 +627,7 @@ describe('ApplicationService', () => {
     it('throws 400 when the application already has this status', async () => {
       tx.application.findUnique.mockResolvedValue({
         ...application,
-        status: APPLICATION_STATUSES.applied,
+        status: APPLICATION_STATUS_CODES.applied,
       });
 
       await expect(
@@ -661,7 +661,7 @@ describe('ApplicationService', () => {
     it('does not reset the cache when the transaction fails', async () => {
       tx.application.update.mockResolvedValue({
         ...application,
-        status: APPLICATION_STATUSES.applied,
+        status: APPLICATION_STATUS_CODES.applied,
       });
       tx.statusHistory.create.mockRejectedValue(prismaError(PRISMA_ERROR_CODES.notFound));
 
@@ -737,7 +737,7 @@ describe('ApplicationService', () => {
       await applicationService.create(USER_ID, dto, USER_EDITOR);
 
       expect(cache.invalidate).toHaveBeenCalledTimes(1);
-      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_VALUES_KEYS.dashboard, USER_ID);
+      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_CODES.dashboard, USER_ID);
     });
 
     it('is reset after an application is updated', async () => {
@@ -746,7 +746,7 @@ describe('ApplicationService', () => {
       await applicationService.update(USER_ID, APPLICATION_ID, dto, USER_EDITOR);
 
       expect(cache.invalidate).toHaveBeenCalledTimes(1);
-      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_VALUES_KEYS.dashboard, USER_ID);
+      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_CODES.dashboard, USER_ID);
     });
 
     it('is reset after an application is deleted', async () => {
@@ -755,7 +755,7 @@ describe('ApplicationService', () => {
       await applicationService.delete(USER_ID, APPLICATION_ID);
 
       expect(cache.invalidate).toHaveBeenCalledTimes(1);
-      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_VALUES_KEYS.dashboard, USER_ID);
+      expect(cache.invalidate).toHaveBeenCalledWith(CACHE_CODES.dashboard, USER_ID);
     });
 
     it('is not reset when nothing was written', async () => {
@@ -772,7 +772,7 @@ describe('ApplicationService', () => {
         applicationService.changeStatus(
           USER_ID,
           APPLICATION_ID,
-          { status: APPLICATION_STATUSES.applied, rejectReasonCode: null, comment: null },
+          { status: APPLICATION_STATUS_CODES.applied, rejectReasonCode: null, comment: null },
           USER_EDITOR,
         ),
       ).rejects.toBe(error);

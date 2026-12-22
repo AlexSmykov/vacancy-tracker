@@ -2,10 +2,10 @@ import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   APP_EVENT_TOPIC,
-  APP_EVENT_TYPES,
+  APP_EVENT_TYPE_CODES,
   AppEventMessage,
   ApplicationEventMessage,
-  EDITOR_TYPES,
+  EDITOR_TYPE_CODES,
   UserEventMessage,
 } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
@@ -25,7 +25,7 @@ const PROCESSED_KEY = 'notifications:processed:event-id';
 
 const EVENT: ApplicationEventMessage = {
   id: 'event-id',
-  type: APP_EVENT_TYPES.applicationCreated,
+  type: APP_EVENT_TYPE_CODES.applicationCreated,
   payload: {
     userId: 'user-id',
     userEmail: 'user@example.com',
@@ -33,14 +33,14 @@ const EVENT: ApplicationEventMessage = {
     applicationId: 'application-id',
     position: 'Frontend developer',
     companyName: 'Acme',
-    editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
+    editor: { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' },
   },
   createdAt: 0,
 };
 
 const PASSWORD_RESET: UserEventMessage = {
   id: 'reset-event-id',
-  type: APP_EVENT_TYPES.userPasswordResetRequested,
+  type: APP_EVENT_TYPE_CODES.userPasswordResetRequested,
   payload: { userId: 'user-id', userEmail: 'user@example.com', code: '042137' },
   createdAt: 0,
 };
@@ -289,7 +289,7 @@ describe('NotificationService', () => {
     it('ignores actions of the user without asking the storage', async () => {
       const event: AppEventMessage = {
         ...EVENT,
-        payload: { ...EVENT.payload, editor: { type: EDITOR_TYPES.user, tokenName: null } },
+        payload: { ...EVENT.payload, editor: { type: EDITOR_TYPE_CODES.user, tokenName: null } },
       };
 
       await notificationService.handle(toMessage(event));

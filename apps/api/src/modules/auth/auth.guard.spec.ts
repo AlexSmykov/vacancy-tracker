@@ -1,6 +1,6 @@
 import { Controller, Get, HttpStatus, INestApplication, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { EDITOR_TYPES } from '@vacancy-tracker/core';
+import { EDITOR_TYPE_CODES } from '@vacancy-tracker/core';
 import request from 'supertest';
 import { GLOBAL_PREFIX, setupApp } from '../../app/app.setup';
 import { CurrentUser, Public, SessionOnly } from './auth.decorator';
@@ -21,7 +21,7 @@ const user = { id: 'id', email: 'awd@awd.awd', firstName: 'firstName', lastName:
 const tokenUser = {
   sub: user.id,
   email: user.email,
-  editor: { type: EDITOR_TYPES.apiToken, tokenName: 'Claude' },
+  editor: { type: EDITOR_TYPE_CODES.apiToken, tokenName: 'Claude' },
 };
 
 describe('AuthGuard', () => {
@@ -264,7 +264,7 @@ describe('AuthGuard', () => {
         expect.objectContaining({
           sub: user.id,
           email: user.email,
-          editor: { type: EDITOR_TYPES.user, tokenName: null },
+          editor: { type: EDITOR_TYPE_CODES.user, tokenName: null },
         }),
       );
     });

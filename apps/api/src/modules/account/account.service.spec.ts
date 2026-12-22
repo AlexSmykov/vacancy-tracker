@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, HttpException, HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ACCOUNT_CODE_LIFETIME_MS, APP_EVENT_TYPES } from '@vacancy-tracker/core';
+import { ACCOUNT_CODE_LIFETIME_MS, APP_EVENT_TYPE_CODES } from '@vacancy-tracker/core';
 import { createHash } from 'node:crypto';
 import { User, UserCode, UserCodeType } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -102,8 +102,8 @@ describe('AccountService', () => {
     );
 
     it.each([
-      [UserCodeType.emailVerification, APP_EVENT_TYPES.userEmailVerificationRequested],
-      [UserCodeType.passwordReset, APP_EVENT_TYPES.userPasswordResetRequested],
+      [UserCodeType.emailVerification, APP_EVENT_TYPE_CODES.userEmailVerificationRequested],
+      [UserCodeType.passwordReset, APP_EVENT_TYPE_CODES.userPasswordResetRequested],
     ])(
       'replaces the previous %s code of the user and gives the attempts back',
       async (type, eventType) => {
@@ -239,7 +239,7 @@ describe('AccountService', () => {
       expect(tx.user.findUniqueOrThrow).toHaveBeenCalledWith({ where: { id: user.id } });
       expect(tx.userCode.upsert).toHaveBeenCalledTimes(1);
       expect(tx.outboxEvent.create.mock.calls[0][0].data.type).toBe(
-        APP_EVENT_TYPES.userEmailVerificationRequested,
+        APP_EVENT_TYPE_CODES.userEmailVerificationRequested,
       );
     });
 

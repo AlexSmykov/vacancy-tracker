@@ -3,10 +3,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 import {
-  DASHBOARD_FILTER_FIELDS,
+  DASHBOARD_FILTER_FIELD_CODES,
   DashboardDto,
   DashboardRequestDto,
-  FILTER_TYPE,
+  FILTER_TYPE_CODES,
   SOURCE_CODES,
 } from '@vacancy-tracker/core';
 import { DashboardApiService } from './dashboard-api.service';
@@ -46,8 +46,8 @@ describe('DashboardApiService', () => {
       timeZone: 'Europe/Berlin',
       filters: [
         {
-          field: DASHBOARD_FILTER_FIELDS.source,
-          type: FILTER_TYPE.In,
+          field: DASHBOARD_FILTER_FIELD_CODES.source,
+          type: FILTER_TYPE_CODES.In,
           values: [SOURCE_CODES.linkedin],
         },
       ],

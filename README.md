@@ -2,11 +2,12 @@
 
 A job application tracker: a list and a kanban board of applications, status history, companies and sources. It is also an MCP server, so an AI assistant can keep the tracker up to date right from a chat.
 
-| What       | Where                                                                 |
-| ---------- | --------------------------------------------------------------------- |
-| App        | https://vacancy-tracker.online                                        |
-| API docs   | https://vacancy-tracker.online/api/docs                               |
-| MCP server | `https://vacancy-tracker.online/api/mcp` — [how to connect](#connect) |
+| What       | Where                                                                     |
+| ---------- | ------------------------------------------------------------------------- |
+| Site       | https://vacancy-tracker.online                                            |
+| App        | https://app.vacancy-tracker.online                                        |
+| API docs   | https://app.vacancy-tracker.online/api/docs                               |
+| MCP server | `https://app.vacancy-tracker.online/api/mcp` — [how to connect](#connect) |
 
 ## Stack
 
@@ -18,7 +19,7 @@ A job application tracker: a list and a kanban board of applications, status his
 
 ## API docs
 
-Interactive documentation of the REST API: https://vacancy-tracker.online/api/docs. The OpenAPI document itself is at `/api/docs/openapi.json`.
+Interactive documentation of the REST API: https://app.vacancy-tracker.online/api/docs. The OpenAPI document itself is at `/api/docs/openapi.json`.
 
 To call the protected routes, press **Authorize** and paste an access token from `POST /api/auth/login` or a personal API token.
 
@@ -29,7 +30,7 @@ The API is also an [MCP](https://modelcontextprotocol.io) server. An assistant t
 ### Connect
 
 1. Open **API tokens** in the app, create a token and copy it. It is shown only once.
-2. In the settings of the assistant, add a custom connector (an MCP server) with the address `https://vacancy-tracker.online/api/mcp`.
+2. In the settings of the assistant, add a custom connector (an MCP server) with the address `https://app.vacancy-tracker.online/api/mcp`.
 3. As the sign-in method, choose an API key sent as a Bearer token, and paste the token.
 
 Any other client works the same way: Streamable HTTP at that address with the header `Authorization: Bearer <token>`.
@@ -138,7 +139,7 @@ volumes = ["/cache", "/var/run/docker.sock:/var/run/docker.sock"]
 
 ### First-time server setup
 
-Point the `A` records of the domain (`@` and `www`) to the server, then as root:
+Point the `A` records of the domain (`@`, `www` and `app`) to the server, then as root:
 
 ```bash
 apt update && apt upgrade -y
@@ -158,7 +159,7 @@ Issue the certificate while port 80 is still free:
 ```bash
 apt install -y certbot
 mkdir -p /var/www/certbot
-certbot certonly --standalone -d vacancy-tracker.online -d www.vacancy-tracker.online
+certbot certonly --standalone -d vacancy-tracker.online -d www.vacancy-tracker.online -d app.vacancy-tracker.online
 ```
 
 Create the project folder with generated secrets:

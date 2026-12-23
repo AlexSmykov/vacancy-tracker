@@ -6,12 +6,11 @@
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 10px;
-  border-radius: 6px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
   background: fn.alpha(var(--status-color), 0.16);
   color: fn.blend(var(--status-color), var(--color-text), 0.58);
-  font: var(--mat-sys-label-medium);
-  font-weight: 600;
+  font: var(--font-label-sm);
   white-space: nowrap;
 }
 

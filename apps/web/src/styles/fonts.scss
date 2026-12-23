@@ -1,0 +1,18 @@
+:root {
+  --font-family-text: Inter, system-ui, sans-serif;
+  --font-family-title: 'Space Grotesk', Inter, sans-serif;
+  --font-family-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --font-weight-bold: 600;
+
+  --font-heading-lg: 600 2rem / 2.5rem var(--font-family-title);
+  --font-heading-md: 600 1.5rem / 2rem var(--font-family-title);
+  --font-heading-sm: 600 1rem / 1.5rem var(--font-family-title);
+
+  --font-body: 400 0.875rem / 1.25rem var(--font-family-text);
+  --font-body-sm: 400 0.75rem / 1rem var(--font-family-text);
+
+  --font-label: 500 0.875rem / 1.25rem var(--font-family-text);
+  --font-label-sm: 600 0.75rem / 1rem var(--font-family-text);
+  --font-label-xs: 500 0.6875rem / 1rem var(--font-family-text);
+}

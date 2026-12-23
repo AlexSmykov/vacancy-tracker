@@ -18,18 +18,18 @@
   display: grid;
   grid-template-columns: 20px minmax(0, 104px) minmax(0, 1fr) 32px 72px;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
+  gap: 12px;
+  padding: 8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 
   &:hover {
     background: var(--color-background);
@@ -62,13 +62,13 @@
 }
 
 .bar {
-  border-radius: 5px;
+  border-radius: var(--radius-full);
   background: var(--color-primary);
-  transition: width 200ms ease;
+  transition: width var(--transition-normal);
 }
 
 .value {
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

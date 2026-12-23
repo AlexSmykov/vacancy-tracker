@@ -8,10 +8,10 @@ body {
   color-scheme: light;
   background-color: var(--color-background);
   color: var(--color-text);
-  font: var(--mat-sys-body-medium);
+  font: var(--font-body);
 }
 
 a {
   color: var(--color-primary);
-  transition: color 150ms ease;
+  transition: color var(--transition-fast);
 }

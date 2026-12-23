@@ -13,7 +13,7 @@
 .address {
   min-width: 0;
   overflow-wrap: anywhere;
-  font: var(--mat-sys-body-large);
+  font: var(--font-body);
 }
 
 .status {
@@ -21,7 +21,7 @@
   align-items: center;
   gap: 4px;
   color: var(--color-error);
-  font: var(--mat-sys-label-large);
+  font: var(--font-label);
 
   &.confirmed {
     color: var(--color-success);
@@ -45,7 +45,7 @@
 .confirmation-text {
   margin: 0;
   color: var(--color-text-secondary);
-  font: var(--mat-sys-body-medium);
+  font: var(--font-body);
 }
 
 .confirmation-actions {

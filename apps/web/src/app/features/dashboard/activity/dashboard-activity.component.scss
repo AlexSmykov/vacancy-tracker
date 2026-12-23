@@ -10,8 +10,8 @@
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font: var(--mat-sys-body-small);
+  gap: 8px;
+  font: var(--font-body-sm);
 
   &::before {
     width: 10px;
@@ -43,7 +43,7 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -68,7 +68,7 @@
 
 .value {
   flex-shrink: 0;
-  font: var(--mat-sys-label-small);
+  font: var(--font-label-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,12 +77,12 @@
   width: 100%;
   border-radius: 3px 3px 0 0;
   background: var(--bar-color);
-  transition: flex-basis 200ms ease;
+  transition: flex-basis var(--transition-normal);
 }
 
 .date {
   color: var(--color-text-secondary);
-  font: var(--mat-sys-label-small);
+  font: var(--font-label-xs);
   text-align: center;
 }
 

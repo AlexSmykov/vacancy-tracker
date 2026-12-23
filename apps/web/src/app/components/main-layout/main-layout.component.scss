@@ -22,9 +22,7 @@
   gap: 12px;
   padding: 8px 16px 24px;
   color: var(--color-text-inverse);
-  font: var(--mat-sys-title-large);
-  font-size: 17px;
-  font-weight: 600;
+  font: var(--font-heading-sm);
   text-decoration: none;
 }
 
@@ -46,14 +44,14 @@
   --mat-ripple-color: #{fn.alpha(var(--color-text-inverse), 0.12)};
 
   height: 44px;
-  padding: 0 14px;
-  border-radius: 8px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
   color: fn.alpha(var(--color-text-inverse), 0.7);
-  font: var(--mat-sys-label-large);
+  font: var(--font-label);
   text-decoration: none;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 
   &:hover {
     background: fn.alpha(var(--color-text-inverse), 0.08);
@@ -83,9 +81,9 @@
 
   min-width: 0;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   text-decoration: none;
-  transition: background-color 150ms ease;
+  transition: background-color var(--transition-fast);
 
   &:hover {
     background: fn.alpha(var(--color-text-inverse), 0.08);
@@ -98,10 +96,10 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: fn.alpha(var(--color-text-inverse), 0.12);
   color: var(--color-text-inverse);
-  font: var(--mat-sys-label-large);
+  font: var(--font-label);
 }
 
 .user {
@@ -109,7 +107,7 @@
   min-width: 0;
   overflow: hidden;
   color: fn.alpha(var(--color-text-inverse), 0.7);
-  font: var(--mat-sys-body-small);
+  font: var(--font-body-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

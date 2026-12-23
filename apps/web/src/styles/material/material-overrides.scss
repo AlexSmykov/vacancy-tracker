@@ -4,15 +4,15 @@
 :root {
   @include mat.button-overrides(
     (
-      filled-container-shape: 8px,
-      outlined-container-shape: 8px,
-      text-container-shape: 8px,
+      filled-container-shape: var(--radius-md),
+      outlined-container-shape: var(--radius-md),
+      text-container-shape: var(--radius-md),
     )
   );
 
   @include mat.dialog-overrides(
     (
-      container-shape: 12px,
+      container-shape: var(--radius-lg),
     )
   );
 }

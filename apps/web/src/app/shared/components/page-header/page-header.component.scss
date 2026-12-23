@@ -16,21 +16,20 @@
   display: flex;
   flex: 1 1 200px;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 .title {
   margin: 0;
   overflow-wrap: anywhere;
-  font: var(--mat-sys-headline-large);
-  font-weight: 600;
+  font: var(--font-heading-lg);
   letter-spacing: -0.01em;
 }
 
 .subtitle {
   color: var(--color-text-secondary);
-  font: var(--mat-sys-body-medium);
+  font: var(--font-body);
 
   &:empty {
     display: none;

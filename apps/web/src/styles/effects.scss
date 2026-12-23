@@ -1,0 +1,15 @@
+@use 'functions' as fn;
+
+:root {
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px #{fn.alpha(var(--color-primary), 0.08)};
+  --shadow-md: 0 4px 12px #{fn.alpha(var(--color-primary), 0.12)};
+  --shadow-lg: 0 8px 24px #{fn.alpha(var(--color-primary), 0.16)};
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+}

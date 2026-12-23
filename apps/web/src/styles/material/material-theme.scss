@@ -5,16 +5,8 @@
     (
       color: mat.$violet-palette,
       typography: (
-        plain-family: (
-          Inter,
-          system-ui,
-          sans-serif,
-        ),
-        brand-family: (
-          'Space Grotesk',
-          Inter,
-          sans-serif,
-        ),
+        plain-family: var(--font-family-text),
+        brand-family: var(--font-family-title),
       ),
       density: 0,
     )

@@ -9,15 +9,14 @@
   align-items: center;
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 64px 16px;
+  padding: 40px 16px;
   background-color: var(--color-background);
 }
 
 .brand {
   margin: 0 0 24px;
   color: var(--color-text);
-  font: var(--mat-sys-title-large);
-  font-weight: 600;
+  font: var(--font-heading-md);
 }
 
 .card {

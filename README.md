@@ -1,21 +1,87 @@
 # Vacancy Tracker
 
-A job application tracker: a list and a kanban board of applications, status history, companies and sources. It is also an MCP server, so an AI assistant can keep the tracker up to date right from a chat.
+A job application tracker: a kanban board and a list of applications, status history, companies, sources and a dashboard that shows where the search stalls. It is also an MCP server, so an AI assistant can keep the tracker up to date right from a chat.
 
-| What       | Where                                                                     |
+| Resource   | Where                                                                     |
 | ---------- | ------------------------------------------------------------------------- |
 | Site       | https://vacancy-tracker.online                                            |
 | App        | https://app.vacancy-tracker.online                                        |
 | API docs   | https://app.vacancy-tracker.online/api/docs                               |
 | MCP server | `https://app.vacancy-tracker.online/api/mcp` — [how to connect](#connect) |
 
+## Features
+
+- **Kanban board and list.** Five statuses from Found to Offer and Rejected. Drag a card to move an application, or search the list by job title, company, statuses and dates.
+- **Status history.** Every change of status is kept with its time, comment and author.
+- **Dashboard.** The funnel (added, sent, interviews, offers), the share of interviews by source and weekly activity for any period.
+- **Email.** Confirmation and password reset codes, and a notification when an AI assistant adds an application or changes its status.
+- **API tokens and MCP.** Personal tokens for scripts, a REST API documented with OpenAPI and an MCP server for AI assistants.
+
 ## Stack
 
-- **Frontend:** Angular 22, NgRx, Angular Material, signal forms
-- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, JWT with refresh tokens, personal API tokens, Swagger (OpenAPI)
+- **Frontend:** Angular 22, NgRx (Store and SignalStore), Angular Material, signal forms
+- **Backend:** NestJS 12, Prisma 7, PostgreSQL 18, Redis 8, Apache Kafka 4, Swagger (OpenAPI)
+- **Email:** a separate NestJS service that reads Kafka and sends mail through Resend
 - **AI:** MCP server on `@nestjs/mcp` with Zod schemas, Streamable HTTP
-- **Tooling:** Nx monorepo, Jest, Vitest, ESLint, Prettier
-- **Infrastructure:** Docker, nginx, Let's Encrypt, GitLab CI/CD
+- **Tooling:** Nx monorepo, TypeScript, Jest, Vitest, ESLint, Prettier
+- **Infrastructure:** Docker Compose, nginx, Let's Encrypt, GitLab CI/CD
+
+## Architecture
+
+```mermaid
+flowchart LR
+  browser["Browser<br/>Angular SPA"] --> nginx
+  assistant["AI assistant<br/>MCP client"] --> nginx
+  nginx["nginx<br/>TLS, static files"] --> api["API<br/>NestJS, Prisma"]
+  api --> postgres[("PostgreSQL<br/>data, outbox table")]
+  api --> redis[("Redis<br/>cache, rate limits")]
+  api -- "outbox relay" --> kafka[["Kafka<br/>application-events"]]
+  kafka --> notifications["Notifications<br/>NestJS consumer"]
+  notifications --> redis
+  notifications --> resend["Resend<br/>email delivery"]
+```
+
+One Nx monorepo:
+
+| Path                 | Description                                                          |
+| -------------------- | -------------------------------------------------------------------- |
+| `apps/web`           | Angular client                                                       |
+| `apps/api`           | NestJS API: REST, MCP server, outbox relay                           |
+| `apps/notifications` | NestJS service without HTTP: reads events from Kafka and sends email |
+| `apps/landing`       | Static landing page, plain HTML and CSS without a build step         |
+| `libs/core`          | Types, enums and constants of the contract, shared by all three apps |
+
+### Events: transactional outbox
+
+The API never writes to Kafka inside a request. An event is saved to the `outbox_events` table in the same database transaction as the change itself, so the two cannot diverge. A relay inside the API then moves the events to Kafka:
+
+- Once a second it takes up to 100 unsent events, oldest first, sends them to the topic `application-events` and marks them as sent.
+- It runs under a PostgreSQL advisory lock, so several instances of the API do not publish the same batch.
+- The message key is the application (or the user for account events), so all events of one application go to one partition and keep their order.
+- Delivery is at least once: if the API stops between sending and marking, the batch is sent again.
+
+### Notifications: idempotent consumer
+
+Because an event can arrive twice, the notifications service protects itself:
+
+- It remembers the id of every processed event in Redis for seven days and skips the ones it has already seen.
+- The same id is passed to Resend as the idempotency key of the email.
+- If Resend rejects an email, the original message with the reason goes to the dead letter topic `application-events.notifications.dead-letter`. A temporary failure throws instead, and Kafka delivers the message again.
+
+Without `RESEND_API_KEY` the service prints the email to its log instead of sending it. That is how confirmation codes are read in local development.
+
+### Redis
+
+- **Dashboard cache.** The answer is cached per user and per set of filters. The key contains a version of the user's data. Any change to applications increments the version, so old entries are never read again. The key also contains the build id, so a new release does not read the cache of the previous one.
+- **Rate limits.** Counters per IP address and per email, see below.
+- **Processed events** of the notifications service.
+
+### Sign-in and accounts
+
+- **Tokens.** A short-lived access JWT (15 minutes) is kept in memory of the page. A refresh token (30 days) lives in an `httpOnly`, `SameSite=Strict` cookie, is rotated on every use and is stored only as a hash.
+- **Passwords** are hashed with argon2. Changing or resetting a password signs out the other devices.
+- **Codes.** Email confirmation and password reset use a six-digit code from an email. A code lives 15 minutes and allows five attempts. A new email can be requested once in two minutes.
+- **Rate limits.** Sign-in, registration, password change and reset, and email confirmation are limited per IP address and per email with one of three presets: 20 requests in 10 minutes, 10 in an hour or 5 in an hour.
 
 ## API docs
 
@@ -37,7 +103,7 @@ Any other client works the same way: Streamable HTTP at that address with the he
 
 ### Tools
 
-| Tool                      | What it does                                                               |
+| Tool                      | Description                                                                |
 | ------------------------- | -------------------------------------------------------------------------- |
 | `searchCompanies`         | Finds companies by a part of the name                                      |
 | `createCompany`           | Adds a company                                                             |
@@ -54,6 +120,7 @@ Any other client works the same way: Streamable HTTP at that address with the he
 - **One guard for both.** A request to `/api/mcp` passes the same guard as the rest of the API. It accepts a personal API token, and a token sees only the data of its owner.
 - **Only a hash of a token is stored.** The database keeps a SHA-256 hash, and the token itself is shown once, right after it is created. Tokens are managed only from a signed-in session, so a token cannot create or delete tokens.
 - **Every change has an author.** The application and each record of its status history remember who made the change, the user or a token with its name. The application page shows it as `via API token "Claude"`.
+- **The owner is told.** When a token adds an application or changes its status, the owner gets an email, if notifications are turned on in the profile.
 
 ## Local development
 
@@ -68,9 +135,13 @@ npm run db:fill-initial-data
 npm run start:all
 ```
 
+`start:db` starts PostgreSQL, Redis and Kafka in Docker. `start:all` starts the API, the notifications service and the web app.
+
 The web app runs on http://localhost:4203 and proxies `/api` to the API on port 3000.
 
 The API docs are at http://localhost:3000/api/docs.
+
+Leave `RESEND_API_KEY` empty: emails with codes are then printed to the log of the notifications service.
 
 The MCP server is at http://localhost:3000/api/mcp. Assistants that run in the cloud cannot reach `localhost`, so use a client that runs on your machine, for example Claude Code:
 
@@ -90,23 +161,32 @@ npm run check
 
 The app runs on a single Ubuntu 24.04 VPS with Docker Compose. Images are built in GitLab CI and stored in the project's GitLab Container Registry, so nothing is compiled on the server.
 
-| Service    | Image                | Role                                                         |
-| ---------- | -------------------- | ------------------------------------------------------------ |
-| `postgres` | `postgres:18-alpine` | Database, not reachable from outside                         |
-| `migrate`  | `api`                | Applies Prisma migrations and initial data, then exits       |
-| `api`      | `api`                | NestJS application, starts only after `migrate` succeeds     |
-| `web`      | `web`                | nginx: serves the Angular build, proxies `/api`, handles TLS |
+| Service         | Image                | Role                                                                  |
+| --------------- | -------------------- | --------------------------------------------------------------------- |
+| `postgres`      | `postgres:18-alpine` | Database, not reachable from outside                                  |
+| `redis`         | `redis:8-alpine`     | Cache, rate limits, processed events. In memory only, 64 MB limit     |
+| `kafka`         | `apache/kafka:4.4.0` | One broker in KRaft mode, topics are created by the applications      |
+| `migrate`       | `api`                | Applies Prisma migrations and initial data, then exits                |
+| `api`           | `api`                | NestJS application, starts only after `migrate` succeeds              |
+| `notifications` | `notifications`      | Reads Kafka and sends email, starts after Kafka and Redis are healthy |
+| `web`           | `web`                | nginx: landing page, Angular build, proxy for `/api`, TLS             |
 
-Only nginx publishes ports (80 and 443). TLS certificates are issued by Let's Encrypt on the host and mounted into the container read-only. nginx prefers the hybrid post-quantum key exchange `X25519MLKEM768`.
+Only nginx publishes ports (80 and 443). It serves three names with one certificate:
+
+- `vacancy-tracker.online` — the landing page. Any other path is redirected to the app.
+- `www.vacancy-tracker.online` — redirects to the name without `www`.
+- `app.vacancy-tracker.online` — the Angular app and the proxy for `/api`.
+
+TLS certificates are issued by Let's Encrypt on the host and mounted into the container read-only. nginx prefers the hybrid post-quantum key exchange `X25519MLKEM768`.
 
 ### Pipeline
 
-Every push runs lint, tests and builds. On `main` two more stages follow:
+Every push runs lint, tests and builds, plus `npm audit` as a job that is allowed to fail. On `main` two more stages follow:
 
-1. `build-images` builds `apps/api/Dockerfile` and `apps/web/Dockerfile` and pushes both images to the registry.
-2. `deploy` copies `docker-compose.prod.yml` to the server and runs `docker compose pull && docker compose up -d` over SSH.
+1. `build-images` builds `apps/api/Dockerfile`, `apps/web/Dockerfile` and `apps/notifications/Dockerfile` and pushes the three images to the registry.
+2. `deploy` copies `docker-compose.prod.yml` to the server as `compose.yml` and runs `docker compose pull && docker compose up -d` over SSH.
 
-Files involved: `.gitlab-ci.yml`, `docker-compose.prod.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, `apps/web/nginx.conf`, `.dockerignore`.
+Files involved: `.gitlab-ci.yml`, `docker-compose.prod.yml`, the three Dockerfiles, `apps/web/nginx.conf`, `.dockerignore`.
 
 ### CI/CD variables
 
@@ -173,9 +253,15 @@ POSTGRES_PASSWORD=$PG_PASSWORD
 POSTGRES_DB=vacancy_tracker
 DATABASE_URL=postgresql://vacancy_tracker:$PG_PASSWORD@postgres:5432/vacancy_tracker
 JWT_SECRET=$(openssl rand -hex 32)
+REDIS_URL=redis://redis:6379
+APP_URL=https://app.vacancy-tracker.online
+MAIL_FROM=
+RESEND_API_KEY=
 EOF
 chmod 600 .env
 ```
+
+Email goes through [Resend](https://resend.com). Add the domain there, put the DNS records it shows into the DNS zone and wait until the domain is verified. Then open `.env` and fill in `MAIL_FROM` with a sender address on that domain and `RESEND_API_KEY` with a key that can only send. The address of Kafka is set in the Compose file itself.
 
 Create the user the pipeline connects as, and let it pull from the registry with a deploy token that has the `read_registry` scope:
 
@@ -210,6 +296,9 @@ The deploy key, the secrets in `.env` and the images stay where they are: in Git
 cd /opt/vacancy-tracker
 docker compose ps -a
 docker compose logs -f api
+docker compose logs -f notifications
 docker compose logs migrate
 certbot renew --dry-run
 ```
+
+The most frequent ones are also in `package.json` as `npm run server:*` and run over SSH from the developer's machine: `server:ps`, `server:stats`, `server:logs:api`, `server:logs:notifications`, `server:psql`, `server:kafka:dead-letters`.

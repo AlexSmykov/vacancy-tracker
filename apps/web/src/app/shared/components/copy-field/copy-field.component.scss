@@ -12,9 +12,9 @@
   gap: 4px;
   min-width: 0;
   padding: 3px 3px 3px 12px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: var(--mat-sys-surface-container-lowest);
+  background: var(--color-surface);
 }
 
 .value {
@@ -28,7 +28,7 @@
   user-select: all;
 
   &.masked {
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--color-text-secondary);
     user-select: none;
   }
 }

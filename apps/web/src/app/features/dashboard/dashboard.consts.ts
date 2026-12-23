@@ -17,9 +17,9 @@ export const DASHBOARD_DENSE_ACTIVITY = 16;
 export const DASHBOARD_ACTIVITY_LABELS = 6;
 
 export const DASHBOARD_STATUS_COLORS: Record<ApplicationStatus, string> = {
-  found: 'var(--vt-status-found)',
-  applied: 'var(--vt-status-applied)',
-  interview: 'var(--vt-status-interview)',
-  offer: 'var(--vt-status-offer)',
-  rejected: 'var(--vt-status-rejected)',
+  found: 'var(--color-status-found)',
+  applied: 'var(--color-status-applied)',
+  interview: 'var(--color-status-interview)',
+  offer: 'var(--color-status-offer)',
+  rejected: 'var(--color-status-rejected)',
 };

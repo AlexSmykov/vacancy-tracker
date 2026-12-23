@@ -1,21 +1,31 @@
 :root {
-  --ink: #15171c;
-  --ink-soft: #23262e;
-  --on-ink: #ffffff;
-  --on-ink-variant: #b4b8c2;
-  --primary: #4b3fc4;
-  --primary-container: #e5e2fb;
-  --background: #f6f6f4;
-  --surface: #ffffff;
-  --on-surface: #15171c;
-  --on-surface-variant: #5a5f6a;
-  --outline: #8a8f9a;
-  --outline-variant: #e3e2de;
-  --status-found: #8a8f9a;
-  --status-applied: #4b3fc4;
-  --status-interview: #d08700;
-  --status-offer: #178a4a;
-  --status-rejected: #c2362b;
+  --color-white: #ffffff;
+  --color-gray-100: #f6f6f4;
+  --color-gray-200: #e3e2de;
+  --color-gray-500: #8a8f9a;
+  --color-gray-700: #5a5f6a;
+  --color-gray-900: #15171c;
+  --color-green-500: #178a4a;
+  --color-amber-500: #d08700;
+  --color-red-500: #c2362b;
+  --color-violet-500: #4b3fc4;
+
+  --color-primary: var(--color-gray-900);
+  --color-background: var(--color-gray-100);
+  --color-surface: var(--color-white);
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-500);
+  --color-text: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-inverse: var(--color-white);
+  --color-text-inverse-secondary: color-mix(in srgb, var(--color-text-inverse) 70%, transparent);
+
+  --color-status-found: var(--color-gray-500);
+  --color-status-applied: var(--color-violet-500);
+  --color-status-interview: var(--color-amber-500);
+  --color-status-offer: var(--color-green-500);
+  --color-status-rejected: var(--color-red-500);
+
   --font-text: 'Inter', system-ui, sans-serif;
   --font-title: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --page-width: 1120px;
@@ -32,8 +42,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--on-surface);
+  background: var(--color-background);
+  color: var(--color-text);
   font-family: var(--font-text);
   font-size: 16px;
   line-height: 1.6;
@@ -66,10 +76,10 @@ a {
   padding: 0 var(--page-padding);
   background: linear-gradient(
     to bottom,
-    var(--ink) calc(100% - 180px),
-    var(--background) calc(100% - 180px)
+    var(--color-primary) calc(100% - 180px),
+    var(--color-background) calc(100% - 180px)
   );
-  color: var(--on-ink);
+  color: var(--color-text-inverse);
 }
 
 .header {
@@ -106,14 +116,14 @@ a {
 }
 
 .header-link {
-  color: var(--on-ink-variant);
+  color: var(--color-text-inverse-secondary);
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
 
 .header-link:hover {
-  color: var(--on-ink);
+  color: var(--color-text-inverse);
 }
 
 .hero-content {
@@ -129,7 +139,7 @@ a {
 }
 
 .eyebrow {
-  color: var(--on-ink-variant);
+  color: var(--color-text-inverse-secondary);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -147,7 +157,7 @@ a {
 
 .hero-text {
   max-width: 620px;
-  color: var(--on-ink-variant);
+  color: var(--color-text-inverse-secondary);
   font-size: 18px;
   text-wrap: pretty;
 }
@@ -177,29 +187,29 @@ a {
 }
 
 .button.light {
-  background: var(--on-ink);
-  color: var(--ink);
+  background: var(--color-text-inverse);
+  color: var(--color-primary);
 }
 
 .button.light:hover {
-  background: var(--primary-container);
+  background: var(--color-border);
 }
 
 .button.ghost {
-  border-color: #3a3e48;
-  color: var(--on-ink);
+  border-color: color-mix(in srgb, var(--color-text-inverse) 24%, transparent);
+  color: var(--color-text-inverse);
 }
 
 .button.ghost:hover {
-  border-color: var(--outline);
-  background: var(--ink-soft);
+  border-color: var(--color-text-inverse-secondary);
+  background: color-mix(in srgb, var(--color-text-inverse) 8%, transparent);
 }
 
 .button:focus-visible,
 .header-link:focus-visible,
 .brand:focus-visible,
 .footer-link:focus-visible {
-  outline: 2px solid #9d94f0;
+  outline: 2px solid var(--color-text-inverse);
   outline-offset: 3px;
 }
 
@@ -213,10 +223,10 @@ a {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 24px 60px -24px rgb(21 23 28 / 35%);
+  background: var(--color-surface);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 .section {
@@ -229,7 +239,7 @@ a {
 }
 
 .section-label {
-  color: var(--primary);
+  color: var(--color-text-secondary);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -245,7 +255,7 @@ a {
 }
 
 .text {
-  color: var(--on-surface-variant);
+  color: var(--color-text-secondary);
   font-size: 17px;
   text-wrap: pretty;
 }
@@ -266,27 +276,30 @@ a {
   flex-direction: column;
   gap: 8px;
   padding: 20px 20px 24px;
-  border: 1px solid var(--outline-variant);
-  border-top: 3px solid var(--status-found);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-status-found);
   border-radius: 4px 4px 10px 10px;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
-.feature.applied,
+.feature.applied {
+  border-top-color: var(--color-status-applied);
+}
+
 .feature.primary {
-  border-top-color: var(--status-applied);
+  border-top-color: var(--color-primary);
 }
 
 .feature.interview {
-  border-top-color: var(--status-interview);
+  border-top-color: var(--color-status-interview);
 }
 
 .feature.offer {
-  border-top-color: var(--status-offer);
+  border-top-color: var(--color-status-offer);
 }
 
 .feature.rejected {
-  border-top-color: var(--status-rejected);
+  border-top-color: var(--color-status-rejected);
 }
 
 .feature-title,
@@ -298,7 +311,7 @@ a {
 
 .feature-text,
 .detail-text {
-  color: var(--on-surface-variant);
+  color: var(--color-text-secondary);
   font-size: 15px;
 }
 
@@ -327,9 +340,9 @@ a {
 .diagram {
   padding: 24px;
   overflow-x: auto;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
 .diagram-image {
@@ -341,41 +354,41 @@ a {
 }
 
 .node rect {
-  fill: var(--background);
-  stroke: var(--outline-variant);
+  fill: var(--color-background);
+  stroke: var(--color-border);
   stroke-width: 1.5;
 }
 
 .node.accent rect {
-  fill: var(--primary-container);
-  stroke: var(--primary);
+  fill: var(--color-border);
+  stroke: var(--color-primary);
 }
 
 .node-title {
-  fill: var(--on-surface);
+  fill: var(--color-text);
   font-size: 15px;
   font-weight: 600;
   text-anchor: middle;
 }
 
 .node-text {
-  fill: var(--on-surface-variant);
+  fill: var(--color-text-secondary);
   font-size: 12px;
   text-anchor: middle;
 }
 
 .link {
   fill: none;
-  stroke: var(--outline);
+  stroke: var(--color-border-strong);
   stroke-width: 1.5;
 }
 
 .arrow-head {
-  fill: var(--outline);
+  fill: var(--color-border-strong);
 }
 
 .link-label {
-  fill: var(--on-surface-variant);
+  fill: var(--color-text-secondary);
   font-size: 12px;
 }
 
@@ -403,7 +416,7 @@ a {
   align-items: baseline;
   gap: 24px;
   padding: 18px 0;
-  border-top: 1px solid var(--outline-variant);
+  border-top: 1px solid var(--color-border);
 }
 
 .stack-name {
@@ -419,10 +432,10 @@ a {
 
 .chip {
   padding: 4px 12px;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--on-surface-variant);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 500;
 }
@@ -433,8 +446,8 @@ a {
   max-width: none;
   margin-top: 96px;
   padding: 72px var(--page-padding);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   text-align: center;
 }
 
@@ -446,7 +459,7 @@ a {
 }
 
 .cta-text {
-  color: var(--on-ink-variant);
+  color: var(--color-text-inverse-secondary);
   font-size: 17px;
 }
 
@@ -455,9 +468,9 @@ a {
   justify-content: space-between;
   gap: 16px;
   padding: 20px max(var(--page-padding), calc((100% - var(--page-width)) / 2));
-  border-top: 1px solid var(--ink-soft);
-  background: var(--ink);
-  color: var(--on-ink-variant);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-inverse) 12%, transparent);
+  background: var(--color-primary);
+  color: var(--color-text-inverse-secondary);
   font-size: 14px;
 }
 
@@ -466,7 +479,7 @@ a {
 }
 
 .footer-link:hover {
-  color: var(--on-ink);
+  color: var(--color-text-inverse);
 }
 
 @media (max-width: 960px) {
@@ -496,8 +509,8 @@ a {
     gap: 40px;
     background: linear-gradient(
       to bottom,
-      var(--ink) calc(100% - 70px),
-      var(--background) calc(100% - 70px)
+      var(--color-primary) calc(100% - 70px),
+      var(--color-background) calc(100% - 70px)
     );
   }
 

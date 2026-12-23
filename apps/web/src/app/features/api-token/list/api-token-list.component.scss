@@ -1,3 +1,5 @@
+@use '../../../../styles/functions' as fn;
+
 :host {
   display: block;
 }
@@ -13,9 +15,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--mat-sys-primary);
+  border: 1px solid var(--color-warning);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--mat-sys-primary) 6%, var(--mat-sys-surface));
+  background: fn.alpha(var(--color-warning), 0.08);
 }
 
 .created-heading {
@@ -26,7 +28,7 @@
 
 .created-icon {
   flex-shrink: 0;
-  color: var(--mat-sys-primary);
+  color: var(--color-warning);
 }
 
 .created-text {
@@ -46,7 +48,7 @@
 
 .created-hint {
   margin: 0;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
   font: var(--mat-sys-body-medium);
 }
 
@@ -59,24 +61,24 @@
   --mat-icon-button-state-layer-size: 32px;
 
   flex-shrink: 0;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
 }
 
 .table-container {
   --mat-table-background-color: transparent;
-  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+  --mat-table-row-item-outline-color: var(--color-border);
 
   overflow: auto;
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--mat-sys-surface-container-lowest);
+  background: var(--color-surface);
 }
 
 .row {
   transition: background-color 150ms ease;
 
   &:hover {
-    background: var(--mat-sys-surface-container-low);
+    background: var(--color-background);
   }
 }
 
@@ -89,7 +91,7 @@
 }
 
 .never {
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
 }
 
 .actions {
@@ -98,11 +100,11 @@
 }
 
 .delete {
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
 }
 
 .empty {
   padding: 24px 16px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
   text-align: center;
 }

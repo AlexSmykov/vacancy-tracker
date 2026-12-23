@@ -10,12 +10,12 @@
   box-sizing: border-box;
   min-height: 100vh;
   padding: 64px 16px;
-  background-color: var(--mat-sys-surface-container-low);
+  background-color: var(--color-background);
 }
 
 .brand {
   margin: 0 0 24px;
-  color: var(--mat-sys-on-surface);
+  color: var(--color-text);
   font: var(--mat-sys-title-large);
   font-weight: 600;
 }

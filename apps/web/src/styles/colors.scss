@@ -1,0 +1,34 @@
+:root {
+  --color-white: #ffffff;
+  --color-gray-100: #f6f6f4;
+  --color-gray-200: #e3e2de;
+  --color-gray-500: #8a8f9a;
+  --color-gray-700: #5a5f6a;
+  --color-gray-900: #15171c;
+  --color-green-500: #178a4a;
+  --color-amber-500: #d08700;
+  --color-red-500: #c2362b;
+  --color-violet-500: #4b3fc4;
+
+  --color-primary: var(--color-gray-900);
+  --color-secondary: var(--color-gray-200);
+
+  --color-background: var(--color-gray-100);
+  --color-surface: var(--color-white);
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-500);
+
+  --color-text: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-inverse: var(--color-white);
+
+  --color-success: var(--color-green-500);
+  --color-warning: var(--color-amber-500);
+  --color-error: var(--color-red-500);
+
+  --color-status-found: var(--color-gray-500);
+  --color-status-applied: var(--color-violet-500);
+  --color-status-interview: var(--color-warning);
+  --color-status-offer: var(--color-success);
+  --color-status-rejected: var(--color-error);
+}

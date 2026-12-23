@@ -1,0 +1,53 @@
+@use '@angular/material' as mat;
+
+:root {
+  @include mat.theme(
+    (
+      color: mat.$violet-palette,
+      typography: (
+        plain-family: (
+          Inter,
+          system-ui,
+          sans-serif,
+        ),
+        brand-family: (
+          'Space Grotesk',
+          Inter,
+          sans-serif,
+        ),
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--color-primary),
+      on-primary: var(--color-text-inverse),
+      primary-container: var(--color-secondary),
+      on-primary-container: var(--color-text),
+      secondary: var(--color-text-secondary),
+      secondary-container: var(--color-secondary),
+      on-secondary-container: var(--color-text),
+      tertiary-container: var(--color-secondary),
+      error: var(--color-error),
+      on-error: var(--color-text-inverse),
+      on-error-container: var(--color-error),
+      background: var(--color-background),
+      on-background: var(--color-text),
+      surface: var(--color-surface),
+      surface-variant: var(--color-secondary),
+      on-surface: var(--color-text),
+      on-surface-variant: var(--color-text-secondary),
+      surface-container-low: var(--color-background),
+      surface-container: var(--color-surface),
+      surface-container-high: var(--color-surface),
+      surface-container-highest: var(--color-secondary),
+      outline: var(--color-border-strong),
+      outline-variant: var(--color-border),
+      inverse-surface: var(--color-primary),
+      inverse-on-surface: var(--color-text-inverse),
+      inverse-primary: var(--color-text-inverse),
+    )
+  );
+}

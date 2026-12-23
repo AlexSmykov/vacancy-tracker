@@ -20,11 +20,11 @@
   transition: background-color 150ms ease;
 
   &:hover {
-    background: var(--mat-sys-surface-container-low);
+    background: var(--color-background);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--mat-sys-primary);
+    outline: 2px solid var(--color-primary);
   }
 }
 
@@ -43,7 +43,7 @@
 .days,
 .more,
 .empty {
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
 }
 
 .company {

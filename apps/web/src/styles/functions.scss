@@ -1,0 +1,9 @@
+@use 'sass:math';
+
+@function blend($color, $base, $amount) {
+  @return color-mix(in srgb, #{$color} #{math.percentage($amount)}, #{$base});
+}
+
+@function alpha($color, $opacity) {
+  @return blend($color, transparent, $opacity);
+}

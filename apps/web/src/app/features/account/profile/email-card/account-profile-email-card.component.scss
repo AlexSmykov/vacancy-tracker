@@ -20,11 +20,11 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  color: var(--mat-sys-error);
+  color: var(--color-error);
   font: var(--mat-sys-label-large);
 
   &.confirmed {
-    color: var(--mat-sys-primary);
+    color: var(--color-success);
   }
 }
 
@@ -39,12 +39,12 @@
   flex-direction: column;
   gap: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--mat-sys-outline-variant);
+  border-top: 1px solid var(--color-border);
 }
 
 .confirmation-text {
   margin: 0;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--color-text-secondary);
   font: var(--mat-sys-body-medium);
 }
 

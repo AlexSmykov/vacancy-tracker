@@ -6,12 +6,12 @@ body {
   height: 100%;
   margin: 0;
   color-scheme: light;
-  background-color: var(--mat-sys-surface-container-low);
-  color: var(--mat-sys-on-surface);
+  background-color: var(--color-background);
+  color: var(--color-text);
   font: var(--mat-sys-body-medium);
 }
 
 a {
-  color: var(--mat-sys-primary);
+  color: var(--color-primary);
   transition: color 150ms ease;
 }

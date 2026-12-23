@@ -1,5 +1,9 @@
 image: node:24-slim
 
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 variables:
   HUSKY: '0'
   DATABASE_URL: 'postgresql://ci:ci@localhost:5432/ci'

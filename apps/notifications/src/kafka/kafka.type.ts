@@ -3,4 +3,9 @@ export type KafkaMessage = {
   value: string;
 };
 
-export type KafkaMessageHandler = (message: KafkaMessage) => Promise<void>;
+export type KafkaMessageHandler = (message: KafkaMessage, attempt: number) => Promise<void>;
+
+export type KafkaMessageFailure = {
+  offset: string;
+  count: number;
+};

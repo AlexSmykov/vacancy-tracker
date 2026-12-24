@@ -1,11 +1,14 @@
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as Sentry from '@sentry/node';
 import {
   APP_EVENT_TOPIC,
   APP_EVENT_TYPE_CODES,
   AppEventMessage,
   ApplicationEventMessage,
   EDITOR_TYPE_CODES,
+  SERVICE_CODES,
+  toServiceHeartbeatKey,
   UserEventMessage,
 } from '@vacancy-tracker/core';
 import { KafkaService } from '../../kafka/kafka.service';
@@ -16,12 +19,16 @@ import { RedisService } from '../../redis/redis.service';
 import {
   NOTIFICATION_DEAD_LETTER_TOPIC,
   NOTIFICATION_GROUP_ID,
+  NOTIFICATION_HEARTBEAT_INTERVAL_MS,
+  NOTIFICATION_HEARTBEAT_TTL_SECONDS,
+  NOTIFICATION_MAX_ATTEMPTS,
   NOTIFICATION_PROCESSED_TTL_SECONDS,
 } from './notification.const';
 import { NotificationService } from './notification.service';
 import { toAccountMail, toNotificationMail } from './notification.utils';
 
 const PROCESSED_KEY = 'notifications:processed:event-id';
+const HEARTBEAT_KEY = toServiceHeartbeatKey(SERVICE_CODES.notifications);
 
 const EVENT: ApplicationEventMessage = {
   id: 'event-id',
@@ -49,6 +56,8 @@ function toMessage(event: unknown): KafkaMessage {
   return { key: 'application-application-id', value: JSON.stringify(event) };
 }
 
+jest.mock('@sentry/node', () => ({ captureMessage: jest.fn() }));
+
 describe('NotificationService', () => {
   let notificationService: NotificationService;
   let calls: string[];
@@ -58,6 +67,7 @@ describe('NotificationService', () => {
   const kafka = {
     consume: jest.fn(),
     send: jest.fn(),
+    isHealthy: jest.fn(),
   };
 
   const mail = {
@@ -99,6 +109,8 @@ describe('NotificationService', () => {
   });
 
   afterEach(() => {
+    notificationService.onModuleDestroy();
+    jest.useRealTimers();
     warn.mockRestore();
     log.mockRestore();
   });
@@ -119,9 +131,76 @@ describe('NotificationService', () => {
       notificationService.onModuleInit();
       const handler: KafkaMessageHandler = kafka.consume.mock.calls[0][2];
 
-      await handler(toMessage(EVENT));
+      await handler(toMessage(EVENT), 1);
 
       expect(mail.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('passes the attempt number to the handler', async () => {
+      mail.send.mockRejectedValue(new Error('Mail provider is down'));
+      notificationService.onModuleInit();
+      const handler: KafkaMessageHandler = kafka.consume.mock.calls[0][2];
+
+      await expect(handler(toMessage(EVENT), NOTIFICATION_MAX_ATTEMPTS)).resolves.toBeUndefined();
+      expect(kafka.send).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('heartbeat', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      redis.setWithTtl.mockResolvedValue(undefined);
+    });
+
+    it('reports every 30 seconds that the service is alive while Kafka is healthy', () => {
+      kafka.isHealthy.mockReturnValue(true);
+      notificationService.onModuleInit();
+
+      expect(redis.setWithTtl).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(NOTIFICATION_HEARTBEAT_INTERVAL_MS);
+
+      expect(redis.setWithTtl).toHaveBeenCalledTimes(1);
+      expect(redis.setWithTtl).toHaveBeenCalledWith(
+        HEARTBEAT_KEY,
+        NOTIFICATION_HEARTBEAT_TTL_SECONDS,
+      );
+
+      jest.advanceTimersByTime(NOTIFICATION_HEARTBEAT_INTERVAL_MS);
+
+      expect(redis.setWithTtl).toHaveBeenCalledTimes(2);
+      expect(NOTIFICATION_HEARTBEAT_INTERVAL_MS).toBe(30000);
+      expect(NOTIFICATION_HEARTBEAT_TTL_SECONDS).toBe(300);
+      expect(HEARTBEAT_KEY).toBe('services:notifications:heartbeat');
+    });
+
+    it('stays silent while Kafka is not connected or a message is being retried', () => {
+      kafka.isHealthy.mockReturnValue(false);
+      notificationService.onModuleInit();
+
+      jest.advanceTimersByTime(NOTIFICATION_HEARTBEAT_INTERVAL_MS * 3);
+
+      expect(redis.setWithTtl).not.toHaveBeenCalled();
+    });
+
+    it('survives a storage failure', async () => {
+      kafka.isHealthy.mockReturnValue(true);
+      redis.setWithTtl.mockRejectedValue(new Error('Redis is down'));
+      notificationService.onModuleInit();
+
+      await jest.advanceTimersByTimeAsync(NOTIFICATION_HEARTBEAT_INTERVAL_MS * 2);
+
+      expect(redis.setWithTtl).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops when the module is destroyed', () => {
+      kafka.isHealthy.mockReturnValue(true);
+      notificationService.onModuleInit();
+      notificationService.onModuleDestroy();
+
+      jest.advanceTimersByTime(NOTIFICATION_HEARTBEAT_INTERVAL_MS * 3);
+
+      expect(redis.setWithTtl).not.toHaveBeenCalled();
     });
   });
 
@@ -241,6 +320,18 @@ describe('NotificationService', () => {
         expect(calls).toEqual(['dead letter', 'mark']);
       });
 
+      it('reports the dead letter with the event id and the status, without the answer of the provider', async () => {
+        await notificationService.handle(toMessage(EVENT));
+
+        expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+        expect(Sentry.captureMessage).toHaveBeenCalledWith(warn.mock.calls[0][0], {
+          level: 'warning',
+          fingerprint: [NOTIFICATION_DEAD_LETTER_TOPIC, 'event-id'],
+        });
+        expect(warn.mock.calls[0][0]).not.toContain('Invalid');
+        expect(warn.mock.calls[0][0]).not.toContain(EVENT.payload.userEmail);
+      });
+
       it('warns with the event id and the status, without the answer of the provider', async () => {
         await notificationService.handle(toMessage(EVENT));
 
@@ -257,6 +348,7 @@ describe('NotificationService', () => {
 
         await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
         expect(redis.setWithTtl).not.toHaveBeenCalled();
+        expect(Sentry.captureMessage).not.toHaveBeenCalled();
       });
     });
 
@@ -269,8 +361,86 @@ describe('NotificationService', () => {
         await expect(notificationService.handle(toMessage(EVENT))).rejects.toBe(error);
         expect(kafka.send).not.toHaveBeenCalled();
         expect(redis.setWithTtl).not.toHaveBeenCalled();
+        expect(Sentry.captureMessage).not.toHaveBeenCalled();
       },
     );
+
+    describe('when the mail keeps failing', () => {
+      const failure = new MailProviderError(503, 'Service is overloaded');
+
+      beforeEach(() => {
+        mail.send.mockRejectedValue(failure);
+      });
+
+      it.each([1, 5, 9])('keeps the message in the line on the attempt %i', async (attempt) => {
+        await expect(notificationService.handle(toMessage(EVENT), attempt)).rejects.toBe(failure);
+        expect(kafka.send).not.toHaveBeenCalled();
+        expect(redis.setWithTtl).not.toHaveBeenCalled();
+      });
+
+      it('gives up on the attempt 10 and moves the message to the dead letter topic', async () => {
+        const message = toMessage(EVENT);
+
+        await expect(
+          notificationService.handle(message, NOTIFICATION_MAX_ATTEMPTS),
+        ).resolves.toBeUndefined();
+
+        expect(NOTIFICATION_MAX_ATTEMPTS).toBe(10);
+        expect(kafka.send).toHaveBeenCalledTimes(1);
+        const [topic, [deadLetter]] = kafka.send.mock.calls[0];
+
+        expect(topic).toBe(NOTIFICATION_DEAD_LETTER_TOPIC);
+        expect(deadLetter.key).toBe(message.key);
+        expect(JSON.parse(deadLetter.value)).toMatchObject({
+          reason: 'Mail provider answered 503: Service is overloaded',
+          message: message.value,
+        });
+      });
+
+      it('remembers the event after giving up', async () => {
+        await notificationService.handle(toMessage(EVENT), NOTIFICATION_MAX_ATTEMPTS);
+
+        expect(calls).toEqual(['dead letter', 'mark']);
+      });
+
+      it('gives up on a failure that is not an answer of the provider too', async () => {
+        mail.send.mockRejectedValue(new Error('The operation was aborted due to timeout'));
+
+        await notificationService.handle(toMessage(EVENT), NOTIFICATION_MAX_ATTEMPTS);
+
+        expect(calls).toEqual(['dead letter', 'mark']);
+      });
+
+      it('warns with the event id and the attempts, without the answer of the provider', async () => {
+        await notificationService.handle(toMessage(EVENT), NOTIFICATION_MAX_ATTEMPTS);
+
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0][0]).toContain('event-id');
+        expect(warn.mock.calls[0][0]).toContain('10 attempts');
+        expect(warn.mock.calls[0][0]).not.toContain('overloaded');
+        expect(log).not.toHaveBeenCalled();
+      });
+
+      it('reports the dead letter with the same text as a separate issue of the event', async () => {
+        await notificationService.handle(toMessage(EVENT), NOTIFICATION_MAX_ATTEMPTS);
+
+        expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+        expect(Sentry.captureMessage).toHaveBeenCalledWith(warn.mock.calls[0][0], {
+          level: 'warning',
+          fingerprint: [NOTIFICATION_DEAD_LETTER_TOPIC, 'event-id'],
+        });
+      });
+
+      it('keeps the message in the line when the dead letter topic is unavailable', async () => {
+        const error = new Error('Kafka is down');
+        kafka.send.mockRejectedValue(error);
+
+        await expect(
+          notificationService.handle(toMessage(EVENT), NOTIFICATION_MAX_ATTEMPTS),
+        ).rejects.toBe(error);
+        expect(redis.setWithTtl).not.toHaveBeenCalled();
+      });
+    });
 
     it('does not use the dead letter topic when the mail is sent', async () => {
       await notificationService.handle(toMessage(EVENT));

@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { KafkaJS } from '@confluentinc/kafka-javascript';
 import { APP_EVENT_TOPIC_PARTITION_COUNT } from '@vacancy-tracker/core';
 import { KAFKA_MESSAGE_TIMEOUT_MS, KAFKA_RECONNECT_DELAY_MS } from './kafka.const';
-import { KafkaMessage, KafkaMessageHandler } from './kafka.type';
+import { KafkaMessage, KafkaMessageFailure, KafkaMessageHandler } from './kafka.type';
 import { toRetryDelay } from './kafka.utils';
 
 @Injectable()
@@ -20,10 +20,11 @@ export class KafkaService implements OnModuleDestroy {
   private readonly timers = new Set<NodeJS.Timeout>();
   private readonly wakeUps = new Set<() => void>();
   private readonly topics = new Set<string>();
+  private readonly failures = new Map<number, KafkaMessageFailure>();
   private producer: Promise<KafkaJS.Producer> | null = null;
   private isStopped = false;
   private isOffline = false;
-  private handlerFailureCount = 0;
+  private isConnected = false;
 
   async onModuleDestroy() {
     this.isStopped = true;
@@ -36,6 +37,10 @@ export class KafkaService implements OnModuleDestroy {
 
   consume(topic: string, groupId: string, handler: KafkaMessageHandler): void {
     void this.connectConsumer(topic, groupId, handler);
+  }
+
+  isHealthy(): boolean {
+    return this.isConnected && !this.failures.size;
   }
 
   async send(topic: string, messages: KafkaMessage[]): Promise<void> {
@@ -62,9 +67,10 @@ export class KafkaService implements OnModuleDestroy {
       await consumer.connect();
       await consumer.subscribe({ topic });
       await consumer.run({
-        eachMessage: ({ message }) => this.handleMessage(handler, message),
+        eachMessage: ({ partition, message }) => this.handleMessage(handler, partition, message),
       });
 
+      this.isConnected = true;
       this.isOffline = false;
       this.logger.log(`Kafka consumer "${groupId}" is connected`);
     } catch (error) {
@@ -82,26 +88,32 @@ export class KafkaService implements OnModuleDestroy {
 
   private async handleMessage(
     handler: KafkaMessageHandler,
+    partition: number,
     message: KafkaJS.KafkaMessage,
   ): Promise<void> {
-    try {
-      await handler({
-        key: message.key?.toString() ?? '',
-        value: message.value?.toString() ?? '',
-      });
+    const failure = this.failures.get(partition);
+    const attempt = failure?.offset === message.offset ? failure.count + 1 : 1;
 
-      if (this.handlerFailureCount > 0) {
-        this.handlerFailureCount = 0;
+    try {
+      await handler(
+        {
+          key: message.key?.toString() ?? '',
+          value: message.value?.toString() ?? '',
+        },
+        attempt,
+      );
+
+      if (this.failures.delete(partition) && !this.failures.size) {
         this.logger.log('Kafka message handling is restored');
       }
     } catch (error) {
-      if (this.handlerFailureCount === 0) {
+      if (!this.failures.size) {
         this.logger.warn(`Kafka message handling failed, retrying: ${error}`);
       }
 
-      this.handlerFailureCount += 1;
+      this.failures.set(partition, { offset: message.offset, count: attempt });
 
-      await this.sleep(toRetryDelay(this.handlerFailureCount));
+      await this.sleep(toRetryDelay(attempt));
 
       throw error;
     }

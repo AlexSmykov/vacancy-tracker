@@ -143,6 +143,8 @@ The API docs are at http://localhost:3000/api/docs.
 
 Leave `RESEND_API_KEY` empty: emails with codes are then printed to the log of the notifications service.
 
+Leave `GLITCHTIP_API` and `GLITCHTIP_NOTIFICATIONS` empty too: errors are then not reported anywhere.
+
 The MCP server is at http://localhost:3000/api/mcp. Assistants that run in the cloud cannot reach `localhost`, so use a client that runs on your machine, for example Claude Code:
 
 ```bash
@@ -257,11 +259,15 @@ REDIS_URL=redis://redis:6379
 APP_URL=https://app.vacancy-tracker.online
 MAIL_FROM=
 RESEND_API_KEY=
+GLITCHTIP_API=
+GLITCHTIP_NOTIFICATIONS=
 EOF
 chmod 600 .env
 ```
 
 Email goes through [Resend](https://resend.com). Add the domain there, put the DNS records it shows into the DNS zone and wait until the domain is verified. Then open `.env` and fill in `MAIL_FROM` with a sender address on that domain and `RESEND_API_KEY` with a key that can only send. The address of Kafka is set in the Compose file itself.
+
+Unexpected errors are reported to [GlitchTip](https://glitchtip.com). Create a project for the API and one for the notifications service and put their DSN into `GLITCHTIP_API` and `GLITCHTIP_NOTIFICATIONS`. The DSN of the web app is public and lives in `apps/web/src/environment/environment.prod.ts`. Request bodies, cookies, tokens and client addresses are not sent.
 
 Create the user the pipeline connects as, and let it pull from the registry with a deploy token that has the `read_registry` scope:
 

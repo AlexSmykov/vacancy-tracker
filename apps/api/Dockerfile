@@ -19,4 +19,4 @@ USER node
 EXPOSE 3000
 ARG BUILD_ID=local
 ENV BUILD_ID=$BUILD_ID
-CMD ["node", "main.js"]
+CMD ["node", "--enable-source-maps", "main.js"]

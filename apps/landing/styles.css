@@ -469,17 +469,57 @@ a {
 
 .footer {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px max(var(--page-padding), calc((100% - var(--page-width)) / 2));
+  flex-direction: column;
+  gap: 32px;
+  padding: 40px max(var(--page-padding), calc((100% - var(--page-width)) / 2)) 24px;
   border-top: 1px solid color-mix(in srgb, var(--color-text-inverse) 12%, transparent);
   background: var(--color-primary);
   color: var(--color-text-inverse-secondary);
   font-size: 14px;
 }
 
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+
+.footer-about {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--color-text-inverse);
+}
+
+.footer-text {
+  max-width: 360px;
+  color: var(--color-text-inverse-secondary);
+  line-height: 1.6;
+}
+
+.footer-group {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 120px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.footer-title {
+  color: var(--color-text-inverse);
+  font-weight: 600;
+}
+
 .footer-link {
   text-decoration: none;
+}
+
+.footer-bottom {
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-inverse) 12%, transparent);
+  font-size: 13px;
 }
 
 .footer-link:hover {

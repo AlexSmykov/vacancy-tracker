@@ -40,7 +40,21 @@
               "maximumError": "8kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "sourceMap": {
+            "scripts": true,
+            "styles": false,
+            "hidden": true
+          },
+          "define": {
+            "BUILD_ID": "'local'"
+          },
+          "fileReplacements": [
+            {
+              "replace": "apps/web/src/environment/environment.ts",
+              "with": "apps/web/src/environment/environment.prod.ts"
+            }
+          ]
         },
         "development": {
           "optimization": false,

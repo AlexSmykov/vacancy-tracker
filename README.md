@@ -66,9 +66,28 @@ Because an event can arrive twice, the notifications service protects itself:
 
 - It remembers the id of every processed event in Redis for seven days and skips the ones it has already seen.
 - The same id is passed to Resend as the idempotency key of the email.
-- If Resend rejects an email, the original message with the reason goes to the dead letter topic `application-events.notifications.dead-letter`. A temporary failure throws instead, and Kafka delivers the message again.
+- If Resend rejects an email, the original message with the reason goes to the dead letter topic `application-events.notifications.dead-letter`. A temporary failure throws instead, and Kafka delivers the message again after a growing pause. After ten failed attempts the message goes to the dead letter topic too, so one email cannot hold the queue forever. Every message moved there is reported to GlitchTip with the id of the event and the reason, without the address and the answer of the provider.
 
 Without `RESEND_API_KEY` the service prints the email to its log instead of sending it. That is how confirmation codes are read in local development.
+
+### Health
+
+`GET /api/health` answers 200 while every part works and 503 with the failed part otherwise:
+
+```json
+{
+  "status": "error",
+  "database": "ok",
+  "outbox": "ok",
+  "services": [{ "name": "notifications", "heartbeat": "error" }]
+}
+```
+
+- `database`: the database responds.
+- `outbox`: no event has been waiting for Kafka for more than five minutes.
+- `services`: one entry per background service from `SERVICE_CODES` in `libs/core`. A service writes the mark `services:<name>:heartbeat` to Redis every 30 seconds while it is connected to Kafka and no message is being retried. The API only reads the marks, so a new service is one more code in the list.
+
+The endpoint is made for an outside uptime monitor, see [Deployment](#deployment).
 
 ### Redis
 
@@ -183,7 +202,7 @@ TLS certificates are issued by Let's Encrypt on the host and mounted into the co
 
 ### Pipeline
 
-Every push runs lint, tests and builds, plus `npm audit` as a job that is allowed to fail. On `main` two more stages follow:
+The pipeline runs only on `main`. It runs lint, tests and builds, plus `npm audit` as a job that is allowed to fail, and then two more stages:
 
 1. `build-images` builds `apps/api/Dockerfile`, `apps/web/Dockerfile` and `apps/notifications/Dockerfile` and pushes the three images to the registry.
 2. `deploy` copies `docker-compose.prod.yml` to the server as `compose.yml` and runs `docker compose pull && docker compose up -d` over SSH.
@@ -192,12 +211,13 @@ Files involved: `.gitlab-ci.yml`, `docker-compose.prod.yml`, the three Dockerfil
 
 ### CI/CD variables
 
-Set in GitLab under Settings → CI/CD → Variables, both protected.
+Set in GitLab under Settings → CI/CD → Variables, all protected.
 
-| Key               | Type     | Value                                                                |
-| ----------------- | -------- | -------------------------------------------------------------------- |
-| `SSH_PRIVATE_KEY` | Variable | Base64 of the deploy private key, one line, no passphrase on the key |
-| `SSH_KNOWN_HOSTS` | File     | Host keys of the server                                              |
+| Key                    | Type     | Value                                                                |
+| ---------------------- | -------- | -------------------------------------------------------------------- |
+| `SSH_PRIVATE_KEY`      | Variable | Base64 of the deploy private key, one line, no passphrase on the key |
+| `SSH_KNOWN_HOSTS`      | File     | Host keys of the server                                              |
+| `GLITCHTIP_AUTH_TOKEN` | Variable | GlitchTip auth token with the `project:releases` scope, masked       |
 
 Encode the key on Windows:
 
@@ -268,6 +288,10 @@ chmod 600 .env
 Email goes through [Resend](https://resend.com). Add the domain there, put the DNS records it shows into the DNS zone and wait until the domain is verified. Then open `.env` and fill in `MAIL_FROM` with a sender address on that domain and `RESEND_API_KEY` with a key that can only send. The address of Kafka is set in the Compose file itself.
 
 Unexpected errors are reported to [GlitchTip](https://glitchtip.com). Create a project for the API and one for the notifications service and put their DSN into `GLITCHTIP_API` and `GLITCHTIP_NOTIFICATIONS`. The DSN of the web app is public and lives in `apps/web/src/environment/environment.prod.ts`. Request bodies, cookies, tokens and client addresses are not sent.
+
+Every error carries the short commit hash of the build as its release. The web image uploads its source maps to GlitchTip under that release during the build and then removes them, so they are not served. The organization and project slugs are in `apps/web/Dockerfile`.
+
+To get an email about every dead letter, create an alert with the condition of one event in one minute in the notifications project. To get an email when a part stops, create an alert with the uptime condition in the API project and an uptime monitor of the GET type for `https://<app-domain>/api/health` with the expected status 200. On the free plan ten checks count as one event, so an interval of 1800 seconds takes about 150 events a month.
 
 Create the user the pipeline connects as, and let it pull from the registry with a deploy token that has the `read_registry` scope:
 

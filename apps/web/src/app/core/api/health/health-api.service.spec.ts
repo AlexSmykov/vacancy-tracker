@@ -23,7 +23,12 @@ describe('HealthApiService', () => {
   });
 
   it('checking health endpoint', async () => {
-    const response: HealthStatusType = { status: 'ok' };
+    const response: HealthStatusType = {
+      status: 'ok',
+      database: 'ok',
+      outbox: 'ok',
+      services: [{ name: 'notifications', heartbeat: 'ok' }],
+    };
 
     const resultPromise = firstValueFrom(service.getStatus());
 

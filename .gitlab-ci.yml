@@ -2,7 +2,7 @@ image: node:24-slim
 
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "main"
 
 variables:
   HUSKY: '0'
@@ -38,8 +38,6 @@ build-images:
   stage: build
   image: docker:29-cli
   cache: []
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -f apps/api/Dockerfile --build-arg BUILD_ID="$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE/api:latest" .
@@ -53,8 +51,6 @@ deploy:
   stage: deploy
   image: alpine:3.24
   cache: []
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment:
     name: production
     url: https://app.vacancy-tracker.online

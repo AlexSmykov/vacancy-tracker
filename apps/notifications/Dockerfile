@@ -13,4 +13,6 @@ COPY --from=build /app/dist/apps/notifications/package.json /app/dist/apps/notif
 RUN npm ci --omit=dev
 COPY --from=build /app/dist/apps/notifications ./
 USER node
-CMD ["node", "main.js"]
+ARG BUILD_ID=local
+ENV BUILD_ID=$BUILD_ID
+CMD ["node", "--enable-source-maps", "main.js"]

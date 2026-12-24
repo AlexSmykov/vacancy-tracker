@@ -28,6 +28,7 @@ export const appConfig: ApplicationConfig = {
     provideEffects(),
     provideMicroSentry({
       dsn: ENVIRONMENT.glitchTipDsn,
+      release: ENVIRONMENT.release,
       ignoreErrors: [/^Http failure response/],
     }),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),

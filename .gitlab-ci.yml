@@ -43,8 +43,8 @@ build-images:
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -f apps/api/Dockerfile --build-arg BUILD_ID="$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE/api:latest" .
-    - docker build -f apps/web/Dockerfile -t "$CI_REGISTRY_IMAGE/web:latest" .
-    - docker build -f apps/notifications/Dockerfile -t "$CI_REGISTRY_IMAGE/notifications:latest" .
+    - docker build -f apps/web/Dockerfile --build-arg BUILD_ID="$CI_COMMIT_SHORT_SHA" --secret id=glitchtip_token,env=GLITCHTIP_AUTH_TOKEN -t "$CI_REGISTRY_IMAGE/web:latest" .
+    - docker build -f apps/notifications/Dockerfile --build-arg BUILD_ID="$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE/notifications:latest" .
     - docker push "$CI_REGISTRY_IMAGE/api:latest"
     - docker push "$CI_REGISTRY_IMAGE/web:latest"
     - docker push "$CI_REGISTRY_IMAGE/notifications:latest"
